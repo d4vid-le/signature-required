@@ -14,6 +14,9 @@ WebBuildTest/
 **/Build/Wasm/StagedBuilds/
 **/Build/Wasm/Archive/
 **/Build/Wasm/*.pak
+**/Build/Mac/
+**/Build/IOS/
+**/Build/Android/
 
 # Local-only source material and heavy reference libraries
 signature-required-blend/refs/
