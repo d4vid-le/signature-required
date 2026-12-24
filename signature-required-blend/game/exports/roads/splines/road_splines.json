@@ -1,0 +1,4194 @@
+{
+  "kit": "dblab-road-kit",
+  "version": "1.1.0",
+  "units": "meters",
+  "axes": {
+    "forward": "-Y",
+    "up": "+Z",
+    "rider_right": "-X",
+    "handedness": "right",
+    "edge_names": {
+      "N": "+Y",
+      "S": "-Y",
+      "E": "+X",
+      "W": "-X"
+    },
+    "note": "Coordinates are tile-local. Origin = ground centre, z=0 is the road surface."
+  },
+  "lanes": [
+    {
+      "id": "bike",
+      "x": -4.9,
+      "x_min": -6.0,
+      "x_max": -3.8,
+      "width": 2.2,
+      "direction": "forward",
+      "direction_vector": [
+        0.0,
+        -1.0
+      ],
+      "kind": "lane"
+    },
+    {
+      "id": "car1",
+      "x": -1.4,
+      "x_min": -3.0,
+      "x_max": 0.2,
+      "width": 3.2,
+      "direction": "forward",
+      "direction_vector": [
+        0.0,
+        -1.0
+      ],
+      "kind": "lane"
+    },
+    {
+      "id": "car2",
+      "x": 1.8,
+      "x_min": 0.2,
+      "x_max": 3.4,
+      "width": 3.2,
+      "direction": "forward",
+      "direction_vector": [
+        0.0,
+        -1.0
+      ],
+      "kind": "lane"
+    },
+    {
+      "id": "parking",
+      "x": 4.7,
+      "x_min": 3.4,
+      "x_max": 6.0,
+      "width": 2.6,
+      "direction": "forward",
+      "direction_vector": [
+        0.0,
+        -1.0
+      ],
+      "kind": "parking"
+    }
+  ],
+  "cross_section": {
+    "road_width": 12.0,
+    "road_x": [
+      -6.0,
+      6.0
+    ],
+    "sidewalk_width": 4.0,
+    "building_line_x": [
+      -10.0,
+      10.0
+    ],
+    "buffer": {
+      "x_min": -3.8,
+      "x_max": -3.0,
+      "x": -3.4,
+      "width": 0.8
+    },
+    "curb": {
+      "height": 0.15,
+      "top_width": 0.15,
+      "bevel": 0.03
+    },
+    "sidewalk": {
+      "z_at_curb_top": 0.15,
+      "z_at_building_line": 0.1885,
+      "cross_slope": 0.01
+    },
+    "ew_road": {
+      "direction": "westbound (-X)",
+      "rotation_from_ns_deg": -90,
+      "lane_offsets_y": {
+        "bike": 4.9,
+        "car1": 1.4,
+        "car2": -1.8,
+        "parking": -4.7
+      }
+    },
+    "corner": {
+      "curb_return_radius": 2.5,
+      "ramp_run": 1.8,
+      "ramp_chord_angle_deg": 203.0,
+      "ramp_top_z": 0.16984
+    }
+  },
+  "direction_semantics": {
+    "edge_fields": "connectors on N/S use axis='x' with coord in metres; E/W use axis='y'. edge is the local edge coordinate (+12 or -12, or +-6/+-2 for seams).",
+    "dir": "'in' = lane enters this tile through that edge; 'out' = lane exits this tile through that edge.",
+    "oneway": "N-S is one-way southbound (-Y); E-W is one-way westbound (-X). N and E edges are incoming; S and W are outgoing."
+  },
+  "tiles": {
+    "SM_Road_Straight_12x24_A": {
+      "file": "SM_Road_Straight_12x24_A.glb",
+      "kind": "straight",
+      "category": "road",
+      "nominal": "12x24",
+      "size": {
+        "x": 12.0,
+        "y": 24.0,
+        "z_max": 0.004
+      },
+      "footprint": {
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_RoadPaint_Green"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "road",
+          "edge": 12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "in"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "in"
+            }
+          ],
+          "sidewalk_spans": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "road",
+          "edge": -12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "out"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "out"
+            }
+          ],
+          "sidewalk_spans": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "sidewalk_seam",
+          "edge": 6.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "join_span": [
+            -12.0,
+            12.0
+          ],
+          "note": "Road edge x=+6. Attach SM_Sidewalk_Straight_4x24 at x=+8 (curb faces the road)."
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "sidewalk_seam",
+          "edge": -6.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "join_span": [
+            -12.0,
+            12.0
+          ],
+          "note": "Road edge x=-6. Attach SM_Sidewalk_Straight_4x24 at x=-8 rotated 180 deg."
+        }
+      },
+      "splines": {
+        "bike": [
+          [
+            -4.9,
+            12.0
+          ],
+          [
+            -4.9,
+            -12.0
+          ]
+        ],
+        "car1": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            -12.0
+          ]
+        ],
+        "car2": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            -12.0
+          ]
+        ],
+        "parking": [
+          [
+            4.7,
+            12.0
+          ],
+          [
+            4.7,
+            -12.0
+          ]
+        ]
+      },
+      "sidewalk_attachment": {
+        "east": {
+          "tile": "SM_Sidewalk_Straight_4x24",
+          "location": [
+            8.0,
+            0.0,
+            0.0
+          ],
+          "rotation_z_deg": 0.0
+        },
+        "west": {
+          "tile": "SM_Sidewalk_Straight_4x24",
+          "location": [
+            -8.0,
+            0.0,
+            0.0
+          ],
+          "rotation_z_deg": 180.0
+        }
+      }
+    },
+    "SM_Road_Straight_12x24_B": {
+      "file": "SM_Road_Straight_12x24_B.glb",
+      "kind": "straight",
+      "category": "road",
+      "nominal": "12x24",
+      "size": {
+        "x": 12.0,
+        "y": 24.0,
+        "z_max": 0.004
+      },
+      "footprint": {
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_RoadPaint_Green"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "road",
+          "edge": 12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "in"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "in"
+            }
+          ],
+          "sidewalk_spans": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "road",
+          "edge": -12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "out"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "out"
+            }
+          ],
+          "sidewalk_spans": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "sidewalk_seam",
+          "edge": 6.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "join_span": [
+            -12.0,
+            12.0
+          ],
+          "note": "Road edge x=+6. Attach SM_Sidewalk_Straight_4x24 at x=+8 (curb faces the road)."
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "sidewalk_seam",
+          "edge": -6.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "join_span": [
+            -12.0,
+            12.0
+          ],
+          "note": "Road edge x=-6. Attach SM_Sidewalk_Straight_4x24 at x=-8 rotated 180 deg."
+        }
+      },
+      "splines": {
+        "bike": [
+          [
+            -4.9,
+            12.0
+          ],
+          [
+            -4.9,
+            -12.0
+          ]
+        ],
+        "car1": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            -12.0
+          ]
+        ],
+        "car2": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            -12.0
+          ]
+        ],
+        "parking": [
+          [
+            4.7,
+            12.0
+          ],
+          [
+            4.7,
+            -12.0
+          ]
+        ]
+      },
+      "sidewalk_attachment": {
+        "east": {
+          "tile": "SM_Sidewalk_Straight_4x24",
+          "location": [
+            8.0,
+            0.0,
+            0.0
+          ],
+          "rotation_z_deg": 0.0
+        },
+        "west": {
+          "tile": "SM_Sidewalk_Straight_4x24",
+          "location": [
+            -8.0,
+            0.0,
+            0.0
+          ],
+          "rotation_z_deg": 180.0
+        }
+      }
+    },
+    "SM_Road_Crosswalk_12x24": {
+      "file": "SM_Road_Crosswalk_12x24.glb",
+      "kind": "crosswalk",
+      "category": "road",
+      "nominal": "12x24",
+      "size": {
+        "x": 12.0,
+        "y": 24.0,
+        "z_max": 0.004
+      },
+      "footprint": {
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_RoadPaint_Green"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "road",
+          "edge": 12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "in"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "in"
+            }
+          ],
+          "sidewalk_spans": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "road",
+          "edge": -12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "out"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "out"
+            }
+          ],
+          "sidewalk_spans": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "sidewalk_seam",
+          "edge": 6.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "join_span": [
+            -12.0,
+            12.0
+          ],
+          "note": "Road edge x=+6. Attach SM_Sidewalk_Straight_4x24 at x=+8 (curb faces the road)."
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "sidewalk_seam",
+          "edge": -6.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "join_span": [
+            -12.0,
+            12.0
+          ],
+          "note": "Road edge x=-6. Attach SM_Sidewalk_Straight_4x24 at x=-8 rotated 180 deg."
+        }
+      },
+      "splines": {
+        "bike": [
+          [
+            -4.9,
+            12.0
+          ],
+          [
+            -4.9,
+            -12.0
+          ]
+        ],
+        "car1": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            -12.0
+          ]
+        ],
+        "car2": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            -12.0
+          ]
+        ],
+        "parking": [
+          [
+            4.7,
+            12.0
+          ],
+          [
+            4.7,
+            -12.0
+          ]
+        ]
+      },
+      "sidewalk_attachment": {
+        "east": {
+          "tile": "SM_Sidewalk_Straight_4x24",
+          "location": [
+            8.0,
+            0.0,
+            0.0
+          ],
+          "rotation_z_deg": 0.0
+        },
+        "west": {
+          "tile": "SM_Sidewalk_Straight_4x24",
+          "location": [
+            -8.0,
+            0.0,
+            0.0
+          ],
+          "rotation_z_deg": 180.0
+        }
+      }
+    },
+    "SM_Road_Intersection_24x24": {
+      "file": "SM_Road_Intersection_24x24.glb",
+      "kind": "intersection",
+      "category": "road",
+      "nominal": "24x24",
+      "size": {
+        "x": 24.0,
+        "y": 24.0,
+        "z_max": 0.2
+      },
+      "footprint": {
+        "x": [
+          -12.0,
+          12.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_Concrete_Sidewalk"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "road",
+          "edge": 12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "in"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "in"
+            }
+          ],
+          "sidewalk_spans": [
+            [
+              -10.0,
+              -6.0
+            ],
+            [
+              6.0,
+              10.0
+            ]
+          ],
+          "sidewalk_z": [
+            0.15,
+            0.1885
+          ]
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "road",
+          "edge": -12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "out"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "out"
+            }
+          ],
+          "sidewalk_spans": [
+            [
+              -10.0,
+              -6.0
+            ],
+            [
+              6.0,
+              10.0
+            ]
+          ],
+          "sidewalk_z": [
+            0.15,
+            0.1885
+          ]
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "road",
+          "edge": 12.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": 4.9,
+              "span": [
+                3.8,
+                6.0
+              ],
+              "width": 2.2,
+              "dir": "in"
+            },
+            {
+              "id": "car1",
+              "coord": 1.4,
+              "span": [
+                -0.2,
+                3.0
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "car2",
+              "coord": -1.8,
+              "span": [
+                -3.4,
+                -0.2
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "parking",
+              "coord": -4.7,
+              "span": [
+                -6.0,
+                -3.4
+              ],
+              "width": 2.6,
+              "dir": "in"
+            }
+          ],
+          "sidewalk_spans": [
+            [
+              -10.0,
+              -6.0
+            ],
+            [
+              6.0,
+              10.0
+            ]
+          ],
+          "sidewalk_z": [
+            0.15,
+            0.1885
+          ]
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "road",
+          "edge": -12.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": 4.9,
+              "span": [
+                3.8,
+                6.0
+              ],
+              "width": 2.2,
+              "dir": "out"
+            },
+            {
+              "id": "car1",
+              "coord": 1.4,
+              "span": [
+                -0.2,
+                3.0
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "car2",
+              "coord": -1.8,
+              "span": [
+                -3.4,
+                -0.2
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "parking",
+              "coord": -4.7,
+              "span": [
+                -6.0,
+                -3.4
+              ],
+              "width": 2.6,
+              "dir": "out"
+            }
+          ],
+          "sidewalk_spans": [
+            [
+              -10.0,
+              -6.0
+            ],
+            [
+              6.0,
+              10.0
+            ]
+          ],
+          "sidewalk_z": [
+            0.15,
+            0.1885
+          ]
+        }
+      },
+      "turning_arcs": {
+        "car1": {
+          "through": {
+            "from": "N",
+            "to": "S",
+            "flow": "with",
+            "polyline": [
+              [
+                -1.4,
+                12.0
+              ],
+              [
+                -1.4,
+                -12.0
+              ]
+            ]
+          },
+          "right": {
+            "from": "N",
+            "to": "W",
+            "flow": "with",
+            "center": [
+              -6.4,
+              6.4
+            ],
+            "radius": 5.0,
+            "polyline": [
+              [
+                -1.4,
+                12.0
+              ],
+              [
+                -1.4,
+                6.4
+              ],
+              [
+                -1.4241,
+                5.9099
+              ],
+              [
+                -1.4961,
+                5.4245
+              ],
+              [
+                -1.6153,
+                4.9486
+              ],
+              [
+                -1.7806,
+                4.4866
+              ],
+              [
+                -1.9904,
+                4.043
+              ],
+              [
+                -2.2427,
+                3.6221
+              ],
+              [
+                -2.5349,
+                3.228
+              ],
+              [
+                -2.8645,
+                2.8645
+              ],
+              [
+                -3.228,
+                2.5349
+              ],
+              [
+                -3.6221,
+                2.2427
+              ],
+              [
+                -4.043,
+                1.9904
+              ],
+              [
+                -4.4866,
+                1.7806
+              ],
+              [
+                -4.9486,
+                1.6153
+              ],
+              [
+                -5.4245,
+                1.4961
+              ],
+              [
+                -5.9099,
+                1.4241
+              ],
+              [
+                -6.4,
+                1.4
+              ],
+              [
+                -12.0,
+                1.4
+              ]
+            ]
+          },
+          "left": {
+            "from": "N",
+            "to": "E",
+            "flow": "counter",
+            "center": [
+              4.2,
+              7.0
+            ],
+            "radius": 5.6,
+            "polyline": [
+              [
+                -1.4,
+                12.0
+              ],
+              [
+                -1.4,
+                7.0
+              ],
+              [
+                -1.373,
+                6.4511
+              ],
+              [
+                -1.2924,
+                5.9075
+              ],
+              [
+                -1.1589,
+                5.3744
+              ],
+              [
+                -0.9737,
+                4.857
+              ],
+              [
+                -0.7388,
+                4.3602
+              ],
+              [
+                -0.4562,
+                3.8888
+              ],
+              [
+                -0.1289,
+                3.4474
+              ],
+              [
+                0.2402,
+                3.0402
+              ],
+              [
+                0.6474,
+                2.6711
+              ],
+              [
+                1.0888,
+                2.3438
+              ],
+              [
+                1.5602,
+                2.0612
+              ],
+              [
+                2.057,
+                1.8263
+              ],
+              [
+                2.5744,
+                1.6411
+              ],
+              [
+                3.1075,
+                1.5076
+              ],
+              [
+                3.6511,
+                1.427
+              ],
+              [
+                4.2,
+                1.4
+              ],
+              [
+                12.0,
+                1.4
+              ]
+            ]
+          }
+        },
+        "car2": {
+          "through": {
+            "from": "N",
+            "to": "S",
+            "flow": "with",
+            "polyline": [
+              [
+                1.8,
+                12.0
+              ],
+              [
+                1.8,
+                -12.0
+              ]
+            ]
+          },
+          "right": {
+            "from": "N",
+            "to": "W",
+            "flow": "with",
+            "center": [
+              -5.2,
+              5.2
+            ],
+            "radius": 7.0,
+            "polyline": [
+              [
+                1.8,
+                12.0
+              ],
+              [
+                1.8,
+                5.2
+              ],
+              [
+                1.7663,
+                4.5139
+              ],
+              [
+                1.6655,
+                3.8344
+              ],
+              [
+                1.4986,
+                3.168
+              ],
+              [
+                1.2672,
+                2.5212
+              ],
+              [
+                0.9734,
+                1.9002
+              ],
+              [
+                0.6203,
+                1.311
+              ],
+              [
+                0.2111,
+                0.7592
+              ],
+              [
+                -0.2503,
+                0.2503
+              ],
+              [
+                -0.7592,
+                -0.2111
+              ],
+              [
+                -1.311,
+                -0.6203
+              ],
+              [
+                -1.9002,
+                -0.9734
+              ],
+              [
+                -2.5212,
+                -1.2672
+              ],
+              [
+                -3.168,
+                -1.4986
+              ],
+              [
+                -3.8344,
+                -1.6655
+              ],
+              [
+                -4.5139,
+                -1.7663
+              ],
+              [
+                -5.2,
+                -1.8
+              ],
+              [
+                -12.0,
+                -1.8
+              ]
+            ]
+          },
+          "left": {
+            "from": "N",
+            "to": "E",
+            "flow": "counter",
+            "center": [
+              8.2,
+              4.6
+            ],
+            "radius": 6.4,
+            "polyline": [
+              [
+                1.8,
+                12.0
+              ],
+              [
+                1.8,
+                4.6
+              ],
+              [
+                1.8308,
+                3.9727
+              ],
+              [
+                1.923,
+                3.3514
+              ],
+              [
+                2.0756,
+                2.7422
+              ],
+              [
+                2.2872,
+                2.1508
+              ],
+              [
+                2.5557,
+                1.5831
+              ],
+              [
+                2.8786,
+                1.0444
+              ],
+              [
+                3.2527,
+                0.5399
+              ],
+              [
+                3.6745,
+                0.0745
+              ],
+              [
+                4.1399,
+                -0.3473
+              ],
+              [
+                4.6444,
+                -0.7214
+              ],
+              [
+                5.1831,
+                -1.0443
+              ],
+              [
+                5.7508,
+                -1.3128
+              ],
+              [
+                6.3422,
+                -1.5244
+              ],
+              [
+                6.9514,
+                -1.677
+              ],
+              [
+                7.5727,
+                -1.7692
+              ],
+              [
+                8.2,
+                -1.8
+              ],
+              [
+                12.0,
+                -1.8
+              ]
+            ]
+          }
+        },
+        "bike": {
+          "through": {
+            "from": "N",
+            "to": "S",
+            "flow": "with",
+            "polyline": [
+              [
+                -4.9,
+                12.0
+              ],
+              [
+                -4.9,
+                -12.0
+              ]
+            ]
+          },
+          "right": {
+            "from": "N",
+            "to": "W",
+            "flow": "with",
+            "center": [
+              -8.4,
+              8.4
+            ],
+            "radius": 3.5,
+            "polyline": [
+              [
+                -4.9,
+                12.0
+              ],
+              [
+                -4.9,
+                8.4
+              ],
+              [
+                -4.9169,
+                8.0569
+              ],
+              [
+                -4.9673,
+                7.7172
+              ],
+              [
+                -5.0507,
+                7.384
+              ],
+              [
+                -5.1664,
+                7.0606
+              ],
+              [
+                -5.3133,
+                6.7501
+              ],
+              [
+                -5.4899,
+                6.4555
+              ],
+              [
+                -5.6945,
+                6.1796
+              ],
+              [
+                -5.9251,
+                5.9251
+              ],
+              [
+                -6.1796,
+                5.6945
+              ],
+              [
+                -6.4555,
+                5.4899
+              ],
+              [
+                -6.7501,
+                5.3133
+              ],
+              [
+                -7.0606,
+                5.1664
+              ],
+              [
+                -7.384,
+                5.0507
+              ],
+              [
+                -7.7172,
+                4.9673
+              ],
+              [
+                -8.0569,
+                4.9169
+              ],
+              [
+                -8.4,
+                4.9
+              ],
+              [
+                -12.0,
+                4.9
+              ]
+            ]
+          }
+        }
+      },
+      "splines": {
+        "car1_through": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            -12.0
+          ]
+        ],
+        "car1_right": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            6.4
+          ],
+          [
+            -1.4241,
+            5.9099
+          ],
+          [
+            -1.4961,
+            5.4245
+          ],
+          [
+            -1.6153,
+            4.9486
+          ],
+          [
+            -1.7806,
+            4.4866
+          ],
+          [
+            -1.9904,
+            4.043
+          ],
+          [
+            -2.2427,
+            3.6221
+          ],
+          [
+            -2.5349,
+            3.228
+          ],
+          [
+            -2.8645,
+            2.8645
+          ],
+          [
+            -3.228,
+            2.5349
+          ],
+          [
+            -3.6221,
+            2.2427
+          ],
+          [
+            -4.043,
+            1.9904
+          ],
+          [
+            -4.4866,
+            1.7806
+          ],
+          [
+            -4.9486,
+            1.6153
+          ],
+          [
+            -5.4245,
+            1.4961
+          ],
+          [
+            -5.9099,
+            1.4241
+          ],
+          [
+            -6.4,
+            1.4
+          ],
+          [
+            -12.0,
+            1.4
+          ]
+        ],
+        "car1_left": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            7.0
+          ],
+          [
+            -1.373,
+            6.4511
+          ],
+          [
+            -1.2924,
+            5.9075
+          ],
+          [
+            -1.1589,
+            5.3744
+          ],
+          [
+            -0.9737,
+            4.857
+          ],
+          [
+            -0.7388,
+            4.3602
+          ],
+          [
+            -0.4562,
+            3.8888
+          ],
+          [
+            -0.1289,
+            3.4474
+          ],
+          [
+            0.2402,
+            3.0402
+          ],
+          [
+            0.6474,
+            2.6711
+          ],
+          [
+            1.0888,
+            2.3438
+          ],
+          [
+            1.5602,
+            2.0612
+          ],
+          [
+            2.057,
+            1.8263
+          ],
+          [
+            2.5744,
+            1.6411
+          ],
+          [
+            3.1075,
+            1.5076
+          ],
+          [
+            3.6511,
+            1.427
+          ],
+          [
+            4.2,
+            1.4
+          ],
+          [
+            12.0,
+            1.4
+          ]
+        ],
+        "car2_through": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            -12.0
+          ]
+        ],
+        "car2_right": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            5.2
+          ],
+          [
+            1.7663,
+            4.5139
+          ],
+          [
+            1.6655,
+            3.8344
+          ],
+          [
+            1.4986,
+            3.168
+          ],
+          [
+            1.2672,
+            2.5212
+          ],
+          [
+            0.9734,
+            1.9002
+          ],
+          [
+            0.6203,
+            1.311
+          ],
+          [
+            0.2111,
+            0.7592
+          ],
+          [
+            -0.2503,
+            0.2503
+          ],
+          [
+            -0.7592,
+            -0.2111
+          ],
+          [
+            -1.311,
+            -0.6203
+          ],
+          [
+            -1.9002,
+            -0.9734
+          ],
+          [
+            -2.5212,
+            -1.2672
+          ],
+          [
+            -3.168,
+            -1.4986
+          ],
+          [
+            -3.8344,
+            -1.6655
+          ],
+          [
+            -4.5139,
+            -1.7663
+          ],
+          [
+            -5.2,
+            -1.8
+          ],
+          [
+            -12.0,
+            -1.8
+          ]
+        ],
+        "car2_left": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            4.6
+          ],
+          [
+            1.8308,
+            3.9727
+          ],
+          [
+            1.923,
+            3.3514
+          ],
+          [
+            2.0756,
+            2.7422
+          ],
+          [
+            2.2872,
+            2.1508
+          ],
+          [
+            2.5557,
+            1.5831
+          ],
+          [
+            2.8786,
+            1.0444
+          ],
+          [
+            3.2527,
+            0.5399
+          ],
+          [
+            3.6745,
+            0.0745
+          ],
+          [
+            4.1399,
+            -0.3473
+          ],
+          [
+            4.6444,
+            -0.7214
+          ],
+          [
+            5.1831,
+            -1.0443
+          ],
+          [
+            5.7508,
+            -1.3128
+          ],
+          [
+            6.3422,
+            -1.5244
+          ],
+          [
+            6.9514,
+            -1.677
+          ],
+          [
+            7.5727,
+            -1.7692
+          ],
+          [
+            8.2,
+            -1.8
+          ],
+          [
+            12.0,
+            -1.8
+          ]
+        ],
+        "bike_through": [
+          [
+            -4.9,
+            12.0
+          ],
+          [
+            -4.9,
+            -12.0
+          ]
+        ],
+        "bike_right": [
+          [
+            -4.9,
+            12.0
+          ],
+          [
+            -4.9,
+            8.4
+          ],
+          [
+            -4.9169,
+            8.0569
+          ],
+          [
+            -4.9673,
+            7.7172
+          ],
+          [
+            -5.0507,
+            7.384
+          ],
+          [
+            -5.1664,
+            7.0606
+          ],
+          [
+            -5.3133,
+            6.7501
+          ],
+          [
+            -5.4899,
+            6.4555
+          ],
+          [
+            -5.6945,
+            6.1796
+          ],
+          [
+            -5.9251,
+            5.9251
+          ],
+          [
+            -6.1796,
+            5.6945
+          ],
+          [
+            -6.4555,
+            5.4899
+          ],
+          [
+            -6.7501,
+            5.3133
+          ],
+          [
+            -7.0606,
+            5.1664
+          ],
+          [
+            -7.384,
+            5.0507
+          ],
+          [
+            -7.7172,
+            4.9673
+          ],
+          [
+            -8.0569,
+            4.9169
+          ],
+          [
+            -8.4,
+            4.9
+          ],
+          [
+            -12.0,
+            4.9
+          ]
+        ]
+      }
+    },
+    "SM_Road_TIntersection_24x24": {
+      "file": "SM_Road_TIntersection_24x24.glb",
+      "kind": "tintersection",
+      "category": "road",
+      "nominal": "24x22",
+      "size": {
+        "x": 24.0,
+        "y": 22.0,
+        "z_max": 0.2
+      },
+      "footprint": {
+        "x": [
+          -12.0,
+          12.0
+        ],
+        "y": [
+          -10.0,
+          12.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_Concrete_Sidewalk"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "road",
+          "edge": 12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": -4.9,
+              "span": [
+                -6.0,
+                -3.8
+              ],
+              "width": 2.2,
+              "dir": "in"
+            },
+            {
+              "id": "car1",
+              "coord": -1.4,
+              "span": [
+                -3.0,
+                0.2
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "car2",
+              "coord": 1.8,
+              "span": [
+                0.2,
+                3.4
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "parking",
+              "coord": 4.7,
+              "span": [
+                3.4,
+                6.0
+              ],
+              "width": 2.6,
+              "dir": "in"
+            }
+          ],
+          "sidewalk_spans": [
+            [
+              -10.0,
+              -6.0
+            ],
+            [
+              6.0,
+              10.0
+            ]
+          ],
+          "sidewalk_z": [
+            0.15,
+            0.1885
+          ]
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "road",
+          "edge": 12.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": 4.9,
+              "span": [
+                3.8,
+                6.0
+              ],
+              "width": 2.2,
+              "dir": "in"
+            },
+            {
+              "id": "car1",
+              "coord": 1.4,
+              "span": [
+                -0.2,
+                3.0
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "car2",
+              "coord": -1.8,
+              "span": [
+                -3.4,
+                -0.2
+              ],
+              "width": 3.2,
+              "dir": "in"
+            },
+            {
+              "id": "parking",
+              "coord": -4.7,
+              "span": [
+                -6.0,
+                -3.4
+              ],
+              "width": 2.6,
+              "dir": "in"
+            }
+          ],
+          "sidewalk_spans": [
+            [
+              -10.0,
+              -6.0
+            ],
+            [
+              6.0,
+              10.0
+            ]
+          ],
+          "sidewalk_z": [
+            0.15,
+            0.1885
+          ]
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "road",
+          "edge": -12.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [
+            {
+              "id": "bike",
+              "coord": 4.9,
+              "span": [
+                3.8,
+                6.0
+              ],
+              "width": 2.2,
+              "dir": "out"
+            },
+            {
+              "id": "car1",
+              "coord": 1.4,
+              "span": [
+                -0.2,
+                3.0
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "car2",
+              "coord": -1.8,
+              "span": [
+                -3.4,
+                -0.2
+              ],
+              "width": 3.2,
+              "dir": "out"
+            },
+            {
+              "id": "parking",
+              "coord": -4.7,
+              "span": [
+                -6.0,
+                -3.4
+              ],
+              "width": 2.6,
+              "dir": "out"
+            }
+          ],
+          "sidewalk_spans": [
+            [
+              -10.0,
+              -6.0
+            ],
+            [
+              6.0,
+              10.0
+            ]
+          ],
+          "sidewalk_z": [
+            0.15,
+            0.1885
+          ]
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "closed_building",
+          "edge": -12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [],
+          "sidewalk_spans": [],
+          "note": "Closed side of the T; south sidewalk band building line is y=-10."
+        }
+      },
+      "turning_arcs": {
+        "car1": {
+          "through": {
+            "from": "E",
+            "to": "W",
+            "flow": "with",
+            "polyline": [
+              [
+                12.0,
+                1.4
+              ],
+              [
+                -12.0,
+                1.4
+              ]
+            ]
+          },
+          "right": {
+            "from": "N",
+            "to": "W",
+            "flow": "with",
+            "center": [
+              -6.4,
+              6.4
+            ],
+            "radius": 5.0,
+            "polyline": [
+              [
+                -1.4,
+                12.0
+              ],
+              [
+                -1.4,
+                6.4
+              ],
+              [
+                -1.4241,
+                5.9099
+              ],
+              [
+                -1.4961,
+                5.4245
+              ],
+              [
+                -1.6153,
+                4.9486
+              ],
+              [
+                -1.7806,
+                4.4866
+              ],
+              [
+                -1.9904,
+                4.043
+              ],
+              [
+                -2.2427,
+                3.6221
+              ],
+              [
+                -2.5349,
+                3.228
+              ],
+              [
+                -2.8645,
+                2.8645
+              ],
+              [
+                -3.228,
+                2.5349
+              ],
+              [
+                -3.6221,
+                2.2427
+              ],
+              [
+                -4.043,
+                1.9904
+              ],
+              [
+                -4.4866,
+                1.7806
+              ],
+              [
+                -4.9486,
+                1.6153
+              ],
+              [
+                -5.4245,
+                1.4961
+              ],
+              [
+                -5.9099,
+                1.4241
+              ],
+              [
+                -6.4,
+                1.4
+              ],
+              [
+                -12.0,
+                1.4
+              ]
+            ]
+          },
+          "left": {
+            "from": "N",
+            "to": "E",
+            "flow": "counter",
+            "center": [
+              4.2,
+              7.0
+            ],
+            "radius": 5.6,
+            "polyline": [
+              [
+                -1.4,
+                12.0
+              ],
+              [
+                -1.4,
+                7.0
+              ],
+              [
+                -1.373,
+                6.4511
+              ],
+              [
+                -1.2924,
+                5.9075
+              ],
+              [
+                -1.1589,
+                5.3744
+              ],
+              [
+                -0.9737,
+                4.857
+              ],
+              [
+                -0.7388,
+                4.3602
+              ],
+              [
+                -0.4562,
+                3.8888
+              ],
+              [
+                -0.1289,
+                3.4474
+              ],
+              [
+                0.2402,
+                3.0402
+              ],
+              [
+                0.6474,
+                2.6711
+              ],
+              [
+                1.0888,
+                2.3438
+              ],
+              [
+                1.5602,
+                2.0612
+              ],
+              [
+                2.057,
+                1.8263
+              ],
+              [
+                2.5744,
+                1.6411
+              ],
+              [
+                3.1075,
+                1.5076
+              ],
+              [
+                3.6511,
+                1.427
+              ],
+              [
+                4.2,
+                1.4
+              ],
+              [
+                12.0,
+                1.4
+              ]
+            ]
+          }
+        },
+        "car2": {
+          "through": {
+            "from": "E",
+            "to": "W",
+            "flow": "with",
+            "polyline": [
+              [
+                12.0,
+                -1.8
+              ],
+              [
+                -12.0,
+                -1.8
+              ]
+            ]
+          },
+          "right": {
+            "from": "N",
+            "to": "W",
+            "flow": "with",
+            "center": [
+              -5.2,
+              5.2
+            ],
+            "radius": 7.0,
+            "polyline": [
+              [
+                1.8,
+                12.0
+              ],
+              [
+                1.8,
+                5.2
+              ],
+              [
+                1.7663,
+                4.5139
+              ],
+              [
+                1.6655,
+                3.8344
+              ],
+              [
+                1.4986,
+                3.168
+              ],
+              [
+                1.2672,
+                2.5212
+              ],
+              [
+                0.9734,
+                1.9002
+              ],
+              [
+                0.6203,
+                1.311
+              ],
+              [
+                0.2111,
+                0.7592
+              ],
+              [
+                -0.2503,
+                0.2503
+              ],
+              [
+                -0.7592,
+                -0.2111
+              ],
+              [
+                -1.311,
+                -0.6203
+              ],
+              [
+                -1.9002,
+                -0.9734
+              ],
+              [
+                -2.5212,
+                -1.2672
+              ],
+              [
+                -3.168,
+                -1.4986
+              ],
+              [
+                -3.8344,
+                -1.6655
+              ],
+              [
+                -4.5139,
+                -1.7663
+              ],
+              [
+                -5.2,
+                -1.8
+              ],
+              [
+                -12.0,
+                -1.8
+              ]
+            ]
+          },
+          "left": {
+            "from": "N",
+            "to": "E",
+            "flow": "counter",
+            "center": [
+              8.2,
+              4.6
+            ],
+            "radius": 6.4,
+            "polyline": [
+              [
+                1.8,
+                12.0
+              ],
+              [
+                1.8,
+                4.6
+              ],
+              [
+                1.8308,
+                3.9727
+              ],
+              [
+                1.923,
+                3.3514
+              ],
+              [
+                2.0756,
+                2.7422
+              ],
+              [
+                2.2872,
+                2.1508
+              ],
+              [
+                2.5557,
+                1.5831
+              ],
+              [
+                2.8786,
+                1.0444
+              ],
+              [
+                3.2527,
+                0.5399
+              ],
+              [
+                3.6745,
+                0.0745
+              ],
+              [
+                4.1399,
+                -0.3473
+              ],
+              [
+                4.6444,
+                -0.7214
+              ],
+              [
+                5.1831,
+                -1.0443
+              ],
+              [
+                5.7508,
+                -1.3128
+              ],
+              [
+                6.3422,
+                -1.5244
+              ],
+              [
+                6.9514,
+                -1.677
+              ],
+              [
+                7.5727,
+                -1.7692
+              ],
+              [
+                8.2,
+                -1.8
+              ],
+              [
+                12.0,
+                -1.8
+              ]
+            ]
+          }
+        },
+        "bike": {
+          "through": {
+            "from": "E",
+            "to": "W",
+            "flow": "with",
+            "polyline": [
+              [
+                12.0,
+                4.9
+              ],
+              [
+                -12.0,
+                4.9
+              ]
+            ]
+          },
+          "right": {
+            "from": "N",
+            "to": "W",
+            "flow": "with",
+            "center": [
+              -8.4,
+              8.4
+            ],
+            "radius": 3.5,
+            "polyline": [
+              [
+                -4.9,
+                12.0
+              ],
+              [
+                -4.9,
+                8.4
+              ],
+              [
+                -4.9169,
+                8.0569
+              ],
+              [
+                -4.9673,
+                7.7172
+              ],
+              [
+                -5.0507,
+                7.384
+              ],
+              [
+                -5.1664,
+                7.0606
+              ],
+              [
+                -5.3133,
+                6.7501
+              ],
+              [
+                -5.4899,
+                6.4555
+              ],
+              [
+                -5.6945,
+                6.1796
+              ],
+              [
+                -5.9251,
+                5.9251
+              ],
+              [
+                -6.1796,
+                5.6945
+              ],
+              [
+                -6.4555,
+                5.4899
+              ],
+              [
+                -6.7501,
+                5.3133
+              ],
+              [
+                -7.0606,
+                5.1664
+              ],
+              [
+                -7.384,
+                5.0507
+              ],
+              [
+                -7.7172,
+                4.9673
+              ],
+              [
+                -8.0569,
+                4.9169
+              ],
+              [
+                -8.4,
+                4.9
+              ],
+              [
+                -12.0,
+                4.9
+              ]
+            ]
+          }
+        }
+      },
+      "splines": {
+        "car1_through": [
+          [
+            12.0,
+            1.4
+          ],
+          [
+            -12.0,
+            1.4
+          ]
+        ],
+        "car1_right": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            6.4
+          ],
+          [
+            -1.4241,
+            5.9099
+          ],
+          [
+            -1.4961,
+            5.4245
+          ],
+          [
+            -1.6153,
+            4.9486
+          ],
+          [
+            -1.7806,
+            4.4866
+          ],
+          [
+            -1.9904,
+            4.043
+          ],
+          [
+            -2.2427,
+            3.6221
+          ],
+          [
+            -2.5349,
+            3.228
+          ],
+          [
+            -2.8645,
+            2.8645
+          ],
+          [
+            -3.228,
+            2.5349
+          ],
+          [
+            -3.6221,
+            2.2427
+          ],
+          [
+            -4.043,
+            1.9904
+          ],
+          [
+            -4.4866,
+            1.7806
+          ],
+          [
+            -4.9486,
+            1.6153
+          ],
+          [
+            -5.4245,
+            1.4961
+          ],
+          [
+            -5.9099,
+            1.4241
+          ],
+          [
+            -6.4,
+            1.4
+          ],
+          [
+            -12.0,
+            1.4
+          ]
+        ],
+        "car1_left": [
+          [
+            -1.4,
+            12.0
+          ],
+          [
+            -1.4,
+            7.0
+          ],
+          [
+            -1.373,
+            6.4511
+          ],
+          [
+            -1.2924,
+            5.9075
+          ],
+          [
+            -1.1589,
+            5.3744
+          ],
+          [
+            -0.9737,
+            4.857
+          ],
+          [
+            -0.7388,
+            4.3602
+          ],
+          [
+            -0.4562,
+            3.8888
+          ],
+          [
+            -0.1289,
+            3.4474
+          ],
+          [
+            0.2402,
+            3.0402
+          ],
+          [
+            0.6474,
+            2.6711
+          ],
+          [
+            1.0888,
+            2.3438
+          ],
+          [
+            1.5602,
+            2.0612
+          ],
+          [
+            2.057,
+            1.8263
+          ],
+          [
+            2.5744,
+            1.6411
+          ],
+          [
+            3.1075,
+            1.5076
+          ],
+          [
+            3.6511,
+            1.427
+          ],
+          [
+            4.2,
+            1.4
+          ],
+          [
+            12.0,
+            1.4
+          ]
+        ],
+        "car2_through": [
+          [
+            12.0,
+            -1.8
+          ],
+          [
+            -12.0,
+            -1.8
+          ]
+        ],
+        "car2_right": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            5.2
+          ],
+          [
+            1.7663,
+            4.5139
+          ],
+          [
+            1.6655,
+            3.8344
+          ],
+          [
+            1.4986,
+            3.168
+          ],
+          [
+            1.2672,
+            2.5212
+          ],
+          [
+            0.9734,
+            1.9002
+          ],
+          [
+            0.6203,
+            1.311
+          ],
+          [
+            0.2111,
+            0.7592
+          ],
+          [
+            -0.2503,
+            0.2503
+          ],
+          [
+            -0.7592,
+            -0.2111
+          ],
+          [
+            -1.311,
+            -0.6203
+          ],
+          [
+            -1.9002,
+            -0.9734
+          ],
+          [
+            -2.5212,
+            -1.2672
+          ],
+          [
+            -3.168,
+            -1.4986
+          ],
+          [
+            -3.8344,
+            -1.6655
+          ],
+          [
+            -4.5139,
+            -1.7663
+          ],
+          [
+            -5.2,
+            -1.8
+          ],
+          [
+            -12.0,
+            -1.8
+          ]
+        ],
+        "car2_left": [
+          [
+            1.8,
+            12.0
+          ],
+          [
+            1.8,
+            4.6
+          ],
+          [
+            1.8308,
+            3.9727
+          ],
+          [
+            1.923,
+            3.3514
+          ],
+          [
+            2.0756,
+            2.7422
+          ],
+          [
+            2.2872,
+            2.1508
+          ],
+          [
+            2.5557,
+            1.5831
+          ],
+          [
+            2.8786,
+            1.0444
+          ],
+          [
+            3.2527,
+            0.5399
+          ],
+          [
+            3.6745,
+            0.0745
+          ],
+          [
+            4.1399,
+            -0.3473
+          ],
+          [
+            4.6444,
+            -0.7214
+          ],
+          [
+            5.1831,
+            -1.0443
+          ],
+          [
+            5.7508,
+            -1.3128
+          ],
+          [
+            6.3422,
+            -1.5244
+          ],
+          [
+            6.9514,
+            -1.677
+          ],
+          [
+            7.5727,
+            -1.7692
+          ],
+          [
+            8.2,
+            -1.8
+          ],
+          [
+            12.0,
+            -1.8
+          ]
+        ],
+        "bike_through": [
+          [
+            12.0,
+            4.9
+          ],
+          [
+            -12.0,
+            4.9
+          ]
+        ],
+        "bike_right": [
+          [
+            -4.9,
+            12.0
+          ],
+          [
+            -4.9,
+            8.4
+          ],
+          [
+            -4.9169,
+            8.0569
+          ],
+          [
+            -4.9673,
+            7.7172
+          ],
+          [
+            -5.0507,
+            7.384
+          ],
+          [
+            -5.1664,
+            7.0606
+          ],
+          [
+            -5.3133,
+            6.7501
+          ],
+          [
+            -5.4899,
+            6.4555
+          ],
+          [
+            -5.6945,
+            6.1796
+          ],
+          [
+            -5.9251,
+            5.9251
+          ],
+          [
+            -6.1796,
+            5.6945
+          ],
+          [
+            -6.4555,
+            5.4899
+          ],
+          [
+            -6.7501,
+            5.3133
+          ],
+          [
+            -7.0606,
+            5.1664
+          ],
+          [
+            -7.384,
+            5.0507
+          ],
+          [
+            -7.7172,
+            4.9673
+          ],
+          [
+            -8.0569,
+            4.9169
+          ],
+          [
+            -8.4,
+            4.9
+          ],
+          [
+            -12.0,
+            4.9
+          ]
+        ]
+      }
+    },
+    "SM_Sidewalk_Straight_4x24": {
+      "file": "SM_Sidewalk_Straight_4x24.glb",
+      "kind": "sidewalk_straight",
+      "category": "sidewalk",
+      "nominal": "4x24",
+      "size": {
+        "x": 4.0,
+        "y": 24.0,
+        "z_max": 0.1885
+      },
+      "footprint": {
+        "x": [
+          -2.0,
+          2.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Concrete_Sidewalk",
+        "MAT_Curb"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "sidewalk",
+          "edge": 12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [],
+          "profile_xz": [
+            [
+              -2.0,
+              0.0
+            ],
+            [
+              -2.0,
+              0.12
+            ],
+            [
+              -1.97,
+              0.15
+            ],
+            [
+              -1.85,
+              0.15
+            ],
+            [
+              2.0,
+              0.1885
+            ]
+          ]
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "sidewalk",
+          "edge": -12.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [],
+          "profile_xz": [
+            [
+              -2.0,
+              0.0
+            ],
+            [
+              -2.0,
+              0.12
+            ],
+            [
+              -1.97,
+              0.15
+            ],
+            [
+              -1.85,
+              0.15
+            ],
+            [
+              2.0,
+              0.1885
+            ]
+          ]
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "building_line",
+          "edge": 2.0,
+          "axis": "y",
+          "z": 0.1885,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "curb",
+          "edge": -2.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "note": "Curb face at local x=-2; place against the road edge x=+-6."
+        }
+      }
+    },
+    "SM_Sidewalk_Corner_4x4": {
+      "file": "SM_Sidewalk_Corner_4x4.glb",
+      "kind": "sidewalk_corner",
+      "category": "sidewalk",
+      "nominal": "4x4",
+      "size": {
+        "x": 4.0,
+        "y": 4.0,
+        "z_max": 0.2
+      },
+      "footprint": {
+        "x": [
+          -2.0,
+          2.0
+        ],
+        "y": [
+          -2.0,
+          2.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Concrete_Sidewalk",
+        "MAT_Curb"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "sidewalk",
+          "edge": 2.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "curb_return",
+          "edge": -2.0,
+          "axis": "x",
+          "z": 0.0,
+          "lanes": [],
+          "note": "Road-facing edge: 2.5 m curb return and ramp to SW."
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "sidewalk",
+          "edge": 2.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "curb_return",
+          "edge": -2.0,
+          "axis": "y",
+          "z": 0.0,
+          "lanes": [],
+          "note": "Road-facing edge: 2.5 m curb return and ramp to SW."
+        }
+      }
+    },
+    "SM_Manhole_Cover_A": {
+      "file": "SM_Manhole_Cover_A.glb",
+      "kind": "manhole",
+      "category": "prop",
+      "nominal": "0.82 m dia",
+      "size": {
+        "x": 0.82,
+        "y": 0.82,
+        "z_max": 0.038
+      },
+      "footprint": {
+        "x": [
+          -0.41,
+          0.41
+        ],
+        "y": [
+          -0.41,
+          0.41
+        ]
+      },
+      "material_slots": [
+        "MAT_CastIron_Steel"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_Manhole_Cover_B": {
+      "file": "SM_Manhole_Cover_B.glb",
+      "kind": "manhole",
+      "category": "prop",
+      "nominal": "0.82 m dia",
+      "size": {
+        "x": 0.82,
+        "y": 0.82,
+        "z_max": 0.038
+      },
+      "footprint": {
+        "x": [
+          -0.41,
+          0.41
+        ],
+        "y": [
+          -0.41,
+          0.41
+        ]
+      },
+      "material_slots": [
+        "MAT_CastIron_Steel"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_StormDrain_A": {
+      "file": "SM_StormDrain_A.glb",
+      "kind": "stormdrain",
+      "category": "prop",
+      "nominal": "1.2x0.5",
+      "size": {
+        "x": 0.5,
+        "y": 1.2,
+        "z_max": 0.016
+      },
+      "footprint": {
+        "x": [
+          -0.25,
+          0.25
+        ],
+        "y": [
+          -0.6,
+          0.6
+        ]
+      },
+      "material_slots": [
+        "MAT_CastIron_Steel"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_Pothole_A": {
+      "file": "SM_Pothole_A.glb",
+      "kind": "pothole3d",
+      "category": "prop",
+      "nominal": "2.4x2.4",
+      "size": {
+        "x": 2.4,
+        "y": 2.4,
+        "z_max": 0.052
+      },
+      "footprint": {
+        "x": [
+          -1.2,
+          1.2
+        ],
+        "y": [
+          -1.2,
+          1.2
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_Pothole_B": {
+      "file": "SM_Pothole_B.glb",
+      "kind": "pothole3d",
+      "category": "prop",
+      "nominal": "2.4x2.4",
+      "size": {
+        "x": 2.4,
+        "y": 2.4,
+        "z_max": 0.052
+      },
+      "footprint": {
+        "x": [
+          -1.2,
+          1.2
+        ],
+        "y": [
+          -1.2,
+          1.2
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_Pothole_C": {
+      "file": "SM_Pothole_C.glb",
+      "kind": "pothole3d",
+      "category": "prop",
+      "nominal": "2.4x2.4",
+      "size": {
+        "x": 2.4,
+        "y": 2.4,
+        "z_max": 0.052
+      },
+      "footprint": {
+        "x": [
+          -1.2,
+          1.2
+        ],
+        "y": [
+          -1.2,
+          1.2
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_Pothole_A_Decal": {
+      "file": "SM_Pothole_A_Decal.glb",
+      "kind": "pothole_decal",
+      "category": "prop",
+      "nominal": "2.4x2.4",
+      "size": {
+        "x": 2.4,
+        "y": 2.4,
+        "z_max": 0.011
+      },
+      "footprint": {
+        "x": [
+          -1.2,
+          1.2
+        ],
+        "y": [
+          -1.2,
+          1.2
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_Pothole_B_Decal": {
+      "file": "SM_Pothole_B_Decal.glb",
+      "kind": "pothole_decal",
+      "category": "prop",
+      "nominal": "2.4x2.4",
+      "size": {
+        "x": 2.4,
+        "y": 2.4,
+        "z_max": 0.011
+      },
+      "footprint": {
+        "x": [
+          -1.2,
+          1.2
+        ],
+        "y": [
+          -1.2,
+          1.2
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    },
+    "SM_Pothole_C_Decal": {
+      "file": "SM_Pothole_C_Decal.glb",
+      "kind": "pothole_decal",
+      "category": "prop",
+      "nominal": "2.4x2.4",
+      "size": {
+        "x": 2.4,
+        "y": 2.4,
+        "z_max": 0.011
+      },
+      "footprint": {
+        "x": [
+          -1.2,
+          1.2
+        ],
+        "y": [
+          -1.2,
+          1.2
+        ]
+      },
+      "material_slots": [
+        "MAT_Asphalt"
+      ],
+      "connectors": {
+        "N": {
+          "edge_name": "N",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "S": {
+          "edge_name": "S",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "E": {
+          "edge_name": "E",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        },
+        "W": {
+          "edge_name": "W",
+          "kind": "none",
+          "edge": null,
+          "axis": null,
+          "z": null,
+          "lanes": []
+        }
+      }
+    }
+  },
+  "materials": {
+    "palette": [
+      "MAT_Asphalt",
+      "MAT_RoadPaint_White",
+      "MAT_RoadPaint_Green",
+      "MAT_Concrete_Sidewalk",
+      "MAT_Curb",
+      "MAT_CastIron_Steel"
+    ],
+    "texture_sets": {
+      "MAT_Asphalt": {
+        "res": 1024,
+        "uv_m": [
+          2.0,
+          2.0
+        ],
+        "density": [
+          512.0,
+          512.0
+        ],
+        "px_per_m": 512.0
+      },
+      "MAT_RoadPaint_White": {
+        "res": 512,
+        "uv_m": [
+          2.0,
+          2.0
+        ],
+        "density": [
+          256.0,
+          256.0
+        ],
+        "px_per_m": 256.0
+      },
+      "MAT_RoadPaint_Green": {
+        "res": 512,
+        "uv_m": [
+          2.0,
+          2.0
+        ],
+        "density": [
+          256.0,
+          256.0
+        ],
+        "px_per_m": 256.0
+      },
+      "MAT_Concrete_Sidewalk": {
+        "res": 1024,
+        "uv_m": [
+          2.0,
+          3.0
+        ],
+        "density": [
+          512.0,
+          341.333
+        ],
+        "px_per_m": 341.333
+      },
+      "MAT_Curb": {
+        "res": 1024,
+        "uv_m": [
+          2.0,
+          2.0
+        ],
+        "density": [
+          512.0,
+          512.0
+        ],
+        "px_per_m": 512.0
+      },
+      "MAT_CastIron_Steel": {
+        "res": 1024,
+        "uv_m": [
+          2.0,
+          2.0
+        ],
+        "density": [
+          512.0,
+          512.0
+        ],
+        "px_per_m": 512.0
+      }
+    },
+    "shared_pool": {
+      "count": 6,
+      "maps_1024": 12,
+      "maps_512": 6
+    }
+  },
+  "hazard_zones": [
+    {
+      "id": "pothole_a_3d",
+      "tile": "SM_Pothole_A",
+      "type": "pothole",
+      "hazard": true,
+      "offset": [
+        0.05,
+        -0.06
+      ],
+      "radius": 0.88,
+      "origin_radius": 0.89,
+      "visual_lip_radius": 0.775,
+      "visual_relief_m": 0.04,
+      "collision_top_z": 0.0,
+      "effect_hint": "bike_bump",
+      "placement": "overlay on a straight road tile; add tile world position + rotation to offset/origin"
+    },
+    {
+      "id": "pothole_a_decal",
+      "tile": "SM_Pothole_A_Decal",
+      "type": "pothole",
+      "hazard": true,
+      "offset": [
+        0.05,
+        -0.06
+      ],
+      "radius": 0.88,
+      "origin_radius": 0.89,
+      "visual_lip_radius": 0.775,
+      "visual_relief_m": 0.006,
+      "collision_top_z": 0.0,
+      "effect_hint": "bike_bump",
+      "placement": "overlay on a straight road tile; add tile world position + rotation to offset/origin"
+    },
+    {
+      "id": "pothole_b_3d",
+      "tile": "SM_Pothole_B",
+      "type": "pothole",
+      "hazard": true,
+      "offset": [
+        -0.05,
+        0.03
+      ],
+      "radius": 0.89,
+      "origin_radius": 0.88,
+      "visual_lip_radius": 0.792,
+      "visual_relief_m": 0.038,
+      "collision_top_z": 0.0,
+      "effect_hint": "bike_bump",
+      "placement": "overlay on a straight road tile; add tile world position + rotation to offset/origin"
+    },
+    {
+      "id": "pothole_b_decal",
+      "tile": "SM_Pothole_B_Decal",
+      "type": "pothole",
+      "hazard": true,
+      "offset": [
+        -0.05,
+        0.03
+      ],
+      "radius": 0.89,
+      "origin_radius": 0.88,
+      "visual_lip_radius": 0.792,
+      "visual_relief_m": 0.006,
+      "collision_top_z": 0.0,
+      "effect_hint": "bike_bump",
+      "placement": "overlay on a straight road tile; add tile world position + rotation to offset/origin"
+    },
+    {
+      "id": "pothole_c_3d",
+      "tile": "SM_Pothole_C",
+      "type": "pothole",
+      "hazard": true,
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "radius": 0.96,
+      "origin_radius": 0.96,
+      "visual_lip_radius": 0.858,
+      "visual_relief_m": 0.045,
+      "collision_top_z": 0.0,
+      "effect_hint": "bike_bump",
+      "placement": "overlay on a straight road tile; add tile world position + rotation to offset/origin"
+    },
+    {
+      "id": "pothole_c_decal",
+      "tile": "SM_Pothole_C_Decal",
+      "type": "pothole",
+      "hazard": true,
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "radius": 0.96,
+      "origin_radius": 0.96,
+      "visual_lip_radius": 0.858,
+      "visual_relief_m": 0.006,
+      "collision_top_z": 0.0,
+      "effect_hint": "bike_bump",
+      "placement": "overlay on a straight road tile; add tile world position + rotation to offset/origin"
+    }
+  ],
+  "prop_anchors": [
+    {
+      "id": "manhole_A_steam_mount",
+      "tile": "SM_Manhole_Cover_A",
+      "type": "steam_vent_mount",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "radius": 0.41,
+      "surface_z": 0.038,
+      "origin_radius": 0.41,
+      "note": "local origin / surface anchor for a set-piece steam emitter"
+    },
+    {
+      "id": "manhole_B_steam_mount",
+      "tile": "SM_Manhole_Cover_B",
+      "type": "steam_vent_mount",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "radius": 0.41,
+      "surface_z": 0.038,
+      "origin_radius": 0.41,
+      "note": "local origin / surface anchor for a set-piece steam emitter"
+    },
+    {
+      "id": "storm_drain_outlet",
+      "tile": "SM_StormDrain_A",
+      "type": "drain_outlet",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "radius": 0.3,
+      "surface_z": 0.012,
+      "origin_radius": 0.3,
+      "note": "grate centre anchor; curb side is local +X"
+    }
+  ],
+  "placement_hints": {
+    "sidewalk_tiles": {
+      "east": {
+        "tile": "SM_Sidewalk_Straight_4x24",
+        "location": [
+          8.0,
+          0.0,
+          0.0
+        ],
+        "rotation_z_deg": 0.0
+      },
+      "west": {
+        "tile": "SM_Sidewalk_Straight_4x24",
+        "location": [
+          -8.0,
+          0.0,
+          0.0
+        ],
+        "rotation_z_deg": 180.0
+      },
+      "corner_NE": {
+        "tile": "SM_Sidewalk_Corner_4x4",
+        "location": [
+          8.0,
+          8.0,
+          0.0
+        ],
+        "rotation_z_deg": 0.0
+      },
+      "corner_NW": {
+        "tile": "SM_Sidewalk_Corner_4x4",
+        "location": [
+          -8.0,
+          8.0,
+          0.0
+        ],
+        "rotation_z_deg": 90.0
+      },
+      "corner_SW": {
+        "tile": "SM_Sidewalk_Corner_4x4",
+        "location": [
+          -8.0,
+          -8.0,
+          0.0
+        ],
+        "rotation_z_deg": 180.0
+      },
+      "corner_SE": {
+        "tile": "SM_Sidewalk_Corner_4x4",
+        "location": [
+          8.0,
+          -8.0,
+          0.0
+        ],
+        "rotation_z_deg": 270.0
+      }
+    },
+    "storm_drain": {
+      "east_curb": {
+        "location": [
+          5.75,
+          0.0,
+          0.0
+        ],
+        "rotation_z_deg": 0.0
+      },
+      "west_curb": {
+        "location": [
+          -5.75,
+          0.0,
+          0.0
+        ],
+        "rotation_z_deg": 180.0
+      }
+    },
+    "manhole": {
+      "rule": "place on straight tile road surface; collision hull top is z=0 (flush with road)"
+    },
+    "potholes": {
+      "rule": "place overlays on straight tile road surface; collision hull top is z=0 (flush with road)"
+    },
+    "t_intersection": {
+      "tile": "SM_Road_TIntersection_24x24",
+      "footprint": {
+        "x": [
+          -12.0,
+          12.0
+        ],
+        "y": [
+          -10.0,
+          12.0
+        ]
+      },
+      "nominal_cell": "24x24",
+      "open_arms": {
+        "N": "y=+12 road x -6..6 + sidewalks x +-6..+-10",
+        "E": "x=+12 road y -6..6 + sidewalks y +-6..+-10",
+        "W": "x=-12 road y -6..6 + sidewalks y +-6..+-10"
+      },
+      "closed_side": {
+        "edge": "S",
+        "building_line_y": -10.0,
+        "void_y": [
+          -12.0,
+          -10.0
+        ]
+      },
+      "bbox_center_offset_from_origin": [
+        0.0,
+        1.0
+      ],
+      "rule": "Align by tile origin / road centrelines, not by bounding box. Origin (0,0) is the E-W road centreline and the N-arm centreline. North edge is y=+12; the 2 m footprint deficit is entirely on the closed south side (y -12..-10). If an importer or grid tool re-centres the 24x22 bounding box on a slot, translate by (0,-1.0) m to restore origin alignment; attaching a straight south arm at y=-12 is not supported without a custom filler."
+    },
+    "sidewalk_snap": {
+      "units": "meters",
+      "note": "Road kit (kit/roads) ships the surface rule, not street-furniture sockets. Streetscape props should snap to the formulas below or to the curb top strip.",
+      "straight_tile_local": {
+        "tile": "SM_Sidewalk_Straight_4x24",
+        "curb_face_x": -2.0,
+        "curb_top_x": [
+          -2.0,
+          -1.85
+        ],
+        "curb_top_z": 0.15,
+        "sidewalk_x": [
+          -1.85,
+          2.0
+        ],
+        "building_line_x": 2.0,
+        "slope_dz_dx": 0.01,
+        "z_at_curb_top_inner": 0.15,
+        "z_at_building_line": 0.1885,
+        "z_formula_local": "z = 0.15 for x in [-2.0,-1.85]; z = 0.15 + 0.01*(x + 1.85) for x in [-1.85,2.0]"
+      },
+      "world_rule_straight_sidewalk": {
+        "N-S arms (sidewalk tiles at x=+8 rot 0 / x=-8 rot 180)": "z = 0.15 for |x| in [6.0,6.15] (curb top); z = 0.15 + 0.01*(|x| - 6.15) for |x| in [6.15,10.0]",
+        "E-W arms (sidewalk tiles at y=+-8, rot 90/270)": "z = 0.15 for |y| in [6.0,6.15] (curb top); z = 0.15 + 0.01*(|y| - 6.15) for |y| in [6.15,10.0]",
+        "max_height_delta_over_4m": 0.0385,
+        "collision_top_z": 0.15
+      },
+      "corner_tiles": {
+        "rule": "SM_Sidewalk_Corner_4x4 and intersection quadrants use a valley surface: z = 0.15 + 0.01*min(u,v), u=x_local+1.85, v=y_local+1.85 in corner-local coords (curb on -X/-Y). Ramp/tactile area is excluded; place street furniture on the straight strips or intersection approach strips instead."
+      },
+      "recommended_street_furniture": "Place slim props (lamps, hydrants, sign posts, scaffold posts) on the curb top strip (0.15 m wide, z=0.15, flat) or compute z from the formulas above; base must not float. Stored collision top on sidewalk boxes is 0.15, so visuals rising to 0.1885 at the building line sit slightly above the nominal hull top."
+    }
+  },
+  "ue_import_contract": {
+    "materials": "Remap the six fixed material names to six shared UE material assets; discard embedded per-GLB duplicates.",
+    "shared_texture_sets": 6,
+    "total_maps": {
+      "1024": 12,
+      "512": 6
+    },
+    "lightmap_uv_channel": 1,
+    "lightmap_uv_name": "UV_Lightmap",
+    "lightmap_resolution_caps": {
+      "24m_tiles": "256x256",
+      "corner_4x4": "128x128",
+      "props": "64x64"
+    },
+    "no_nanite": true,
+    "no_lumen": true,
+    "no_emissive_in_kit": true,
+    "opaque_only": true
+  }
+}

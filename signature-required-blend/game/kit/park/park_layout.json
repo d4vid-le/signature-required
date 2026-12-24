@@ -1,0 +1,409 @@
+{
+  "schema": "signature-required/park-layout/v1",
+  "units": "metres",
+  "up": "+Z",
+  "forward": "-Y",
+  "authoring_space": "blender_z_up",
+  "seed": 20261223,
+  "demo": {
+    "name": "The Park Run - Demo Loop",
+    "loop_id": "main",
+    "target_3lap_seconds": 84.0
+  },
+  "paths": [
+    {
+      "id": "P01_Drive",
+      "surface": "drive",
+      "width": 5.0,
+      "speed_factor": 1.0,
+      "loop_id": "main",
+      "shortcut": false,
+      "closed": false,
+      "trim_start": 6.2,
+      "trim_end": 6.2,
+      "bridge": false,
+      "control_points": [
+        [
+          22.0,
+          -49.0,
+          0.45
+        ],
+        [
+          46.0,
+          -43.0,
+          0.95
+        ],
+        [
+          62.0,
+          -26.0,
+          1.55
+        ],
+        [
+          64.0,
+          -2.0,
+          2.05
+        ],
+        [
+          52.0,
+          22.0,
+          1.9
+        ],
+        [
+          32.0,
+          40.0,
+          1.65
+        ],
+        [
+          8.0,
+          49.0,
+          1.38
+        ],
+        [
+          -15.0,
+          50.0,
+          1.2
+        ]
+      ]
+    },
+    {
+      "id": "P02_Walk",
+      "surface": "walk",
+      "width": 2.6,
+      "speed_factor": 0.8,
+      "loop_id": "main",
+      "shortcut": false,
+      "closed": false,
+      "trim_start": 4.2,
+      "trim_end": 0.0,
+      "bridge": false,
+      "control_points": [
+        [
+          -15.0,
+          50.0,
+          1.2
+        ],
+        [
+          -30.0,
+          54.0,
+          1.45
+        ],
+        [
+          -48.0,
+          50.0,
+          1.75
+        ],
+        [
+          -62.0,
+          38.0,
+          1.65
+        ],
+        [
+          -63.0,
+          25.0,
+          1.2
+        ],
+        [
+          -52.0,
+          18.0,
+          0.8
+        ],
+        [
+          -48.0,
+          8.0,
+          0.55
+        ],
+        [
+          -38.0,
+          4.0,
+          0.4
+        ]
+      ]
+    },
+    {
+      "id": "P03_Ramble",
+      "surface": "ramble",
+      "width": 1.8,
+      "speed_factor": 0.55,
+      "loop_id": "main",
+      "shortcut": false,
+      "closed": false,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "bridge": false,
+      "control_points": [
+        [
+          -38.0,
+          4.0,
+          0.4
+        ],
+        [
+          -52.0,
+          -4.0,
+          0.3
+        ],
+        [
+          -62.0,
+          -18.0,
+          0.12
+        ],
+        [
+          -57.0,
+          -29.0,
+          0.0
+        ],
+        [
+          -42.0,
+          -40.0,
+          0.08
+        ],
+        [
+          -22.0,
+          -43.0,
+          0.2
+        ]
+      ]
+    },
+    {
+      "id": "P04_LakeEdge",
+      "surface": "walk",
+      "width": 2.6,
+      "speed_factor": 0.8,
+      "loop_id": "main",
+      "shortcut": false,
+      "closed": false,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "bridge": false,
+      "control_points": [
+        [
+          -22.0,
+          -43.0,
+          0.2
+        ],
+        [
+          -10.0,
+          -40.0,
+          0.16
+        ],
+        [
+          4.0,
+          -33.0,
+          0.22
+        ],
+        [
+          16.0,
+          -31.0,
+          0.45
+        ]
+      ]
+    },
+    {
+      "id": "P05_Bridge",
+      "surface": "walk",
+      "width": 3.0,
+      "speed_factor": 0.8,
+      "loop_id": "main",
+      "shortcut": false,
+      "closed": false,
+      "trim_start": 0.0,
+      "trim_end": 1.2,
+      "bridge": true,
+      "control_points": [
+        [
+          16.0,
+          -31.0,
+          0.45
+        ],
+        [
+          19.0,
+          -40.0,
+          0.86
+        ],
+        [
+          22.0,
+          -49.0,
+          0.45
+        ]
+      ]
+    },
+    {
+      "id": "S01_DriveStub_N",
+      "surface": "drive",
+      "width": 5.0,
+      "speed_factor": 1.0,
+      "loop_id": "stub",
+      "shortcut": false,
+      "closed": false,
+      "trim_start": 5.4,
+      "trim_end": 0.0,
+      "bridge": false,
+      "control_points": [
+        [
+          -15.0,
+          50.0,
+          1.2
+        ],
+        [
+          -22.0,
+          58.0,
+          1.25
+        ],
+        [
+          -32.0,
+          68.0,
+          1.35
+        ]
+      ]
+    },
+    {
+      "id": "S02_DriveStub_S",
+      "surface": "drive",
+      "width": 5.0,
+      "speed_factor": 1.0,
+      "loop_id": "stub",
+      "shortcut": false,
+      "closed": false,
+      "trim_start": 5.0,
+      "trim_end": 0.0,
+      "bridge": false,
+      "control_points": [
+        [
+          22.0,
+          -49.0,
+          0.45
+        ],
+        [
+          19.0,
+          -57.0,
+          0.42
+        ],
+        [
+          14.0,
+          -65.0,
+          0.35
+        ]
+      ]
+    }
+  ],
+  "junctions": [
+    {
+      "id": "J1",
+      "center": [
+        -15.0,
+        50.0,
+        1.2
+      ],
+      "arms": [
+        {
+          "path": "P01_Drive",
+          "end": "end",
+          "port_radius": 6.2
+        },
+        {
+          "path": "P02_Walk",
+          "end": "start",
+          "port_radius": 4.2
+        },
+        {
+          "path": "S01_DriveStub_N",
+          "end": "start",
+          "port_radius": 5.4
+        }
+      ]
+    },
+    {
+      "id": "J2",
+      "center": [
+        22.0,
+        -49.0,
+        0.45
+      ],
+      "arms": [
+        {
+          "path": "P01_Drive",
+          "end": "start",
+          "port_radius": 6.2
+        },
+        {
+          "path": "P05_Bridge",
+          "end": "end",
+          "port_radius": 1.2
+        },
+        {
+          "path": "S02_DriveStub_S",
+          "end": "start",
+          "port_radius": 5.0
+        }
+      ]
+    }
+  ],
+  "water_bodies": [
+    {
+      "id": "lake_main",
+      "kind": "ellipse",
+      "center": [
+        40.0,
+        -22.0
+      ],
+      "rx": 15.5,
+      "ry": 13.5,
+      "level_z": -0.12
+    },
+    {
+      "id": "lake_inlet",
+      "kind": "polygon",
+      "points": [
+        [
+          22,
+          -27
+        ],
+        [
+          26.5,
+          -28.5
+        ],
+        [
+          25,
+          -36
+        ],
+        [
+          23.2,
+          -45.8
+        ],
+        [
+          18.5,
+          -46.8
+        ],
+        [
+          13.5,
+          -45.2
+        ],
+        [
+          11.2,
+          -40.5
+        ],
+        [
+          12.3,
+          -35.5
+        ],
+        [
+          14.8,
+          -31.5
+        ],
+        [
+          18.2,
+          -29.2
+        ]
+      ],
+      "level_z": -0.12
+    }
+  ],
+  "theme": {
+    "season": "autumn",
+    "zones": [
+      "lawn",
+      "ramble",
+      "lake",
+      "border"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+# Build, cache, and editor-generated output
+**/Binaries/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+**/.vs/
+**/.idea/
+*.xcworkspace/
+*.xcodeproj/
+*.sln
+*.suo
+*.log
+WebBuildTest/
+**/Build/Wasm/StagedBuilds/
+**/Build/Wasm/Archive/
+**/Build/Wasm/*.pak
+
+# Local-only source material and heavy reference libraries
+signature-required-blend/refs/
+signature-required-blend/_archive/
+signature-required-blend/bike-hero/
+signature-required-blend/character/
+signature-required-blend/tools/unreal-mcp/
+signature-required-blend/tools/ue/logs/
+signature-required-blend/game/exports/streetscape/
+signature-required-blend/game/exports/buildings/
+cityscape-test/
+/Props/
+
+# Never put Blender source or backups in the repository
+*.blend
+*.blend1
+*.blend2
+*.blend@
+*.blend~
+**/*.blend
+**/*.blend1
+**/*.blend2
+
+# Secrets and machine-local material
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+**/secrets/
+**/credentials/
+**/*secret*
+**/*credential*
+
+# OS noise
+.DS_Store
+Thumbs.db

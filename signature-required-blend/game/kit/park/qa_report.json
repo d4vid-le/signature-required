@@ -1,0 +1,4112 @@
+{
+  "overall": "PASS",
+  "failures": [],
+  "warnings": [],
+  "summary": {
+    "kit_tris": 34561,
+    "demo_base_tris": 8890,
+    "demo_visible_tris": 79863,
+    "demo_active_materials": [
+      "MAT_Park_Asphalt",
+      "MAT_Park_Bark",
+      "MAT_Park_Foliage",
+      "MAT_Park_Grass",
+      "MAT_Park_Iron",
+      "MAT_Park_PathDirt",
+      "MAT_Park_Rock",
+      "MAT_Park_Stone_Block",
+      "MAT_Park_Water",
+      "MAT_Park_Wood"
+    ],
+    "demo_active_material_count": 10,
+    "kit_materials": 12,
+    "three_lap_seconds": 84.0,
+    "loop_length_m": 421.63,
+    "texture_pool_raw_mb": 52.0,
+    "max_texture_px": 2048,
+    "glb_files": 77,
+    "placements": 383,
+    "deferred": 15,
+    "tree_instances": 72,
+    "tree_lod0": 66,
+    "tree_lod1": 6,
+    "ucx_objects": 274
+  },
+  "checks": {
+    "three_lap_seconds": 84.0,
+    "lap_seconds": 28.0,
+    "loop_length_m": 421.63,
+    "speed_reference_mps": 18.981,
+    "chain_endpoint_gaps_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "speed_factors": {
+      "P01_Drive": 1.0,
+      "P02_Walk": 0.8,
+      "P03_Ramble": 0.55,
+      "P04_LakeEdge": 0.8,
+      "P05_Bridge": 0.8
+    },
+    "shortcuts": [
+      {
+        "id": "SC01_Lawn_Cut",
+        "length_m": 45.79,
+        "speed_factor": 0.42
+      },
+      {
+        "id": "SC02_Ramble_Bypass",
+        "length_m": 69.57,
+        "speed_factor": 0.4
+      }
+    ],
+    "junction_arm_max_error_m": 0.0,
+    "junction_count": 2,
+    "landmarks": [
+      "L_Arch",
+      "L_RockGardenPinch",
+      "L_LakeOverlook",
+      "L_BowBridge",
+      "L_J1",
+      "L_J2"
+    ],
+    "hazards": [
+      {
+        "id": "HZ_RootHeave_1",
+        "type": "root_heave",
+        "path": "P02_Walk",
+        "s_m": 30.0
+      },
+      {
+        "id": "HZ_RootHeave_2",
+        "type": "root_heave",
+        "path": "P02_Walk",
+        "s_m": 56.0
+      },
+      {
+        "id": "HZ_RockPinch",
+        "type": "rock_pinch",
+        "path": "P03_Ramble",
+        "s_m": 65.15
+      },
+      {
+        "id": "HZ_LeafHeap",
+        "type": "leaf_pile",
+        "path": "P03_Ramble",
+        "s_m": 74.1
+      },
+      {
+        "id": "HZ_WetStone",
+        "type": "wet_stone",
+        "path": "P05_Bridge",
+        "s_m": 8.89
+      }
+    ],
+    "arch_opening_m": {
+      "clear_width": 1.6,
+      "clear_height": 2.42,
+      "required": [
+        1.6,
+        2.4
+      ],
+      "ucx_left_max_x": -0.8,
+      "ucx_right_min_x": 0.8,
+      "ucx_top_min_z": 2.41,
+      "pass": true
+    },
+    "json_keys": {
+      "splines_paths": 7,
+      "splines_junctions": 2,
+      "hazards": 5,
+      "landmarks": 6,
+      "shortcuts": 2
+    },
+    "demo": {
+      "base_tris": 8890,
+      "placed_tris": 70973,
+      "visible_tris": 79863,
+      "visible_tris_limit": 180000,
+      "base_limit": 20000,
+      "placements": 383,
+      "deferred": 15,
+      "active_materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage",
+        "MAT_Park_Grass",
+        "MAT_Park_Iron",
+        "MAT_Park_PathDirt",
+        "MAT_Park_Rock",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Water",
+        "MAT_Park_Wood"
+      ],
+      "active_material_count": 10,
+      "excluded_materials_absent": [
+        "MAT_Park_Sign",
+        "MAT_Park_Skyline_Card"
+      ],
+      "material_batches": 10,
+      "tree_instances": 72,
+      "tree_lod0": 66,
+      "tree_lod1": 6,
+      "placed_by_asset_tris": {
+        "SM_Park_Lamppost_CentralPark_A": 6524,
+        "SM_Park_Fence_IronHoop_2m": 5772,
+        "SM_Park_Tree_AutumnOak_Large_V2": 4358,
+        "SM_Park_Tree_AutumnOak_Large_V1": 3872,
+        "SM_Park_Tree_Conifer_V2": 3720,
+        "SM_Park_Tree_Elm_Medium_V2": 2904,
+        "SM_Park_Tree_Conifer_V4": 2480,
+        "SM_Park_Tree_Elm_Medium_V1": 2420,
+        "SM_Park_RockCluster_Ramble": 2240,
+        "SM_Park_Fence_IronPicket_2m_Str": 2160,
+        "SM_Park_StoneBridge_BowBridge": 2080,
+        "SM_Park_Tree_AutumnOak_Large_V4": 1938
+      }
+    },
+    "kit": {
+      "unique_visible_tris_incl_lod1": 34561,
+      "unique_exported_assets_tris": 25671,
+      "limit": 150000,
+      "ucx_objects": 274,
+      "ucx_hull_tris": 8518,
+      "kit_materials": 12,
+      "demo_materials": 10,
+      "glb_files": 77,
+      "glb_max_bytes": 805796,
+      "demo_glb_bytes": 2549968
+    },
+    "glb_material_alpha_failures": [],
+    "demo_excluded_assets_deferred": [
+      "SM_Park_Bethesda_Terrace_Arcade",
+      "SM_Park_Hydrant_Park",
+      "SM_Park_Lamppost_CentralPark_B",
+      "SM_Park_Sign_Direction",
+      "SM_Park_Sign_Park_Info",
+      "SM_Park_Skyline_Card_01",
+      "SM_Park_Skyline_Card_02",
+      "SM_Park_Skyline_Card_03",
+      "SM_Park_Skyline_Card_04",
+      "SM_Park_TrashCan_Park",
+      "SM_Park_VendorCart_HotDog"
+    ],
+    "scatter_clearance_violations": [],
+    "scatter_clearance_violation_count": 0,
+    "textures": {
+      "unique_files": 15,
+      "raw_rgba_mb": 52.0,
+      "limit_mb": 60,
+      "max_resolution": 2048,
+      "two_k_files": [
+        "foliage.png"
+      ],
+      "four_k_files": []
+    },
+    "missing_files": []
+  },
+  "assets": [
+    {
+      "asset": "SM_Park_Demo_Terrain",
+      "category": "PARK_TERRAIN",
+      "demo_only": true,
+      "tris_lod0": 3838,
+      "budget": 20000,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -95.0,
+        -78.0,
+        -0.77
+      ],
+      "bounds_max": [
+        90.0,
+        72.0,
+        2.5
+      ],
+      "dims_m": [
+        185.0,
+        150.0,
+        3.27
+      ],
+      "ucx_count": 99,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 11514,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": null,
+      "glb_limit_ok": null,
+      "glb_materials": null,
+      "glb_alpha_modes": null
+    },
+    {
+      "asset": "SM_Park_Demo_Path_Drive",
+      "category": "PARK_PATHS",
+      "demo_only": true,
+      "tris_lod0": 1760,
+      "budget": 20000,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -34.38,
+        -66.844,
+        0.11
+      ],
+      "bounds_max": [
+        68.27,
+        70.4,
+        2.108
+      ],
+      "dims_m": [
+        102.65,
+        137.244,
+        1.998
+      ],
+      "ucx_count": 21,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 3520,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": null,
+      "glb_limit_ok": null,
+      "glb_materials": null,
+      "glb_alpha_modes": null
+    },
+    {
+      "asset": "SM_Park_Demo_Path_Walk",
+      "category": "PARK_PATHS",
+      "demo_only": true,
+      "tris_lod0": 1820,
+      "budget": 20000,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -65.514,
+        -44.415,
+        -0.06
+      ],
+      "bounds_max": [
+        16.186,
+        55.445,
+        1.886
+      ],
+      "dims_m": [
+        81.7,
+        99.86,
+        1.946
+      ],
+      "ucx_count": 45,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 3640,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": null,
+      "glb_limit_ok": null,
+      "glb_materials": null,
+      "glb_alpha_modes": null
+    },
+    {
+      "asset": "SM_Park_Demo_Path_Ramble",
+      "category": "PARK_PATHS",
+      "demo_only": true,
+      "tris_lod0": 1430,
+      "budget": 20000,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -63.725,
+        -44.588,
+        -0.22
+      ],
+      "bounds_max": [
+        -21.808,
+        5.416,
+        0.533
+      ],
+      "dims_m": [
+        41.917,
+        50.005,
+        0.753
+      ],
+      "ucx_count": 9,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 2860,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": null,
+      "glb_limit_ok": null,
+      "glb_materials": null,
+      "glb_alpha_modes": null
+    },
+    {
+      "asset": "SM_Park_Demo_Apron_J1",
+      "category": "PARK_PATHS",
+      "demo_only": true,
+      "tris_lod0": 21,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -20.636,
+        47.541,
+        1.223
+      ],
+      "bounds_max": [
+        -8.784,
+        55.73,
+        1.266
+      ],
+      "dims_m": [
+        11.852,
+        8.19,
+        0.043
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 63,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": null,
+      "glb_limit_ok": null,
+      "glb_materials": null,
+      "glb_alpha_modes": null
+    },
+    {
+      "asset": "SM_Park_Demo_Apron_J2",
+      "category": "PARK_PATHS",
+      "demo_only": true,
+      "tris_lod0": 21,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        18.01,
+        -54.541,
+        0.435
+      ],
+      "bounds_max": [
+        28.54,
+        -45.458,
+        0.568
+      ],
+      "dims_m": [
+        10.53,
+        9.083,
+        0.133
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 63,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": null,
+      "glb_limit_ok": null,
+      "glb_materials": null,
+      "glb_alpha_modes": null
+    },
+    {
+      "asset": "SM_Park_Path_Walk_Str",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 52,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.45,
+        -2.0,
+        -0.22
+      ],
+      "bounds_max": [
+        2.25,
+        2.0,
+        0.125
+      ],
+      "dims_m": [
+        3.7,
+        4.0,
+        0.345
+      ],
+      "ucx_count": 3,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 104,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 705480,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Asphalt": "OPAQUE",
+        "MAT_Park_Stone_Block": "OPAQUE",
+        "MAT_Park_Grass": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Path_Walk_Curve_L",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 130,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -4.45,
+        -4.45,
+        -0.22
+      ],
+      "bounds_max": [
+        3.0,
+        3.0,
+        0.125
+      ],
+      "dims_m": [
+        7.45,
+        7.45,
+        0.345
+      ],
+      "ucx_count": 3,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 260,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 716548,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Asphalt": "OPAQUE",
+        "MAT_Park_Stone_Block": "OPAQUE",
+        "MAT_Park_Grass": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Path_Walk_Curve_R",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 130,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -3.0,
+        -5.25,
+        -0.22
+      ],
+      "bounds_max": [
+        5.25,
+        3.0,
+        0.125
+      ],
+      "dims_m": [
+        8.25,
+        8.25,
+        0.345
+      ],
+      "ucx_count": 3,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 260,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 716520,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Asphalt": "OPAQUE",
+        "MAT_Park_Stone_Block": "OPAQUE",
+        "MAT_Park_Grass": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Path_Ramble_Str",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 76,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.6,
+        -2.0,
+        -0.22
+      ],
+      "bounds_max": [
+        1.6,
+        2.0,
+        0.138
+      ],
+      "dims_m": [
+        3.2,
+        4.0,
+        0.358
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 152,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 800508,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_PathDirt": "OPAQUE",
+        "MAT_Park_Grass": "OPAQUE",
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Path_Ramble_Curve_L",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 116,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -3.6,
+        -3.6,
+        -0.22
+      ],
+      "bounds_max": [
+        2.0,
+        2.0,
+        0.138
+      ],
+      "dims_m": [
+        5.6,
+        5.6,
+        0.358
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 232,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 805796,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_PathDirt": "OPAQUE",
+        "MAT_Park_Grass": "OPAQUE",
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Path_Ramble_Curve_R",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 116,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 3,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -2.0,
+        -3.6,
+        -0.22
+      ],
+      "bounds_max": [
+        3.6,
+        2.0,
+        0.138
+      ],
+      "dims_m": [
+        5.6,
+        5.6,
+        0.358
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 232,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0001,
+      "glb_bytes": 805796,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_PathDirt": "OPAQUE",
+        "MAT_Park_Grass": "OPAQUE",
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Junction_T",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 27,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.3,
+        -5.9,
+        0.02
+      ],
+      "bounds_max": [
+        5.9,
+        5.9,
+        0.035
+      ],
+      "dims_m": [
+        7.2,
+        11.8,
+        0.015
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 75,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 231720,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Asphalt"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Asphalt": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Junction_Y",
+      "category": "PARK_PATHS",
+      "demo_only": false,
+      "tris_lod0": 27,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -5.76,
+        -4.076,
+        0.02
+      ],
+      "bounds_max": [
+        5.76,
+        5.9,
+        0.035
+      ],
+      "dims_m": [
+        11.519,
+        9.976,
+        0.015
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 75,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 231720,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Asphalt"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Asphalt": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_AutumnOak_Large_V1",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -4.57,
+        -4.208,
+        -0.021
+      ],
+      "bounds_max": [
+        3.959,
+        4.156,
+        13.979
+      ],
+      "dims_m": [
+        8.529,
+        8.364,
+        13.999
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0039,
+      "glb_bytes": 347108,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_AutumnOak_Large_V2",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -4.804,
+        -4.226,
+        -0.014
+      ],
+      "bounds_max": [
+        4.323,
+        4.144,
+        14.275
+      ],
+      "dims_m": [
+        9.127,
+        8.37,
+        14.289
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0007,
+      "glb_bytes": 347104,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_AutumnOak_Large_V3",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -4.419,
+        -5.033,
+        -0.018
+      ],
+      "bounds_max": [
+        4.641,
+        4.622,
+        15.771
+      ],
+      "dims_m": [
+        9.06,
+        9.655,
+        15.789
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0012,
+      "glb_bytes": 347080,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_AutumnOak_Large_V4",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -4.802,
+        -5.086,
+        -0.005
+      ],
+      "bounds_max": [
+        4.315,
+        5.167,
+        16.308
+      ],
+      "dims_m": [
+        9.117,
+        10.253,
+        16.313
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0008,
+      "glb_bytes": 347104,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Elm_Medium_V1",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.273,
+        -3.092,
+        -0.011
+      ],
+      "bounds_max": [
+        3.289,
+        3.419,
+        9.504
+      ],
+      "dims_m": [
+        6.562,
+        6.51,
+        9.515
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0001,
+      "glb_bytes": 347084,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Elm_Medium_V2",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.488,
+        -3.4,
+        -0.008
+      ],
+      "bounds_max": [
+        3.672,
+        3.373,
+        10.677
+      ],
+      "dims_m": [
+        7.16,
+        6.772,
+        10.685
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0009,
+      "glb_bytes": 347076,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Elm_Medium_V3",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.736,
+        -3.717,
+        -0.016
+      ],
+      "bounds_max": [
+        3.627,
+        3.537,
+        11.613
+      ],
+      "dims_m": [
+        7.363,
+        7.254,
+        11.63
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0013,
+      "glb_bytes": 347084,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Elm_Medium_V4",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 444,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.659,
+        -3.711,
+        -0.006
+      ],
+      "bounds_max": [
+        3.39,
+        3.61,
+        12.034
+      ],
+      "dims_m": [
+        7.049,
+        7.321,
+        12.04
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 984,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 347080,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Ornamental_Small_V1",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 468,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 428,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -1.718,
+        -1.677,
+        -0.006
+      ],
+      "bounds_max": [
+        1.75,
+        2.003,
+        5.139
+      ],
+      "dims_m": [
+        3.467,
+        3.68,
+        5.144
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 948,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 345296,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Ornamental_Small_V2",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 468,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 428,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -2.02,
+        -1.869,
+        -0.004
+      ],
+      "bounds_max": [
+        1.919,
+        1.786,
+        5.661
+      ],
+      "dims_m": [
+        3.939,
+        3.655,
+        5.666
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 948,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0032,
+      "glb_bytes": 345296,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Ornamental_Small_V3",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 468,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 428,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -1.929,
+        -1.894,
+        -0.008
+      ],
+      "bounds_max": [
+        2.228,
+        1.962,
+        6.104
+      ],
+      "dims_m": [
+        4.156,
+        3.856,
+        6.112
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 948,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0004,
+      "glb_bytes": 345292,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Ornamental_Small_V4",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 468,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 428,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -2.078,
+        -1.962,
+        -0.011
+      ],
+      "bounds_max": [
+        2.108,
+        2.181,
+        6.335
+      ],
+      "dims_m": [
+        4.187,
+        4.143,
+        6.346
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 948,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0017,
+      "glb_bytes": 345296,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Conifer_V1",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 620,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 580,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -2.893,
+        -3.165,
+        -0.14
+      ],
+      "bounds_max": [
+        2.773,
+        3.152,
+        9.347
+      ],
+      "dims_m": [
+        5.667,
+        6.317,
+        9.487
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1252,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 360748,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Conifer_V2",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 620,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 580,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.014,
+        -3.184,
+        -0.246
+      ],
+      "bounds_max": [
+        3.018,
+        3.064,
+        10.255
+      ],
+      "dims_m": [
+        6.032,
+        6.248,
+        10.501
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1252,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 360732,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Conifer_V3",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 620,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 580,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.064,
+        -3.186,
+        -0.226
+      ],
+      "bounds_max": [
+        3.184,
+        3.214,
+        11.285
+      ],
+      "dims_m": [
+        6.248,
+        6.401,
+        11.51
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1252,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 360744,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Conifer_V4",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 620,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 580,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.22,
+        -3.315,
+        -0.155
+      ],
+      "bounds_max": [
+        3.321,
+        3.435,
+        12.111
+      ],
+      "dims_m": [
+        6.541,
+        6.75,
+        12.266
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1252,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 360752,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Tree_Dead",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 504,
+      "budget": 2500,
+      "budget_ok": true,
+      "trunk_branch_tris": 480,
+      "tris_lod1": 2,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -3.023,
+        -2.786,
+        -0.001
+      ],
+      "bounds_max": [
+        3.02,
+        2.824,
+        7.722
+      ],
+      "dims_m": [
+        6.044,
+        5.609,
+        7.723
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1020,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0002,
+      "glb_bytes": 348876,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Bush_V1",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 34,
+      "budget": 500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.601,
+        -0.662,
+        -0.051
+      ],
+      "bounds_max": [
+        0.718,
+        0.665,
+        1.16
+      ],
+      "dims_m": [
+        1.319,
+        1.328,
+        1.211
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 68,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0001,
+      "glb_bytes": 297760,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK",
+        "MAT_Park_Bark": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Bush_V2",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 34,
+      "budget": 500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.724,
+        -0.65,
+        -0.006
+      ],
+      "bounds_max": [
+        0.701,
+        0.74,
+        1.3
+      ],
+      "dims_m": [
+        1.425,
+        1.39,
+        1.306
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 68,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 297760,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK",
+        "MAT_Park_Bark": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Bush_V3",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 34,
+      "budget": 500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.667,
+        -0.65,
+        -0.049
+      ],
+      "bounds_max": [
+        0.576,
+        0.621,
+        1.111
+      ],
+      "dims_m": [
+        1.243,
+        1.271,
+        1.161
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 68,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 297760,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK",
+        "MAT_Park_Bark": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Bush_V4",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 34,
+      "budget": 500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.695,
+        -0.762,
+        -0.056
+      ],
+      "bounds_max": [
+        0.626,
+        0.667,
+        1.213
+      ],
+      "dims_m": [
+        1.321,
+        1.43,
+        1.269
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 68,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 297760,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK",
+        "MAT_Park_Bark": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Fern",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 12,
+      "budget": 160,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.475,
+        -0.411,
+        0.0
+      ],
+      "bounds_max": [
+        0.475,
+        0.411,
+        0.78
+      ],
+      "dims_m": [
+        0.95,
+        0.823,
+        0.78
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 24,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 203944,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_GrassTuft_A",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 12,
+      "budget": 160,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.353,
+        -0.341,
+        0.0
+      ],
+      "bounds_max": [
+        0.353,
+        0.341,
+        0.62
+      ],
+      "dims_m": [
+        0.706,
+        0.683,
+        0.62
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 24,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0005,
+      "glb_bytes": 203960,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_GrassTuft_B",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 12,
+      "budget": 160,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.368,
+        -0.397,
+        0.0
+      ],
+      "bounds_max": [
+        0.368,
+        0.397,
+        0.86
+      ],
+      "dims_m": [
+        0.737,
+        0.794,
+        0.86
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 24,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 203960,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Reeds",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 12,
+      "budget": 160,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.473,
+        -0.523,
+        0.0
+      ],
+      "bounds_max": [
+        0.473,
+        0.523,
+        1.65
+      ],
+      "dims_m": [
+        0.947,
+        1.047,
+        1.65
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 24,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 203948,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_Lamppost_CentralPark_A",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 466,
+      "budget": 800,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.25,
+        -0.25,
+        0.0
+      ],
+      "bounds_max": [
+        0.25,
+        0.25,
+        4.54
+      ],
+      "dims_m": [
+        0.5,
+        0.5,
+        4.54
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1040,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 144436,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Lamppost_CentralPark_B",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 530,
+      "budget": 800,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.32,
+        -0.52,
+        0.0
+      ],
+      "bounds_max": [
+        0.4,
+        0.25,
+        4.54
+      ],
+      "dims_m": [
+        0.72,
+        0.77,
+        4.54
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1184,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 165968,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE",
+        "MAT_Park_Sign": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Bench_Park_A",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 228,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Wood",
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.8,
+        -0.37,
+        0.0
+      ],
+      "bounds_max": [
+        0.8,
+        0.371,
+        0.959
+      ],
+      "dims_m": [
+        1.6,
+        0.741,
+        0.959
+      ],
+      "ucx_count": 2,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 456,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 220344,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Wood",
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Wood": "OPAQUE",
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Bench_Park_B",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 228,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Wood",
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.8,
+        -0.37,
+        0.0
+      ],
+      "bounds_max": [
+        0.8,
+        0.371,
+        0.959
+      ],
+      "dims_m": [
+        1.6,
+        0.741,
+        0.959
+      ],
+      "ucx_count": 2,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 456,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 220344,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Wood",
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Wood": "OPAQUE",
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Fence_IronPicket_2m_Str",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 80,
+      "budget": 80,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.032,
+        -1.003,
+        0.0
+      ],
+      "bounds_max": [
+        0.032,
+        1.003,
+        0.9
+      ],
+      "dims_m": [
+        0.065,
+        2.005,
+        0.9
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 160,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 99920,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Fence_IronPicket_2m_Curve",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 72,
+      "budget": 80,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.728,
+        1.013,
+        0.0
+      ],
+      "bounds_max": [
+        0.209,
+        1.366,
+        0.9
+      ],
+      "dims_m": [
+        1.937,
+        0.353,
+        0.9
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 144,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 99956,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Fence_IronHoop_2m",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 148,
+      "budget": 300,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.03,
+        -1.033,
+        0.018
+      ],
+      "bounds_max": [
+        0.03,
+        1.033,
+        0.442
+      ],
+      "dims_m": [
+        0.06,
+        2.067,
+        0.424
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 296,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 106848,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Fence_SplitRail_2m",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 60,
+      "budget": 240,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Wood"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.07,
+        -0.96,
+        0.0
+      ],
+      "bounds_max": [
+        0.07,
+        0.96,
+        1.114
+      ],
+      "dims_m": [
+        0.14,
+        1.92,
+        1.114
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 120,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 112012,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Wood"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Wood": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_RetainingWall_Stone_2m_Str",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 36,
+      "budget": 120,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.24,
+        -1.03,
+        0.0
+      ],
+      "bounds_max": [
+        0.24,
+        1.03,
+        0.6
+      ],
+      "dims_m": [
+        0.48,
+        2.06,
+        0.6
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 72,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 288864,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_RetainingWall_Stone_2m_Corner",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 72,
+      "budget": 120,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.24,
+        -1.03,
+        0.0
+      ],
+      "bounds_max": [
+        1.03,
+        0.24,
+        0.6
+      ],
+      "dims_m": [
+        1.27,
+        1.27,
+        0.6
+      ],
+      "ucx_count": 2,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 144,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 293696,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Bollard",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 112,
+      "budget": 160,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.11,
+        -0.11,
+        0.0
+      ],
+      "bounds_max": [
+        0.11,
+        0.11,
+        1.0
+      ],
+      "dims_m": [
+        0.22,
+        0.22,
+        1.0
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 240,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0002,
+      "glb_bytes": 103864,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Sign_Park_Info",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 84,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.515,
+        -0.231,
+        0.0
+      ],
+      "bounds_max": [
+        0.515,
+        0.271,
+        1.375
+      ],
+      "dims_m": [
+        1.03,
+        0.502,
+        1.375
+      ],
+      "ucx_count": 3,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 168,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 116584,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE",
+        "MAT_Park_Sign": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Sign_Direction",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 172,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.075,
+        -0.245,
+        0.0
+      ],
+      "bounds_max": [
+        0.653,
+        0.364,
+        2.34
+      ],
+      "dims_m": [
+        0.728,
+        0.609,
+        2.34
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 360,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 124048,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE",
+        "MAT_Park_Sign": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_TrashCan_Park",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 138,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.322,
+        -0.322,
+        0.08
+      ],
+      "bounds_max": [
+        0.322,
+        0.322,
+        0.965
+      ],
+      "dims_m": [
+        0.644,
+        0.644,
+        0.885
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 286,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 120524,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Sign": "OPAQUE",
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Hydrant_Park",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 224,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.25,
+        -0.23,
+        0.0
+      ],
+      "bounds_max": [
+        0.25,
+        0.25,
+        0.86
+      ],
+      "dims_m": [
+        0.5,
+        0.48,
+        0.86
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 516,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 132004,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Sign": "OPAQUE",
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_StoneBridge_BowBridge",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 2080,
+      "budget": 9000,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -2.21,
+        -10.225,
+        -0.91
+      ],
+      "bounds_max": [
+        2.21,
+        10.225,
+        1.673
+      ],
+      "dims_m": [
+        4.42,
+        20.45,
+        2.583
+      ],
+      "ucx_count": 16,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 4296,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 612100,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Iron": "OPAQUE",
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Arch_Stone_Rustic",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 732,
+      "budget": 3500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -2.982,
+        -0.89,
+        -0.039
+      ],
+      "bounds_max": [
+        2.982,
+        0.92,
+        3.371
+      ],
+      "dims_m": [
+        5.963,
+        1.81,
+        3.41
+      ],
+      "ucx_count": 3,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1464,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 362072,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Bethesda_Terrace_Arcade",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 1724,
+      "budget": 8000,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -12.2,
+        -4.19,
+        0.0
+      ],
+      "bounds_max": [
+        12.2,
+        6.3,
+        6.8
+      ],
+      "dims_m": [
+        24.4,
+        10.49,
+        6.8
+      ],
+      "ucx_count": 3,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 3528,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 467116,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_StoneCoping_1m",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 24,
+      "budget": 120,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.23,
+        -0.5,
+        0.0
+      ],
+      "bounds_max": [
+        0.23,
+        0.5,
+        0.117
+      ],
+      "dims_m": [
+        0.46,
+        1.0,
+        0.117
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 48,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 287544,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_RockStep_1p8m",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 40,
+      "budget": 160,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.9,
+        -0.36,
+        0.0
+      ],
+      "bounds_max": [
+        0.9,
+        0.36,
+        0.161
+      ],
+      "dims_m": [
+        1.8,
+        0.72,
+        0.161
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 80,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 215076,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Rock_Schist_01",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 320,
+      "budget": 1400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.047,
+        -0.785,
+        0.0
+      ],
+      "bounds_max": [
+        0.891,
+        0.781,
+        1.227
+      ],
+      "dims_m": [
+        1.938,
+        1.565,
+        1.227
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 960,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 269288,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Rock_Schist_02",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 320,
+      "budget": 1400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.485,
+        -1.013,
+        0.0
+      ],
+      "bounds_max": [
+        1.294,
+        0.987,
+        0.933
+      ],
+      "dims_m": [
+        2.78,
+        1.999,
+        0.933
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 960,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 269448,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Rock_Schist_03",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 320,
+      "budget": 1400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.267,
+        -0.958,
+        0.0
+      ],
+      "bounds_max": [
+        1.402,
+        1.048,
+        1.665
+      ],
+      "dims_m": [
+        2.669,
+        2.007,
+        1.665
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 960,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 269448,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Rock_Schist_04",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 320,
+      "budget": 1400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.765,
+        -0.899,
+        0.0
+      ],
+      "bounds_max": [
+        1.807,
+        1.073,
+        1.085
+      ],
+      "dims_m": [
+        3.572,
+        1.972,
+        1.085
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 960,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 269136,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Rock_Schist_05",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 1280,
+      "budget": 1400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.858,
+        -1.756,
+        0.0
+      ],
+      "bounds_max": [
+        2.265,
+        1.456,
+        2.542
+      ],
+      "dims_m": [
+        4.123,
+        3.211,
+        2.542
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 3840,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 431400,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Rock_Schist_06",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 1280,
+      "budget": 1400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.351,
+        -1.289,
+        0.0
+      ],
+      "bounds_max": [
+        1.444,
+        1.089,
+        3.383
+      ],
+      "dims_m": [
+        2.795,
+        2.378,
+        3.383
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 3840,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 427968,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_RockCluster_Ramble",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 2240,
+      "budget": 4500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Rock"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -3.62,
+        -2.779,
+        0.0
+      ],
+      "bounds_max": [
+        4.0,
+        2.021,
+        2.906
+      ],
+      "dims_m": [
+        7.62,
+        4.8,
+        2.906
+      ],
+      "ucx_count": 4,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 6720,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 609904,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Rock"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Rock": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_FallenLog",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 156,
+      "budget": 300,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Bark"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.929,
+        -0.745,
+        0.0
+      ],
+      "bounds_max": [
+        2.043,
+        0.577,
+        0.829
+      ],
+      "dims_m": [
+        3.972,
+        1.322,
+        0.829
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 348,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 110844,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Bark"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Bark": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_LeafLitter_Patch_A",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 24,
+      "budget": 80,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.015,
+        -0.731,
+        0.012
+      ],
+      "bounds_max": [
+        0.929,
+        0.674,
+        0.055
+      ],
+      "dims_m": [
+        1.944,
+        1.406,
+        0.043
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 72,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 190872,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Grass"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Grass": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_LeafLitter_Patch_B",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 24,
+      "budget": 80,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.162,
+        -0.783,
+        0.012
+      ],
+      "bounds_max": [
+        1.329,
+        0.767,
+        0.055
+      ],
+      "dims_m": [
+        2.49,
+        1.55,
+        0.043
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 72,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 190868,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Grass"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Grass": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_LeafLitter_Patch_C",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 24,
+      "budget": 80,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Grass"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.693,
+        -0.675,
+        0.012
+      ],
+      "bounds_max": [
+        0.727,
+        0.539,
+        0.055
+      ],
+      "dims_m": [
+        1.42,
+        1.214,
+        0.043
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 72,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 190872,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Grass"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Grass": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_LeafHeap",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 51,
+      "budget": 180,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Grass",
+        "MAT_Park_Foliage"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 2048,
+      "bounds_min": [
+        -0.818,
+        -0.78,
+        -0.017
+      ],
+      "bounds_max": [
+        0.836,
+        0.637,
+        0.691
+      ],
+      "dims_m": [
+        1.654,
+        1.417,
+        0.709
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 111,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 396508,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Grass",
+        "MAT_Park_Foliage"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Grass": "OPAQUE",
+        "MAT_Park_Foliage": "MASK"
+      }
+    },
+    {
+      "asset": "SM_Park_RootHeave",
+      "category": "PARK_NATURE",
+      "demo_only": false,
+      "tris_lod0": 148,
+      "budget": 200,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Bark"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.87,
+        -0.416,
+        -0.006
+      ],
+      "bounds_max": [
+        0.865,
+        0.417,
+        0.245
+      ],
+      "dims_m": [
+        1.735,
+        0.833,
+        0.251
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 328,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 430684,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Bark"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_PathDirt": "OPAQUE",
+        "MAT_Park_Bark": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Water_Plane",
+      "category": "PARK_WATER",
+      "demo_only": false,
+      "tris_lod0": 22,
+      "budget": 64,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Water"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -27.3,
+        -22.3,
+        0.0
+      ],
+      "bounds_max": [
+        16.1,
+        15.9,
+        0.0
+      ],
+      "dims_m": [
+        43.4,
+        38.2,
+        0.0
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 66,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 219336,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Water"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Water": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Rowboat",
+      "category": "PARK_WATER",
+      "demo_only": false,
+      "tris_lod0": 204,
+      "budget": 700,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Wood"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.66,
+        -2.0,
+        0.0
+      ],
+      "bounds_max": [
+        0.66,
+        2.0,
+        0.559
+      ],
+      "dims_m": [
+        1.32,
+        4.0,
+        0.559
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 428,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 127656,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Wood"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Wood": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_ParkWall_Perimeter_4m_A",
+      "category": "PARK_BORDER",
+      "demo_only": false,
+      "tris_lod0": 60,
+      "budget": 400,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.29,
+        -2.24,
+        0.0
+      ],
+      "bounds_max": [
+        0.29,
+        2.24,
+        0.89
+      ],
+      "dims_m": [
+        0.58,
+        4.48,
+        0.89
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 120,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0001,
+      "glb_bytes": 291316,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_ParkWall_Perimeter_4m_B",
+      "category": "PARK_BORDER",
+      "demo_only": false,
+      "tris_lod0": 184,
+      "budget": 500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -0.43,
+        -2.01,
+        0.0
+      ],
+      "bounds_max": [
+        0.43,
+        2.02,
+        1.86
+      ],
+      "dims_m": [
+        0.86,
+        4.03,
+        1.86
+      ],
+      "ucx_count": 3,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 368,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 396304,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE",
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Park_Gate_Entrance",
+      "category": "PARK_BORDER",
+      "demo_only": false,
+      "tris_lod0": 1028,
+      "budget": 1500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -3.215,
+        -1.98,
+        0.0
+      ],
+      "bounds_max": [
+        3.215,
+        2.355,
+        3.66
+      ],
+      "dims_m": [
+        6.43,
+        4.335,
+        3.66
+      ],
+      "ucx_count": 4,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 2164,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0002,
+      "glb_bytes": 488648,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Stone_Block": "OPAQUE",
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Skyline_Card_01",
+      "category": "PARK_BORDER",
+      "demo_only": false,
+      "tris_lod0": 72,
+      "budget": 1500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -10.0,
+        -4.75,
+        0.0
+      ],
+      "bounds_max": [
+        12.7,
+        4.75,
+        46.0
+      ],
+      "dims_m": [
+        22.7,
+        9.5,
+        46.0
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 144,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 55712,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Skyline_Card": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Skyline_Card_02",
+      "category": "PARK_BORDER",
+      "demo_only": false,
+      "tris_lod0": 72,
+      "budget": 1500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -9.0,
+        -5.0,
+        0.0
+      ],
+      "bounds_max": [
+        10.5,
+        5.0,
+        45.0
+      ],
+      "dims_m": [
+        19.5,
+        10.0,
+        45.0
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 144,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 55688,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Skyline_Card": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Skyline_Card_03",
+      "category": "PARK_BORDER",
+      "demo_only": false,
+      "tris_lod0": 84,
+      "budget": 1500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -11.5,
+        -5.0,
+        0.0
+      ],
+      "bounds_max": [
+        11.5,
+        5.0,
+        37.0
+      ],
+      "dims_m": [
+        23.0,
+        10.0,
+        37.0
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 168,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 56916,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Skyline_Card": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_Skyline_Card_04",
+      "category": "PARK_BORDER",
+      "demo_only": false,
+      "tris_lod0": 84,
+      "budget": 1500,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "material_slots": 1,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -13.75,
+        -4.75,
+        0.0
+      ],
+      "bounds_max": [
+        10.0,
+        4.75,
+        42.5
+      ],
+      "dims_m": [
+        23.75,
+        9.5,
+        42.5
+      ],
+      "ucx_count": 0,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 168,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 56924,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Skyline_Card"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Skyline_Card": "OPAQUE"
+      }
+    },
+    {
+      "asset": "SM_Park_VendorCart_HotDog",
+      "category": "PARK_HARDSCAPE",
+      "demo_only": false,
+      "tris_lod0": 484,
+      "budget": 1200,
+      "budget_ok": true,
+      "trunk_branch_tris": null,
+      "tris_lod1": null,
+      "materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ],
+      "material_slots": 2,
+      "texture_max_px": 1024,
+      "bounds_min": [
+        -1.392,
+        -1.272,
+        0.0
+      ],
+      "bounds_max": [
+        1.392,
+        1.512,
+        3.18
+      ],
+      "dims_m": [
+        2.783,
+        2.783,
+        3.18
+      ],
+      "ucx_count": 1,
+      "ngons": 0,
+      "degenerate_faces": 0,
+      "boundary_edges": 1084,
+      "nonmanifold_edges": 0,
+      "uv0": true,
+      "uv1_oob": 0,
+      "uv1_overlap_ratio": 0.0,
+      "glb_bytes": 160900,
+      "glb_limit_ok": true,
+      "glb_materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ],
+      "glb_alpha_modes": {
+        "MAT_Park_Sign": "OPAQUE",
+        "MAT_Park_Iron": "OPAQUE"
+      }
+    }
+  ],
+  "renders": [
+    "park_kit_contact_sheet.png",
+    "park_demo_topdown.png",
+    "park_eye_walk.png",
+    "park_eye_ramble_arch.png",
+    "park_eye_lake_edge.png",
+    "park_foliage_lod0_vs_lod1.png"
+  ]
+}

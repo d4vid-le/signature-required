@@ -1,0 +1,92 @@
+{
+  "asphalt.png": {
+    "width": 1024,
+    "height": 1024,
+    "bytes": 224607,
+    "color_type": 2
+  },
+  "bark.png": {
+    "width": 512,
+    "height": 512,
+    "bytes": 90237,
+    "color_type": 2
+  },
+  "foliage.png": {
+    "width": 2048,
+    "height": 2048,
+    "bytes": 201019,
+    "color_type": 3
+  },
+  "grass.png": {
+    "width": 1024,
+    "height": 1024,
+    "bytes": 185559,
+    "color_type": 2
+  },
+  "iron.png": {
+    "width": 1024,
+    "height": 512,
+    "bytes": 88722,
+    "color_type": 2
+  },
+  "pathdirt.png": {
+    "width": 1024,
+    "height": 1024,
+    "bytes": 319476,
+    "color_type": 2
+  },
+  "rock.png": {
+    "width": 1024,
+    "height": 1024,
+    "bytes": 185340,
+    "color_type": 2
+  },
+  "rock_n.png": {
+    "width": 512,
+    "height": 512,
+    "bytes": 22502,
+    "color_type": 3
+  },
+  "sign.png": {
+    "width": 1024,
+    "height": 1024,
+    "bytes": 12895,
+    "color_type": 3
+  },
+  "skyline.png": {
+    "width": 1024,
+    "height": 1024,
+    "bytes": 46722,
+    "color_type": 3
+  },
+  "stone.png": {
+    "width": 1024,
+    "height": 1024,
+    "bytes": 217457,
+    "color_type": 2
+  },
+  "stone_n.png": {
+    "width": 512,
+    "height": 512,
+    "bytes": 64529,
+    "color_type": 3
+  },
+  "water.png": {
+    "width": 512,
+    "height": 512,
+    "bytes": 13793,
+    "color_type": 2
+  },
+  "water_n.png": {
+    "width": 512,
+    "height": 512,
+    "bytes": 200306,
+    "color_type": 2
+  },
+  "wood.png": {
+    "width": 512,
+    "height": 512,
+    "bytes": 102923,
+    "color_type": 2
+  }
+}

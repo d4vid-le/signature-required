@@ -1,0 +1,1091 @@
+{
+  "assets": [
+    {
+      "name": "SM_Park_Demo_Terrain",
+      "category": "PARK_TERRAIN",
+      "tris_lod0": 3838,
+      "budget": 20000,
+      "ucx": 99,
+      "notes": "Constrained-Delaunay terrain (4m grid + corridor cut loops, 2.7-4k tris), vertex-colour grass/dirt/leaf blend",
+      "demo_only": true,
+      "materials": [
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_Demo_Path_Drive",
+      "category": "PARK_PATHS",
+      "tris_lod0": 1760,
+      "budget": 20000,
+      "ucx": 21,
+      "notes": "Spline ribbon generated from park_layout.json",
+      "demo_only": true,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_Demo_Path_Walk",
+      "category": "PARK_PATHS",
+      "tris_lod0": 1820,
+      "budget": 20000,
+      "ucx": 45,
+      "notes": "Spline ribbon generated from park_layout.json",
+      "demo_only": true,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_Demo_Path_Ramble",
+      "category": "PARK_PATHS",
+      "tris_lod0": 1430,
+      "budget": 20000,
+      "ucx": 9,
+      "notes": "Spline ribbon generated from park_layout.json",
+      "demo_only": true,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_Demo_Apron_J1",
+      "category": "PARK_PATHS",
+      "tris_lod0": 21,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Hub + quadratic fillet junction apron",
+      "demo_only": true,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ]
+    },
+    {
+      "name": "SM_Park_Demo_Apron_J2",
+      "category": "PARK_PATHS",
+      "tris_lod0": 21,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Hub + quadratic fillet junction apron",
+      "demo_only": true,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ]
+    },
+    {
+      "name": "SM_Park_Path_Walk_Str",
+      "category": "PARK_PATHS",
+      "tris_lod0": 52,
+      "budget": 400,
+      "ucx": 3,
+      "notes": "Generic walk greybox: 4.0m along Y, 2.6m asphalt + 0.15m curbs, 0.8m verge; ports (0,+2)->(0,-2)",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_Path_Walk_Curve_L",
+      "category": "PARK_PATHS",
+      "tris_lod0": 130,
+      "budget": 400,
+      "ucx": 3,
+      "notes": "Generic walk 90deg curve R=6.0m, length 9.42m; local ports at (-3,+3) and (+3,-3) (L) / (+3,+3) to (-3,-3) (R), width 2.6m",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_Path_Walk_Curve_R",
+      "category": "PARK_PATHS",
+      "tris_lod0": 130,
+      "budget": 400,
+      "ucx": 3,
+      "notes": "Generic walk 90deg curve R=6.0m, length 9.42m; local ports at (-3,+3) and (+3,-3) (L) / (+3,+3) to (-3,-3) (R), width 2.6m",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Asphalt",
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_Path_Ramble_Str",
+      "category": "PARK_PATHS",
+      "tris_lod0": 76,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Generic Ramble greybox: 4.0m along Y, 1.8m dirt + irregular rock edge + 0.7m verge; ports (0,+2)->(0,-2)",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_Path_Ramble_Curve_L",
+      "category": "PARK_PATHS",
+      "tris_lod0": 116,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Generic Ramble 90deg curve R=4.0m, length 6.28m, width 1.8m; ports at (+-2 offset) as documented",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_Path_Ramble_Curve_R",
+      "category": "PARK_PATHS",
+      "tris_lod0": 116,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Generic Ramble 90deg curve R=4.0m, length 6.28m, width 1.8m; ports at (+-2 offset) as documented",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Grass",
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_Junction_T",
+      "category": "PARK_PATHS",
+      "tris_lod0": 27,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Generic 3-arm asphalt junction, arms S, N, E; port centers radius 5.9m, width 2.6m; hub+fillet, no curbs, hide 0.2m overlaps",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ]
+    },
+    {
+      "name": "SM_Park_Junction_Y",
+      "category": "PARK_PATHS",
+      "tris_lod0": 27,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Generic 3-arm asphalt junction, arms N, SW, SE; port centers radius 5.9m, width 2.6m; hub+fillet, no curbs, hide 0.2m overlaps",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Asphalt"
+      ]
+    },
+    {
+      "name": "SM_Park_Tree_AutumnOak_Large_V1",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "AutumnOak_Large V1; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_AutumnOak_Large_V1_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_AutumnOak_Large_V2",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "AutumnOak_Large V2; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_AutumnOak_Large_V2_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_AutumnOak_Large_V3",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "AutumnOak_Large V3; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_AutumnOak_Large_V3_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_AutumnOak_Large_V4",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "AutumnOak_Large V4; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_AutumnOak_Large_V4_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_Elm_Medium_V1",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Elm_Medium V1; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Elm_Medium_V1_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_Elm_Medium_V2",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Elm_Medium V2; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Elm_Medium_V2_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_Elm_Medium_V3",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Elm_Medium V3; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Elm_Medium_V3_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_Elm_Medium_V4",
+      "category": "PARK_NATURE",
+      "tris_lod0": 484,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Elm_Medium V4; trunk/branches 444 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Elm_Medium_V4_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 444
+    },
+    {
+      "name": "SM_Park_Tree_Ornamental_Small_V1",
+      "category": "PARK_NATURE",
+      "tris_lod0": 468,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Ornamental_Small V1; trunk/branches 428 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Ornamental_Small_V1_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 428
+    },
+    {
+      "name": "SM_Park_Tree_Ornamental_Small_V2",
+      "category": "PARK_NATURE",
+      "tris_lod0": 468,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Ornamental_Small V2; trunk/branches 428 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Ornamental_Small_V2_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 428
+    },
+    {
+      "name": "SM_Park_Tree_Ornamental_Small_V3",
+      "category": "PARK_NATURE",
+      "tris_lod0": 468,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Ornamental_Small V3; trunk/branches 428 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Ornamental_Small_V3_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 428
+    },
+    {
+      "name": "SM_Park_Tree_Ornamental_Small_V4",
+      "category": "PARK_NATURE",
+      "tris_lod0": 468,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Ornamental_Small V4; trunk/branches 428 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Ornamental_Small_V4_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 428
+    },
+    {
+      "name": "SM_Park_Tree_Conifer_V1",
+      "category": "PARK_NATURE",
+      "tris_lod0": 620,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Conifer V1; trunk/branches 580 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Conifer_V1_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 580
+    },
+    {
+      "name": "SM_Park_Tree_Conifer_V2",
+      "category": "PARK_NATURE",
+      "tris_lod0": 620,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Conifer V2; trunk/branches 580 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Conifer_V2_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 580
+    },
+    {
+      "name": "SM_Park_Tree_Conifer_V3",
+      "category": "PARK_NATURE",
+      "tris_lod0": 620,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Conifer V3; trunk/branches 580 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Conifer_V3_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 580
+    },
+    {
+      "name": "SM_Park_Tree_Conifer_V4",
+      "category": "PARK_NATURE",
+      "tris_lod0": 620,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Conifer V4; trunk/branches 580 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Conifer_V4_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 580
+    },
+    {
+      "name": "SM_Park_Tree_Dead",
+      "category": "PARK_NATURE",
+      "tris_lod0": 504,
+      "budget": 2500,
+      "ucx": 1,
+      "notes": "Dead V1; trunk/branches 480 tris; 3-5 alpha-clip cards; LOD1 billboard",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark",
+        "MAT_Park_Foliage"
+      ],
+      "lod1": "SM_Park_Tree_Dead_LOD1",
+      "tris_lod1": 2,
+      "trunk_branch_tris": 480
+    },
+    {
+      "name": "SM_Park_Bush_V1",
+      "category": "PARK_NATURE",
+      "tris_lod0": 34,
+      "budget": 500,
+      "ucx": 0,
+      "notes": "Shrub, 5 alpha-clip cards from shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ]
+    },
+    {
+      "name": "SM_Park_Bush_V2",
+      "category": "PARK_NATURE",
+      "tris_lod0": 34,
+      "budget": 500,
+      "ucx": 0,
+      "notes": "Shrub, 5 alpha-clip cards from shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ]
+    },
+    {
+      "name": "SM_Park_Bush_V3",
+      "category": "PARK_NATURE",
+      "tris_lod0": 34,
+      "budget": 500,
+      "ucx": 0,
+      "notes": "Shrub, 5 alpha-clip cards from shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ]
+    },
+    {
+      "name": "SM_Park_Bush_V4",
+      "category": "PARK_NATURE",
+      "tris_lod0": 34,
+      "budget": 500,
+      "ucx": 0,
+      "notes": "Shrub, 5 alpha-clip cards from shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage",
+        "MAT_Park_Bark"
+      ]
+    },
+    {
+      "name": "SM_Park_Fern",
+      "category": "PARK_NATURE",
+      "tris_lod0": 12,
+      "budget": 160,
+      "ucx": 0,
+      "notes": "Groundcover / reed card clump, shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage"
+      ]
+    },
+    {
+      "name": "SM_Park_GrassTuft_A",
+      "category": "PARK_NATURE",
+      "tris_lod0": 12,
+      "budget": 160,
+      "ucx": 0,
+      "notes": "Groundcover / reed card clump, shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage"
+      ]
+    },
+    {
+      "name": "SM_Park_GrassTuft_B",
+      "category": "PARK_NATURE",
+      "tris_lod0": 12,
+      "budget": 160,
+      "ucx": 0,
+      "notes": "Groundcover / reed card clump, shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage"
+      ]
+    },
+    {
+      "name": "SM_Park_Reeds",
+      "category": "PARK_NATURE",
+      "tris_lod0": 12,
+      "budget": 160,
+      "ucx": 0,
+      "notes": "Groundcover / reed card clump, shared foliage atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Foliage"
+      ]
+    },
+    {
+      "name": "SM_Park_Lamppost_CentralPark_A",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 466,
+      "budget": 800,
+      "ucx": 1,
+      "notes": "Central Park style black cast-iron acorn lantern, 4.2m, plain; opaque cream glass panes (Iron atlas)",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Lamppost_CentralPark_B",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 530,
+      "budget": 800,
+      "ucx": 1,
+      "notes": "Central Park style black cast-iron acorn lantern, 4.2m + hanging autumn banner (Sign)",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ]
+    },
+    {
+      "name": "SM_Park_Bench_Park_A",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 228,
+      "budget": 400,
+      "ucx": 2,
+      "notes": "Park bench 1.6m, light oak slats + cast-iron ends; faces -Y",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Wood",
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Bench_Park_B",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 228,
+      "budget": 400,
+      "ucx": 2,
+      "notes": "Park bench 1.6m, weathered brown slats + cast-iron ends; faces -Y",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Wood",
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Fence_IronPicket_2m_Str",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 80,
+      "budget": 80,
+      "ucx": 1,
+      "notes": "Iron picket fence 2m straight, 0.9m high, 8 double-sided flat pickets, <=80 tris",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Fence_IronPicket_2m_Curve",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 72,
+      "budget": 80,
+      "ucx": 1,
+      "notes": "Iron picket fence curved piece: 72deg arc R=1.6m, 2.0m arc length, 0.9m high, 8 pickets, <=80 tris",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Fence_IronHoop_2m",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 148,
+      "budget": 300,
+      "ucx": 1,
+      "notes": "Low black iron hoop fence 2m, 0.38m high, 6 scalloped hoops, iron atlas",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Fence_SplitRail_2m",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 60,
+      "budget": 240,
+      "ucx": 1,
+      "notes": "Split-rail wood fence 2m, 1.0m high, two posts/two rails/diagonal brace",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Wood"
+      ]
+    },
+    {
+      "name": "SM_Park_RetainingWall_Stone_2m_Str",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 36,
+      "budget": 120,
+      "ucx": 1,
+      "notes": "Stone retaining wall 2m straight, 0.6m high, 0.34-0.48m thick with coping",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_RetainingWall_Stone_2m_Corner",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 72,
+      "budget": 120,
+      "ucx": 2,
+      "notes": "Stone retaining wall 90deg corner, two 1m legs, 0.6m high; ports at (0,-1) and (+1,0)",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_Bollard",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 112,
+      "budget": 160,
+      "ucx": 1,
+      "notes": "Black iron park bollard, 1.0m high, domed cap",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Sign_Park_Info",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 84,
+      "budget": 400,
+      "ucx": 3,
+      "notes": "Park info lectern sign on two iron posts, tilted panel, generic 'THE RAMBLE' map + braille-like dashes",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ]
+    },
+    {
+      "name": "SM_Park_Sign_Direction",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 172,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Iron fingerpost sign, 2.3m, 3 directional blades: THE LAKE / RAMBLE PATH / BOW BRIDGE",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Sign"
+      ]
+    },
+    {
+      "name": "SM_Park_TrashCan_Park",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 138,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Green mesh park litter bin, 0.98m, iron rim/ribs, paint-mesh texture swatch",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Hydrant_Park",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 224,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Park hydrant, 0.86m, muted red body (Sign paint) + iron caps/flange",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_StoneBridge_BowBridge",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 2080,
+      "budget": 9000,
+      "ucx": 16,
+      "notes": "Bow Bridge hero landmark: 18m white cast-iron low arch bridge, 3.2m deck, 0.42m rise, white enamel swatch + stone abutments; origin at deck ends (approach elevation), local -Y forward",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Iron",
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_Arch_Stone_Rustic",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 732,
+      "budget": 3500,
+      "ucx": 3,
+      "notes": "Rustic stone arch 4.5m wide x ~3.2m high x 1.4m deep, clear opening 1.6m x 2.42m; rough-cut blocks, decorative voussoirs, 3 UCX hulls (opening clear); local -Y through arch",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_Bethesda_Terrace_Arcade",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 1724,
+      "budget": 8000,
+      "ucx": 3,
+      "notes": "Simplified Bethesda-style terrace backdrop: 24m sandstone arcade (7 bays), balustrade, 8 front steps, abstract fountain silhouette; single Stone_Block material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_StoneCoping_1m",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 24,
+      "budget": 120,
+      "ucx": 1,
+      "notes": "Stone curb/coping block 1.0m along Y, 0.46m wide, 0.12m high, chamfered cap",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_RockStep_1p8m",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 40,
+      "budget": 160,
+      "ucx": 1,
+      "notes": "Irregular schist rock step 1.8m wide along X, 0.72m deep, ~0.15m high, hand-fitted top facets, Rock material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_Rock_Schist_01",
+      "category": "PARK_NATURE",
+      "tris_lod0": 320,
+      "budget": 1400,
+      "ucx": 1,
+      "notes": "Manhattan-schist faceted boulder/slab; dimensions 1.9x1.5x1.05m; single Rock material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_Rock_Schist_02",
+      "category": "PARK_NATURE",
+      "tris_lod0": 320,
+      "budget": 1400,
+      "ucx": 1,
+      "notes": "Manhattan-schist faceted boulder/slab; dimensions 2.7x1.9x0.8m; single Rock material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_Rock_Schist_03",
+      "category": "PARK_NATURE",
+      "tris_lod0": 320,
+      "budget": 1400,
+      "ucx": 1,
+      "notes": "Manhattan-schist faceted boulder/slab; dimensions 2.2x1.7x1.55m; single Rock material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_Rock_Schist_04",
+      "category": "PARK_NATURE",
+      "tris_lod0": 320,
+      "budget": 1400,
+      "ucx": 1,
+      "notes": "Manhattan-schist faceted boulder/slab; dimensions 3.0x1.7x0.95m; single Rock material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_Rock_Schist_05",
+      "category": "PARK_NATURE",
+      "tris_lod0": 1280,
+      "budget": 1400,
+      "ucx": 1,
+      "notes": "Manhattan-schist faceted outcrop; dimensions 3.7x2.5x2.25m; single Rock material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_Rock_Schist_06",
+      "category": "PARK_NATURE",
+      "tris_lod0": 1280,
+      "budget": 1400,
+      "ucx": 1,
+      "notes": "Manhattan-schist faceted outcrop; dimensions 2.5x1.9x2.85m; single Rock material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_RockCluster_Ramble",
+      "category": "PARK_NATURE",
+      "tris_lod0": 2240,
+      "budget": 4500,
+      "ucx": 4,
+      "notes": "Integrated Ramble outcrop cluster: 4 overlapping schist masses, 4 convex UCX hulls, 4.4m footprint",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Rock"
+      ]
+    },
+    {
+      "name": "SM_Park_FallenLog",
+      "category": "PARK_NATURE",
+      "tris_lod0": 156,
+      "budget": 300,
+      "ucx": 1,
+      "notes": "Fallen park log 4m, 0.58m diameter, two branch stubs, Bark material",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Bark"
+      ]
+    },
+    {
+      "name": "SM_Park_LeafLitter_Patch_A",
+      "category": "PARK_NATURE",
+      "tris_lod0": 24,
+      "budget": 80,
+      "ucx": 0,
+      "notes": "Low-poly leaf-litter overlay patch (opaque raised fan, leaf-tone vertex colours on Grass material); place 2-3cm above surface",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_LeafLitter_Patch_B",
+      "category": "PARK_NATURE",
+      "tris_lod0": 24,
+      "budget": 80,
+      "ucx": 0,
+      "notes": "Low-poly leaf-litter overlay patch (opaque raised fan, leaf-tone vertex colours on Grass material); place 2-3cm above surface",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_LeafLitter_Patch_C",
+      "category": "PARK_NATURE",
+      "tris_lod0": 24,
+      "budget": 80,
+      "ucx": 0,
+      "notes": "Low-poly leaf-litter overlay patch (opaque raised fan, leaf-tone vertex colours on Grass material); place 2-3cm above surface",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Grass"
+      ]
+    },
+    {
+      "name": "SM_Park_LeafHeap",
+      "category": "PARK_NATURE",
+      "tris_lod0": 51,
+      "budget": 180,
+      "ucx": 1,
+      "notes": "Leaf heap gameplay hazard, 0.5m high low-poly mound + 3 cutout cards; convex bump hull",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Grass",
+        "MAT_Park_Foliage"
+      ]
+    },
+    {
+      "name": "SM_Park_RootHeave",
+      "category": "PARK_NATURE",
+      "tris_lod0": 148,
+      "budget": 200,
+      "ucx": 1,
+      "notes": "Root-heave bump overlay: low dirt mound + gnarled bark root, 1.7m across path; small collision bump",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_PathDirt",
+        "MAT_Park_Bark"
+      ]
+    },
+    {
+      "name": "SM_Park_Water_Plane",
+      "category": "PARK_WATER",
+      "tris_lod0": 22,
+      "budget": 64,
+      "ucx": 0,
+      "notes": "Opaque lake-shaped water patch (~9k m2 outline incl. south inlet), MAT_Park_Water (no translucency; low roughness + subtle emissive tint fake reflection); no collision",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Water"
+      ]
+    },
+    {
+      "name": "SM_Park_Rowboat",
+      "category": "PARK_WATER",
+      "tris_lod0": 204,
+      "budget": 700,
+      "ucx": 1,
+      "notes": "Low-poly park rowboat, 4.0m x 1.32m, painted planked hull + thwarts + oars, Wood atlas 'boat' swatch; origin at keel bottom",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Wood"
+      ]
+    },
+    {
+      "name": "SM_Park_ParkWall_Perimeter_4m_A",
+      "category": "PARK_BORDER",
+      "tris_lod0": 60,
+      "budget": 400,
+      "ucx": 1,
+      "notes": "Perimeter park wall module A: 4m low stone wall, 0.9m high, coping, no gate",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block"
+      ]
+    },
+    {
+      "name": "SM_Park_ParkWall_Perimeter_4m_B",
+      "category": "PARK_BORDER",
+      "tris_lod0": 184,
+      "budget": 500,
+      "ucx": 3,
+      "notes": "Perimeter wall module B: 2m stone wall + 0.8m gate pier + 1.2m closed iron gate leaf; 4m module, Stone_Block + Iron",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Park_Gate_Entrance",
+      "category": "PARK_BORDER",
+      "tris_lod0": 1028,
+      "budget": 1500,
+      "ucx": 4,
+      "notes": "Park gate entrance: two stone piers (3.5m), 4m clear threshold, iron arch + scroll plaque, open iron gate leaves; local -Y into the park, Stone_Block + Iron",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Stone_Block",
+        "MAT_Park_Iron"
+      ]
+    },
+    {
+      "name": "SM_Park_Skyline_Card_01",
+      "category": "PARK_BORDER",
+      "tris_lod0": 72,
+      "budget": 1500,
+      "ucx": 0,
+      "notes": "Opaque stepped far-skyline massing piece 1/4 (no alpha, no interiors), footprint ~24-28 x 6-10m, height 10m+, MAT_Park_Skyline_Card 1K facade tiles 6m",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ]
+    },
+    {
+      "name": "SM_Park_Skyline_Card_02",
+      "category": "PARK_BORDER",
+      "tris_lod0": 72,
+      "budget": 1500,
+      "ucx": 0,
+      "notes": "Opaque stepped far-skyline massing piece 2/4 (no alpha, no interiors), footprint ~24-28 x 6-10m, height 10m+, MAT_Park_Skyline_Card 1K facade tiles 6m",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ]
+    },
+    {
+      "name": "SM_Park_Skyline_Card_03",
+      "category": "PARK_BORDER",
+      "tris_lod0": 84,
+      "budget": 1500,
+      "ucx": 0,
+      "notes": "Opaque stepped far-skyline massing piece 3/4 (no alpha, no interiors), footprint ~24-28 x 6-10m, height 10m+, MAT_Park_Skyline_Card 1K facade tiles 6m",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ]
+    },
+    {
+      "name": "SM_Park_Skyline_Card_04",
+      "category": "PARK_BORDER",
+      "tris_lod0": 84,
+      "budget": 1500,
+      "ucx": 0,
+      "notes": "Opaque stepped far-skyline massing piece 4/4 (no alpha, no interiors), footprint ~24-28 x 6-10m, height 10m+, MAT_Park_Skyline_Card 1K facade tiles 6m",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Skyline_Card"
+      ]
+    },
+    {
+      "name": "SM_Park_VendorCart_HotDog",
+      "category": "PARK_HARDSCAPE",
+      "tris_lod0": 484,
+      "budget": 1200,
+      "ucx": 1,
+      "notes": "Hot-dog vendor cart: steel cart, 8-panel yellow/cream/red umbrella, spoked wheels, handles, generic 'HOT DOGS' strip; Sign paint + Iron; 2 UCX? 1 body hull",
+      "demo_only": false,
+      "materials": [
+        "MAT_Park_Sign",
+        "MAT_Park_Iron"
+      ]
+    }
+  ],
+  "count": 82
+}

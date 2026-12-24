@@ -1,0 +1,1943 @@
+{
+  "kit": "dblab-road-kit",
+  "version": "1.1.0",
+  "tile_count": 16,
+  "all_ok": true,
+  "tiles": [
+    {
+      "name": "SM_Road_Straight_12x24_A",
+      "kind": "straight",
+      "file": "SM_Road_Straight_12x24_A.glb",
+      "size_bytes": 1725672,
+      "visual_tris": 127,
+      "budget_tris": 2500,
+      "material_slots": 3,
+      "materials": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_RoadPaint_Green"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 2
+        },
+        {
+          "material": "MAT_RoadPaint_White",
+          "tris": 123
+        },
+        {
+          "material": "MAT_RoadPaint_Green",
+          "tris": 2
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 12.0,
+        "y": 24.0,
+        "z": 0.004
+      },
+      "bounds_m": {
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ],
+        "z": [
+          0.0,
+          0.004
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {
+        "edge_x": 0.0,
+        "edge_y": 0.0
+      },
+      "paint_border_clearance_m": 0.02,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0004,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.91
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 512.0,
+          "p90": 512.0
+        },
+        "MAT_RoadPaint_White": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        },
+        "MAT_RoadPaint_Green": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        }
+      },
+      "vertex_color": {
+        "min": 1.0,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_RoadPaint_White_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Road_Straight_12x24_B",
+      "kind": "straight",
+      "file": "SM_Road_Straight_12x24_B.glb",
+      "size_bytes": 1730020,
+      "visual_tris": 156,
+      "budget_tris": 2500,
+      "material_slots": 3,
+      "materials": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_RoadPaint_Green"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 2
+        },
+        {
+          "material": "MAT_RoadPaint_White",
+          "tris": 152
+        },
+        {
+          "material": "MAT_RoadPaint_Green",
+          "tris": 2
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 12.0,
+        "y": 24.0,
+        "z": 0.004
+      },
+      "bounds_m": {
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ],
+        "z": [
+          0.0,
+          0.004
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {
+        "edge_x": 0.0,
+        "edge_y": 0.0
+      },
+      "paint_border_clearance_m": 0.02,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9155
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 512.0,
+          "p90": 512.0
+        },
+        "MAT_RoadPaint_White": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        },
+        "MAT_RoadPaint_Green": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        }
+      },
+      "vertex_color": {
+        "min": 1.0,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_RoadPaint_White_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Road_Crosswalk_12x24",
+      "kind": "crosswalk",
+      "file": "SM_Road_Crosswalk_12x24.glb",
+      "size_bytes": 1727168,
+      "visual_tris": 137,
+      "budget_tris": 3000,
+      "material_slots": 3,
+      "materials": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_RoadPaint_Green"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 2
+        },
+        {
+          "material": "MAT_RoadPaint_White",
+          "tris": 133
+        },
+        {
+          "material": "MAT_RoadPaint_Green",
+          "tris": 2
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 12.0,
+        "y": 24.0,
+        "z": 0.004
+      },
+      "bounds_m": {
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ],
+        "z": [
+          0.0,
+          0.004
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {
+        "edge_x": 0.0,
+        "edge_y": 0.0
+      },
+      "paint_border_clearance_m": 0.02,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9506
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 512.0,
+          "p90": 512.0
+        },
+        "MAT_RoadPaint_White": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        },
+        "MAT_RoadPaint_Green": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        }
+      },
+      "vertex_color": {
+        "min": 1.0,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_RoadPaint_White_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_Green_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Road_Intersection_24x24",
+      "kind": "intersection",
+      "file": "SM_Road_Intersection_24x24.glb",
+      "size_bytes": 2391296,
+      "visual_tris": 1378,
+      "budget_tris": 5000,
+      "material_slots": 3,
+      "materials": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_Concrete_Sidewalk"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 10
+        },
+        {
+          "material": "MAT_RoadPaint_White",
+          "tris": 84
+        },
+        {
+          "material": "MAT_Concrete_Sidewalk",
+          "tris": 1284
+        }
+      ],
+      "hulls": 54,
+      "collision_tris": 632,
+      "max_hull_top_z": 0.16652999818325043,
+      "dims_m": {
+        "x": 24.0,
+        "y": 24.0,
+        "z": 0.1885
+      },
+      "bounds_m": {
+        "x": [
+          -12.0,
+          12.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ],
+        "z": [
+          0.0,
+          0.1885
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {
+        "max_edge_plane_dev": 0.0
+      },
+      "paint_border_clearance_m": 0.55,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.969
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 512.0,
+          "p90": 512.0
+        },
+        "MAT_RoadPaint_White": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        },
+        "MAT_Concrete_Sidewalk": {
+          "median_px_per_m": 414.0,
+          "p10": 404.3,
+          "p90": 418.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.16,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_RoadPaint_White_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Road_TIntersection_24x24",
+      "kind": "tintersection",
+      "file": "SM_Road_TIntersection_24x24.glb",
+      "size_bytes": 2266948,
+      "visual_tris": 718,
+      "budget_tris": 5000,
+      "material_slots": 3,
+      "materials": [
+        "MAT_Asphalt",
+        "MAT_RoadPaint_White",
+        "MAT_Concrete_Sidewalk"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 4
+        },
+        {
+          "material": "MAT_RoadPaint_White",
+          "tris": 64
+        },
+        {
+          "material": "MAT_Concrete_Sidewalk",
+          "tris": 650
+        }
+      ],
+      "hulls": 31,
+      "collision_tris": 364,
+      "max_hull_top_z": 0.16652999818325043,
+      "dims_m": {
+        "x": 24.0,
+        "y": 22.0,
+        "z": 0.1885
+      },
+      "bounds_m": {
+        "x": [
+          -12.0,
+          12.0
+        ],
+        "y": [
+          -10.0,
+          12.0
+        ],
+        "z": [
+          0.0,
+          0.1885
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {
+        "max_edge_plane_dev": 0.0
+      },
+      "paint_border_clearance_m": 0.55,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9611
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 512.0,
+          "p90": 512.0
+        },
+        "MAT_RoadPaint_White": {
+          "median_px_per_m": 256.0,
+          "p10": 256.0,
+          "p90": 256.0
+        },
+        "MAT_Concrete_Sidewalk": {
+          "median_px_per_m": 414.0,
+          "p10": 404.3,
+          "p90": 418.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.16,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_RoadPaint_White_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_RoadPaint_White_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 512,
+          "h": 512
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Sidewalk_Straight_4x24",
+      "kind": "sidewalk_straight",
+      "file": "SM_Sidewalk_Straight_4x24.glb",
+      "size_bytes": 1391276,
+      "visual_tris": 8,
+      "budget_tris": 1200,
+      "material_slots": 2,
+      "materials": [
+        "MAT_Concrete_Sidewalk",
+        "MAT_Curb"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Concrete_Sidewalk",
+          "tris": 2
+        },
+        {
+          "material": "MAT_Curb",
+          "tris": 6
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.15000000596046448,
+      "dims_m": {
+        "x": 4.0,
+        "y": 24.0,
+        "z": 0.1885
+      },
+      "bounds_m": {
+        "x": [
+          -2.0,
+          2.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ],
+        "z": [
+          0.0,
+          0.1885
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {
+        "max_edge_plane_dev": 0.0
+      },
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.6973
+      },
+      "uv0_density": {
+        "MAT_Concrete_Sidewalk": {
+          "median_px_per_m": 418.0,
+          "p10": 418.0,
+          "p90": 418.0
+        },
+        "MAT_Curb": {
+          "median_px_per_m": 512.0,
+          "p10": 430.5,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 1.0,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Concrete_Sidewalk_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Curb_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Curb_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Curb_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Sidewalk_Corner_4x4",
+      "kind": "sidewalk_corner",
+      "file": "SM_Sidewalk_Corner_4x4.glb",
+      "size_bytes": 1446848,
+      "visual_tris": 305,
+      "budget_tris": 1200,
+      "material_slots": 2,
+      "materials": [
+        "MAT_Concrete_Sidewalk",
+        "MAT_Curb"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Concrete_Sidewalk",
+          "tris": 233
+        },
+        {
+          "material": "MAT_Curb",
+          "tris": 72
+        }
+      ],
+      "hulls": 11,
+      "collision_tris": 128,
+      "max_hull_top_z": 0.16652999818325043,
+      "dims_m": {
+        "x": 4.0,
+        "y": 4.0,
+        "z": 0.1885
+      },
+      "bounds_m": {
+        "x": [
+          -2.0,
+          2.0
+        ],
+        "y": [
+          -2.0,
+          2.0
+        ],
+        "z": [
+          0.0,
+          0.1885
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 5.265436975321336e-08,
+      "boundary_detail": {
+        "straight_edges": 0.0,
+        "curb_return_rings": 5.265436975321336e-08
+      },
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.8835
+      },
+      "uv0_density": {
+        "MAT_Concrete_Sidewalk": {
+          "median_px_per_m": 414.0,
+          "p10": 414.0,
+          "p90": 418.0
+        },
+        "MAT_Curb": {
+          "median_px_per_m": 508.5,
+          "p10": 430.5,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.16,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Concrete_Sidewalk_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Concrete_Sidewalk_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Curb_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Curb_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Curb_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Manhole_Cover_A",
+      "kind": "manhole",
+      "file": "SM_Manhole_Cover_A.glb",
+      "size_bytes": 1132908,
+      "visual_tris": 538,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_CastIron_Steel"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_CastIron_Steel",
+          "tris": 538
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 60,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 0.82,
+        "y": 0.82,
+        "z": 0.036
+      },
+      "bounds_m": {
+        "x": [
+          -0.41,
+          0.41
+        ],
+        "y": [
+          -0.41,
+          0.41
+        ],
+        "z": [
+          0.002,
+          0.038
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9035
+      },
+      "uv0_density": {
+        "MAT_CastIron_Steel": {
+          "median_px_per_m": 512.0,
+          "p10": 463.5,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 1.0,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_CastIron_Steel_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_CastIron_Steel_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_CastIron_Steel_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Manhole_Cover_B",
+      "kind": "manhole",
+      "file": "SM_Manhole_Cover_B.glb",
+      "size_bytes": 1150588,
+      "visual_tris": 656,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_CastIron_Steel"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_CastIron_Steel",
+          "tris": 656
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 60,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 0.82,
+        "y": 0.82,
+        "z": 0.038
+      },
+      "bounds_m": {
+        "x": [
+          -0.41,
+          0.41
+        ],
+        "y": [
+          -0.41,
+          0.41
+        ],
+        "z": [
+          0.0,
+          0.038
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.937
+      },
+      "uv0_density": {
+        "MAT_CastIron_Steel": {
+          "median_px_per_m": 492.1,
+          "p10": 456.0,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 1.0,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_CastIron_Steel_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_CastIron_Steel_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_CastIron_Steel_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_StormDrain_A",
+      "kind": "stormdrain",
+      "file": "SM_StormDrain_A.glb",
+      "size_bytes": 1066308,
+      "visual_tris": 108,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_CastIron_Steel"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_CastIron_Steel",
+          "tris": 108
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 0.5,
+        "y": 1.2,
+        "z": 0.012
+      },
+      "bounds_m": {
+        "x": [
+          -0.25,
+          0.25
+        ],
+        "y": [
+          -0.6,
+          0.6
+        ],
+        "z": [
+          0.002,
+          0.014
+        ]
+      },
+      "footprint_err_m": 0.0,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9021
+      },
+      "uv0_density": {
+        "MAT_CastIron_Steel": {
+          "median_px_per_m": 512.0,
+          "p10": 512.0,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 1.0,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_CastIron_Steel_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_CastIron_Steel_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_CastIron_Steel_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Pothole_A",
+      "kind": "pothole3d",
+      "file": "SM_Pothole_A.glb",
+      "size_bytes": 1386424,
+      "visual_tris": 168,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 168
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 2.3966,
+        "y": 2.3936,
+        "z": 0.0402
+      },
+      "bounds_m": {
+        "x": [
+          -1.1981,
+          1.1985
+        ],
+        "y": [
+          -1.2,
+          1.1936
+        ],
+        "z": [
+          0.002,
+          0.0422
+        ]
+      },
+      "footprint_err_m": 0.006363,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9283
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 510.2,
+          "p10": 491.1,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.07,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Pothole_B",
+      "kind": "pothole3d",
+      "file": "SM_Pothole_B.glb",
+      "size_bytes": 1386420,
+      "visual_tris": 168,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 168
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 2.3965,
+        "y": 2.3942,
+        "z": 0.0378
+      },
+      "bounds_m": {
+        "x": [
+          -1.1987,
+          1.1978
+        ],
+        "y": [
+          -1.2,
+          1.1942
+        ],
+        "z": [
+          0.002,
+          0.0398
+        ]
+      },
+      "footprint_err_m": 0.005794,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.94
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 510.3,
+          "p10": 486.7,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.07,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Pothole_C",
+      "kind": "pothole3d",
+      "file": "SM_Pothole_C.glb",
+      "size_bytes": 1386424,
+      "visual_tris": 168,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 168
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 2.3963,
+        "y": 2.3912,
+        "z": 0.0447
+      },
+      "bounds_m": {
+        "x": [
+          -1.1972,
+          1.1991
+        ],
+        "y": [
+          -1.1913,
+          1.1999
+        ],
+        "z": [
+          0.002,
+          0.0467
+        ]
+      },
+      "footprint_err_m": 0.008688,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9537
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 510.7,
+          "p10": 494.1,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.07,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Pothole_A_Decal",
+      "kind": "pothole_decal",
+      "file": "SM_Pothole_A_Decal.glb",
+      "size_bytes": 1386448,
+      "visual_tris": 168,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 168
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 2.3966,
+        "y": 2.3936,
+        "z": 0.0063
+      },
+      "bounds_m": {
+        "x": [
+          -1.1981,
+          1.1985
+        ],
+        "y": [
+          -1.2,
+          1.1936
+        ],
+        "z": [
+          0.003,
+          0.0093
+        ]
+      },
+      "footprint_err_m": 0.006363,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9283
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 511.6,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.07,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Pothole_B_Decal",
+      "kind": "pothole_decal",
+      "file": "SM_Pothole_B_Decal.glb",
+      "size_bytes": 1386444,
+      "visual_tris": 168,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 168
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 2.3965,
+        "y": 2.3942,
+        "z": 0.0062
+      },
+      "bounds_m": {
+        "x": [
+          -1.1987,
+          1.1978
+        ],
+        "y": [
+          -1.2,
+          1.1942
+        ],
+        "z": [
+          0.003,
+          0.0092
+        ]
+      },
+      "footprint_err_m": 0.005794,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9583
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 511.5,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.07,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    },
+    {
+      "name": "SM_Pothole_C_Decal",
+      "kind": "pothole_decal",
+      "file": "SM_Pothole_C_Decal.glb",
+      "size_bytes": 1386448,
+      "visual_tris": 168,
+      "budget_tris": 800,
+      "material_slots": 1,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "primitives": [
+        {
+          "material": "MAT_Asphalt",
+          "tris": 168
+        }
+      ],
+      "hulls": 1,
+      "collision_tris": 12,
+      "max_hull_top_z": 0.0,
+      "dims_m": {
+        "x": 2.3963,
+        "y": 2.3912,
+        "z": 0.0064
+      },
+      "bounds_m": {
+        "x": [
+          -1.1972,
+          1.1991
+        ],
+        "y": [
+          -1.1913,
+          1.1999
+        ],
+        "z": [
+          0.003,
+          0.0094
+        ]
+      },
+      "footprint_err_m": 0.008688,
+      "boundary_dev_m": 0.0,
+      "boundary_detail": {},
+      "paint_border_clearance_m": null,
+      "uv1": {
+        "overlap_px_256": 0,
+        "bounds": [
+          0.0002,
+          0.0002,
+          0.9998,
+          0.9998
+        ],
+        "area_sum": 0.9157
+      },
+      "uv0_density": {
+        "MAT_Asphalt": {
+          "median_px_per_m": 512.0,
+          "p10": 511.7,
+          "p90": 512.0
+        }
+      },
+      "vertex_color": {
+        "min": 0.07,
+        "max": 1.0
+      },
+      "images": [
+        {
+          "name": "MAT_Asphalt_Normal",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_ORM",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        },
+        {
+          "name": "MAT_Asphalt_BaseColor",
+          "mime": "image/jpeg",
+          "format": "jpg",
+          "w": 1024,
+          "h": 1024
+        }
+      ],
+      "issues": [],
+      "ok": true
+    }
+  ],
+  "seams": [
+    {
+      "seam": "N",
+      "max_gap_m": 2.384185791015625e-07,
+      "a_points": 27,
+      "b_points": 27,
+      "ok": true
+    },
+    {
+      "seam": "S",
+      "max_gap_m": 2.384185791015625e-07,
+      "a_points": 27,
+      "b_points": 27,
+      "ok": true
+    },
+    {
+      "seam": "E",
+      "max_gap_m": 2.384185791015625e-07,
+      "a_points": 27,
+      "b_points": 27,
+      "ok": true
+    },
+    {
+      "seam": "W",
+      "max_gap_m": 2.384185791015625e-07,
+      "a_points": 27,
+      "b_points": 27,
+      "ok": true
+    }
+  ],
+  "json": {
+    "ok": true,
+    "issues": [],
+    "tiles": 16,
+    "json_bytes": 84231,
+    "hazard_zones": 6,
+    "prop_anchors": 3,
+    "hazard_ids": [
+      "pothole_a_3d",
+      "pothole_a_decal",
+      "pothole_b_3d",
+      "pothole_b_decal",
+      "pothole_c_3d",
+      "pothole_c_decal"
+    ]
+  },
+  "texture_pool": {
+    "shared_material_sets": 6,
+    "maps_1024": 12,
+    "maps_512": 6,
+    "maps_over_1024": 0,
+    "per_material": [
+      {
+        "material": "MAT_Asphalt",
+        "maps": 3,
+        "max_res": 1024
+      },
+      {
+        "material": "MAT_CastIron_Steel",
+        "maps": 3,
+        "max_res": 1024
+      },
+      {
+        "material": "MAT_Concrete_Sidewalk",
+        "maps": 3,
+        "max_res": 1024
+      },
+      {
+        "material": "MAT_Curb",
+        "maps": 3,
+        "max_res": 1024
+      },
+      {
+        "material": "MAT_RoadPaint_Green",
+        "maps": 3,
+        "max_res": 512
+      },
+      {
+        "material": "MAT_RoadPaint_White",
+        "maps": 3,
+        "max_res": 512
+      }
+    ],
+    "source_files": [
+      "MAT_Asphalt_BaseColor.jpg",
+      "MAT_Asphalt_Normal.jpg",
+      "MAT_Asphalt_ORM.jpg",
+      "MAT_CastIron_Steel_BaseColor.jpg",
+      "MAT_CastIron_Steel_Normal.jpg",
+      "MAT_CastIron_Steel_ORM.jpg",
+      "MAT_Concrete_Sidewalk_BaseColor.jpg",
+      "MAT_Concrete_Sidewalk_Normal.jpg",
+      "MAT_Concrete_Sidewalk_ORM.jpg",
+      "MAT_Curb_BaseColor.jpg",
+      "MAT_Curb_Normal.jpg",
+      "MAT_Curb_ORM.jpg",
+      "MAT_RoadPaint_Green_BaseColor.jpg",
+      "MAT_RoadPaint_Green_Normal.jpg",
+      "MAT_RoadPaint_Green_ORM.jpg",
+      "MAT_RoadPaint_White_BaseColor.jpg",
+      "MAT_RoadPaint_White_Normal.jpg",
+      "MAT_RoadPaint_White_ORM.jpg"
+    ]
+  },
+  "optional_t_built": true
+}
