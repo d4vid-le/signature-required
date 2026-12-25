@@ -56,9 +56,9 @@ signature-required-blend/
 ## 2026-12-25 asset drop — IMPORTED & integrated into Lvl_City
 
 - **Vehicles v2** — `game/exports/vehicles_v2/` (6 GLBs, 4.48 MB): imported to `/Game/SignatureRequired/City/VehiclesV2/`; traffic + 16 parked cars swapped in `SignatureTraffic.cpp` / `make_city_map.py`; old vehicle folders + old vehicle mats deleted (−53 MB content).
-- **City patch kit** — `game/kit/citykit/` (14 assets, 658 tris, QA 14/14) + `game/exports/citykit/`: imported to `/Game/SignatureRequired/CityKit/`; `Lvl_City` rebuilt (1861 actors): 32 dead-end aprons + endcaps (brick on grid arms, masonry on ring arms), 8 corner fills, 4 sidewalk construction-ramp zones.
+- **City patch kit** — `game/kit/citykit/` (14 assets, 658 tris, QA 14/14) + `game/exports/citykit/`: imported to `/Game/SignatureRequired/CityKit/`; `Lvl_City` rebuilt (1924 actors): 32 dead-end aprons + endcaps (brick on grid arms, masonry on ring arms), 8 corner fills, 13 sidewalk construction-ramp zones spread around the city (91 actors).
 - **Physics**: grounded slope slide fix in `MoveWithCollision`; new `-BikeRampTest` in `run_bike_tests.sh` (ramp→deck→ramp at speed, 90 cm climb).
-- **Web**: Wasm rebuilt; cook 794/837 packages; stage 325 MB (ucas 56.19 MB, +2.8 MB); headless Chrome 60 fps, 0 console errors. Content 596 → 559 MB.
+- **Web**: Wasm rebuilt; cook 801/844 packages; stage 331 MB (ucas 62.63 MB — includes the parallel audio drop; ramp zones add only +138 KB to `Lvl_City.umap`); headless Chrome 60 fps, 0 console errors. Content 596 → 559 MB.
 - Full details: `tools/ue/BIKE_FEEL.md` (top section), `game/docs/city-patch-kit-spec.md`, `game/exports/vehicles_v2/README.md`.
 
 ## Status & known issues (audit + hygiene 2026-12-23)

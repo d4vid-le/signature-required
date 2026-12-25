@@ -238,5 +238,5 @@ Total 34,399 visual tris, 4.48 MB GLBs, 4–9 material slots, textures ≤ 1024 
 - Buildings: `SM_Bldg_EndCap_24x12_Masonry`, `SM_Bldg_EndCap_28x12_Brick`, `SM_Bldg_Infill_6x12_Brick`, `SM_Bldg_Infill_11x12_Brick`, `SM_Bldg_Infill_16x12_Masonry`, `SM_Bldg_PartyWall_8m`.
 - Ramps/props: `SM_Kit_Ramp_Construction_3m6` (0.90 m rise), `SM_Kit_Deck_Construction_4x4`, `SM_Kit_Ramp_Kicker_2m4` (0.50 m), `SM_Kit_Barricade_A`, `SM_Kit_Barrel_Construction`.
 - New materials: `M_Bldg_Facade_Brick/Masonry`, `M_Bldg_BrickWall`, `M_Bldg_Roof/Cornice`, `M_Kit_SteelDeck/Plywood/Hazard/OrangePaint/WhitePaint/YellowSteel/DarkSteel`.
-- Placed in `Lvl_City`: 32 aprons + 32 endcaps + 8 corner fills; 4 sidewalk construction zones (ramp/deck/ramp + kicker + barricade + 2 barrels each).
+- Placed in `Lvl_City`: 32 aprons + 32 endcaps + 8 corner fills; **13** sidewalk construction zones spread across the centre loop, 4 outer loops, 4 ring quarters and 4 connector avenues (ramp/deck/ramp + kicker + barricade + 2 barrels each; 91 actors).
 

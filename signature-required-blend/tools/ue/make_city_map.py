@@ -936,7 +936,11 @@ def _sidewalk_clear(sid, side, x_lo, x_hi, y_lo, y_hi):
 def build_construction_zones():
     """Ramp sets live on the sidewalks (lane traffic untouched): ramp up -> 4x4 scaffold deck (top 0.90 m above
     the sidewalk) -> ramp rotated 180 as the down ramp, with a barricade + two barrels in the parking lane
-    beside the foot, plus a plywood kicker on the opposite sidewalk where it is clear."""
+    beside the foot, plus a plywood kicker on the opposite sidewalk where it is clear.
+
+    Spread across 13 clear straights: 1 centre loop (Zone1 = L2S1, anchor for -BikeRampTest), 4 outer loops
+    (different sides of each block), 4 outer-ring quarters, 4 connector avenues. Each straight is used once,
+    parked-car straights are skipped, and footprints are checked against every sidewalk prop."""
     ramp = ck_mesh("Ramps", "SM_Kit_Ramp_Construction_3m6")
     deck = ck_mesh("Ramps", "SM_Kit_Deck_Construction_4x4")
     kicker = ck_mesh("Ramps", "SM_Kit_Ramp_Kicker_2m4")
@@ -944,28 +948,52 @@ def build_construction_zones():
     barrel = ck_mesh("Ramps", "SM_Kit_Barrel_Construction")
     zs = 0.15
 
-    def family(li):
-        if li == 2:
-            return 0          # centre loop (near spawn)
-        if li >= 0:
-            return 1          # outer loops
-        if li == -1:
-            return 2          # outer ring
-        return 3              # connectors
+    used = set()
+
+    def pick(cands, side_order=(1.0, -1.0)):
+        for (li, sname, k, sid, c, yaw) in cands:
+            if sid in used or sid in PARKED_SIDS:
+                continue
+            for side in side_order:
+                if _sidewalk_clear(sid, side, 6.0, 10.0, -6.6, 6.6):
+                    used.add(sid)
+                    return (sid, side, c, yaw)
+        return None
 
     picks = []
-    for fam in (0, 1, 2, 3):
-        got = False
-        for (li, sname, k, sid, c, yaw) in STRAIGHTS:
-            if got or family(li) != fam or sid in PARKED_SIDS:
-                continue
-            for side in (1.0, -1.0):
-                if _sidewalk_clear(sid, side, 6.0, 10.0, -6.6, 6.6):
-                    picks.append((sid, side, c, yaw))
-                    got = True
-                    break
-        if not got:
-            L("construction zone family %d: no clear straight" % fam)
+    # 1) centre loop first (Zone1 stays on L2S1 for the -BikeRampTest anchor)
+    z = pick([st for st in STRAIGHTS if st[0] == 2])
+    if z:
+        picks.append(z)
+    else:
+        L("construction zone centre loop: no clear straight")
+    # 2) one per outer loop, preferring a different block side each (S / E / N / W), alternating the sidewalk side;
+    #    falls back to another clear straight on the same block (e.g. loop 1's east side is blocked)
+    for li, (lside, so) in ((0, ("S", (1.0, -1.0))), (1, ("E", (-1.0, 1.0))),
+                            (3, ("N", (1.0, -1.0))), (4, ("W", (-1.0, 1.0)))):
+        z = pick([st for st in STRAIGHTS if st[0] == li and st[1] == lside], so)
+        if z is None:
+            z = pick([st for st in STRAIGHTS if st[0] == li], so)
+        if z:
+            picks.append(z)
+        else:
+            L("construction zone loop %d: no clear straight" % li)
+    # 3) outer ring: one per quarter (the four sides of the ring)
+    ring = [st for st in STRAIGHTS if st[0] == -1]
+    for qi in range(4):
+        z = pick(ring[qi * 12:(qi + 1) * 12], (1.0, -1.0) if qi % 2 == 0 else (-1.0, 1.0))
+        if z:
+            picks.append(z)
+        else:
+            L("construction zone ring quarter %d: no clear straight" % qi)
+    # 4) connectors: one per direction pair of avenues (south / north / west / east)
+    conn = [st for st in STRAIGHTS if st[0] == -2]
+    for gi in range(4):
+        z = pick(conn[gi * 4:(gi + 1) * 4], (1.0, -1.0) if gi % 2 == 0 else (-1.0, 1.0))
+        if z:
+            picks.append(z)
+        else:
+            L("construction zone connector group %d: no clear straight" % gi)
 
     zone_i = 0
     for (sid, side, c, yaw) in picks:

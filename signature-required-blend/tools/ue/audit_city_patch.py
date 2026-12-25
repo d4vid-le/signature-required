@@ -19,7 +19,7 @@ try:
         lab = a.get_actor_label()
         labels[lab] = a
         for p in ("DeadEndCover_", "DeadEndApron_", "DeadEndEndCap_", "DeadEndCornerFill_", "DeadEndBarrier_",
-                  "Zone1_", "Zone2_", "Zone3_", "Zone4_", "Cap_", "Corner_", "Sky_", "Halo_", "Pickup_", "Pothole_",
+                  "Zone", "Cap_", "Corner_", "Sky_", "Halo_", "Pickup_", "Pothole_",
                   "Truck_Parked", "Taxi_Parked", "Bus_Parked", "Car_Green", "Car_Van", "Police_Parked"):
             if lab.startswith(p):
                 by_prefix[p] += 1
@@ -79,17 +79,39 @@ try:
                         missing.append("EndCapEdge@%s,%s %s edge=%.0f want=%.0f" % (x, y, d, edge, want))
                     break
         if not ok: missing.append("EndCap@%s,%s %s" % (x, y, d))
+    # construction zones: 13 complete sets (7 actors each), spread around different blocks/streets
+    zones = {}
+    for lab in labels:
+        if lab.startswith("Zone") and "_" in lab:
+            zid, part = lab.split("_", 1)
+            zones.setdefault(zid, set()).add(part)
+    want_parts = {"RampUp", "Deck", "RampDown", "Barricade", "Barrel_1", "Barrel_2", "Kicker"}
+    z_centers = []
+    for zid in sorted(zones, key=lambda s: int(s[4:]) if s[4:].isdigit() else 0):
+        if zones[zid] != want_parts:
+            missing.append("ZoneParts@%s %s" % (zid, sorted(zones[zid])))
+        if ("%s_RampUp" % zid) in labels and ("%s_RampDown" % zid) in labels:
+            p1 = labels["%s_RampUp" % zid].get_actor_location()
+            p3 = labels["%s_RampDown" % zid].get_actor_location()
+            z_centers.append((zid, round((p1.x + p3.x) / 200.0, 1), round((p1.y + p3.y) / 200.0, 1)))
+    mind = 999.0
+    for i in range(len(z_centers)):
+        for j in range(i + 1, len(z_centers)):
+            mind = min(mind, math.hypot(z_centers[i][1] - z_centers[j][1], z_centers[i][2] - z_centers[j][2]))
+    L("zones=%d min_spacing=%.1fm %s" % (len(zones), mind, z_centers))
+    if len(zones) != 13 or mind < 25.0:
+        missing.append("ZoneSpread zones=%d min=%.1fm" % (len(zones), mind))
     L("missing=%d %s" % (len(missing), missing[:8]))
     # endcap counts per mesh, bounds sample
     meshes = collections.Counter()
     for lab, a in labels.items():
-        if lab.startswith("DeadEndEndCap_") or lab.startswith("Zone1_") or lab.startswith("DeadEndApron_"):
+        if lab.startswith("DeadEndEndCap_") or lab.startswith("Zone") or lab.startswith("DeadEndApron_"):
             smc = a.static_mesh_component
             m = smc.static_mesh
             meshes[m.get_name() if m else None] += 1
     L("mesh usage: %s" % dict(meshes))
     # sample bounds of a few new actors
-    for lab in ("DeadEndApron_00_S", "DeadEndCover_00_S", "DeadEndCornerFill_01", "Zone1_RampUp", "Zone1_Deck", "Zone1_RampDown"):
+    for lab in ("DeadEndApron_00_S", "DeadEndCover_00_S", "DeadEndCornerFill_01", "Zone1_RampUp", "Zone1_Deck", "Zone1_RampDown", "Zone13_RampUp"):
         if lab in labels:
             org, ext = labels[lab].get_actor_bounds(False)
             L("  %-24s loc=(%.0f,%.0f) bounds_ext=(%.0f,%.0f,%.0f)" % (lab, org.x, org.y, ext.x, ext.y, ext.z))

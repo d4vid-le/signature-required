@@ -84,7 +84,7 @@ so keep them at lane edges — do not block the only path.
 
 1. Import citykit GLBs to `/Game/SignatureRequired/...`; remap materials (road masters + new citykit ones).
 2. `make_city_map.py`: add `build_dead_end_infill()` (apron + endcap per `CLOSED_ARMS`, replacing generic caps), a gap-fill
-   pass for `BUILD_INFO` row gaps using infill/party wall, and a `build_construction_zones()` pass placing 2–4 ramp sets on
+   pass for `BUILD_INFO` row gaps using infill/party wall, and a `build_construction_zones()` pass placing ramp sets on
    straight tiles (ramp+deck+ramp and kicker + dressing).
 3. Rebuild `Lvl_City`, check actor count / draw calls, test rideability on the 0.90 m ramp + deck + drop.
 4. Cook + Wasm + headless Chrome screenshots at dead ends; verify 60 fps and package delta.
@@ -97,9 +97,13 @@ so keep them at lane edges — do not block the only path.
 - `make_city_map.py`: `build_dead_end_covers()` adds 32 `DeadEndApron_*` (placed at `x + dx·12`, yaw `DEAD_END_YAW[d]`)
   + 8 `DeadEndCornerFill_*`; `build_boundary_dressing()` replaces all `Cap_*` with 32 `DeadEndEndCap_*` at `x + dx·13.5`
   (grid arms → `SM_Bldg_EndCap_28x12_Brick`, ring arms → `SM_Bldg_EndCap_24x12_Masonry`) and drops the `Corner_*` towers;
-  `build_construction_zones()` places 4 zones (7 actors each) on clear sidewalks: L2S1 side −1, L0S1 side −1,
-  R00 side +1, C00 side +1 (ramp up → deck → ramp down, barricade + 2 barrels in the parking lane, kicker opposite).
-- `audit_city_patch.py`: closed arms=32, missing=0, 16 brick + 16 masonry endcaps, 1861 actors total.
+  `build_construction_zones()` places **13 zones** (7 actors each, 91 Zone actors) on clear sidewalks, one per
+  distinct clear straight, spread across the city: centre loop L2S1 side −1; outer loops L0S1 −1, L1S1 −1, L3N0 +1,
+  L4W1 −1 (one per outer block; L1 fell back to the south side); outer ring quarters R00, R12, R24, R36 side +1; connector avenues C00, C04,
+  C08, C12 side +1. Each is ramp up → 4×4 deck → ramp down, plus barricade + 2 barrels in the parking lane and a
+  kicker on the opposite sidewalk where clear.
+- `audit_city_patch.py`: closed arms=32, missing=0, 16 brick + 16 masonry endcaps, zones=13 (complete, min spacing
+  35.8 m), 1924 actors total (1919 static meshes).
 - The infill modules (`SM_Bldg_Infill_*`, `SM_Bldg_PartyWall_8m`) are imported and available but **not placed yet** —
   the 13:04 full-width cell rows plus the endcaps left no street-visible gaps in the screenshots, so no gap-fill was
   applied; drop them in if a later audit finds a sliver.

@@ -30,18 +30,25 @@ Read this first; it supersedes older tuning numbers further down.
   `MAT_Concrete_Sidewalk`/`MAT_Curb`; ORM/normal textures set to non-sRGB TC_MASKS/TC_NORMALMAP so ES3.1 compiles).
   Source + QA: `game/kit/citykit/` (14 assets, 658 tri, QA 14/14). Import scripts: `tools/ue/import_citykit_and_vehicles.py`,
   `fix_city2_materials.py`, `optimize_vehicle_mats.py`, `fix_city2_texture_settings.py`.
-- **`Lvl_City` rebuilt** (delete the umap *before* launching the commandlet, as noted above): 1861 actors (was 1910).
+- **`Lvl_City` rebuilt** (delete the umap *before* launching the commandlet, as noted above): 1861 actors (was 1910);
+  1924 actors (1919 static meshes) after the 13-zone ramp spread below.
   - 32 closed arms: `DeadEndCover_*` + `DeadEndBarrier_*` kept; new `DeadEndApron_*` (24 × 1.55 m sidewalk apron from
     the tile edge at 12 m to the 13.5 m facade line) and `DeadEndEndCap_*` replacing the old narrow `Cap_*` caps
     (grid arms = `SM_Bldg_EndCap_28x12_Brick`, outer-ring arms = `SM_Bldg_EndCap_24x12_Masonry`; 16 each). Old `Corner_*`
     towers at two-arm corners removed. 8 `DeadEndCornerFill_*` 2×2 m slabs plug the 1.5 m corner notch between two aprons.
     Apron/endcap yaw = `DEAD_END_YAW` mapping (mesh local −Y in UE points outward along the closed arm).
-  - 4 construction zones on clear sidewalks (`Zone1..4`, 7 actors each; picked programmatically against all sidewalk
-    props and parked cars): `Zone1` L2S1 side −1, `Zone2` L0S1 side −1, `Zone3` R00 side +1, `Zone4` C00 side +1.
-    Each: `SM_Kit_Ramp_Construction_3m6` up → `SM_Kit_Deck_Construction_4x4` (top 1.05 m world = 0.90 m above the
-    0.15 m sidewalk) → ramp rotated 180° down, plus barricade + 2 barrels in the parking lane and a plywood kicker on
-    the opposite sidewalk where clear.
-  - `audit_city_patch.py` confirms 32 covers/aprons/endcaps, 8 corner fills, no missing actors (`missing=0`).
+  - Construction zones on clear sidewalks (first pass: 4; now **13**, 7 actors each; picked programmatically against
+    all sidewalk props and parked cars): each has `SM_Kit_Ramp_Construction_3m6` up → `SM_Kit_Deck_Construction_4x4`
+    (top 1.05 m world = 0.90 m above the 0.15 m sidewalk) → ramp rotated 180° down, plus barricade + 2 barrels in the
+    parking lane and a plywood kicker on the opposite sidewalk where clear.
+    - **Spread pass (13 zones, second `Lvl_City` rebuild)**: `build_construction_zones()` picks one zone per clear
+      straight on distinct roads, alternating sidewalk side: `Zone1` L2S1 −1 (centre loop, BikeRampTest anchor),
+      `Zone2` L0S1 −1, `Zone3` L1S1 −1, `Zone4` L3N0 +1, `Zone5` L4W1 −1 (one per outer loop, four different
+      blocks; L1's preferred east side was blocked by props, so it fell back to L1S1), `Zone6..9` R00/R12/R24/R36 +1 (outer ring, one per quarter), `Zone10..13` C00/C04/C08/C12 +1
+      (connector avenues, one per group). Zone centres (m): (12,−28) (−60,−100) (84,−100) (−60,116) (44,60)
+      (−156,−188) (188,−156) (156,188) (−188,156) (−44,−132) (−28,132) (−132,44) (132,28).
+  - `audit_city_patch.py` confirms 32 covers/aprons/endcaps, 8 corner fills, 13 complete zones (91 actors, min spacing
+    35.8 m), no missing actors (`missing=0`).
 - **Slope collision fix** (`SignatureBikePawn.cpp MoveWithCollision`): grounded slope contacts (0.6 < N.z < 0.9995, not
   in air) now project the remaining move onto the slope plane and continue instead of breaking out of the slide loop,
   so ramps/corner wedges carry speed. Previously the bike crawled up any slope at ~1 m/s while the speedometer read
@@ -55,6 +62,12 @@ Read this first; it supersedes older tuning numbers further down.
   before), pak 9.32 MB (same), `.br` 46.2 MB; headless Chrome: boot 4.5 s, 60 fps at 1440×900, 0 console errors.
   Content folder 596 → 559 MB. (check_stage's release scan still flags the pre-existing `dblab` brand strings in
   `dblab_fixie` asset paths and `intro.js`; no new findings from the citykit/vehicle assets.)
+- **Wasm rebuild with 13 ramp zones**: `Lvl_City.umap` 2,758,114 → 2,895,937 B (+138 KB; the zones are instances of
+  already-cooked CityKit meshes). Cook 801 packages / 844 total — the +7 over 794 are the parallel audio drop (3 music
+  tracks + 4 SFX), which also accounts for the ucas growth to 62.63 MB (ramp-only delta is the map); stage 331 MB,
+  `.br` 47.1 MB. Editor module rebuilt cleanly (single `libUnrealEditor-SignatureRequired.dylib`, `UnrealEditor.modules`
+  matching). Tests green (handling, self-test, curb/corner, ramp: maxZ=155 dz=90, endZ=65, full speed, walls=3);
+  headless Chrome: boot 5.0 s, 60.4 fps at 1440×900, 0 console errors.
 
 ### City handling defaults
 
