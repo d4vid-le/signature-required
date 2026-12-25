@@ -3,6 +3,8 @@
 MCP execute_python or the Python console):
 
   /Game/SignatureRequired/Bike/FX/T_SpeedLines    radial speed-line mask (generated PNG)
+  /Game/SignatureRequired/Bike/FX/T_Halo          marbled halo ring mask (generated PNG)
+  /Game/SignatureRequired/Bike/FX/M_Halo          unlit translucent golden ring quad (HaloTex, Color, Intensity)
   /Game/SignatureRequired/Bike/FX/M_SkidMark      unlit translucent soft-edged strip; reads
                                                   PerInstanceCustomData(0)=intensity, (1)=birth time,
                                                   fades over 1/FadeRate seconds; params Opacity, FadeRate
@@ -116,7 +118,10 @@ def import_textures():
     tex = import_asset(os.path.join(FX_SRC, "speed_lines.png"), FX_PATH, "T_SpeedLines")
     save_package(tex)
     log.append("texture T_SpeedLines -> %s (%s)" % (tex.get_path_name(), tex.get_class().get_name()))
-    return tex
+    halo = import_asset(os.path.join(FX_SRC, "halo_ring.png"), FX_PATH, "T_Halo")
+    save_package(halo)
+    log.append("texture T_Halo -> %s (%s)" % (halo.get_path_name(), halo.get_class().get_name()))
+    return tex, halo
 
 
 def import_audio():
@@ -257,11 +262,33 @@ def build_speed_lines(tex):
     log.append("M_SpeedLines built (tex outs=%s input=%s)" % (outs, _inputs(samp)))
 
 
+def build_halo(tex):
+    mat = new_unlit_material("M_Halo")
+    mat.set_editor_property("used_with_instanced_static_meshes", False)
+    uv = add(mat, unreal.MaterialExpressionTextureCoordinate, -900, 0)
+    samp = add(mat, unreal.MaterialExpressionTextureSampleParameter2D, -660, 0, parameter_name="HaloTex", texture=tex)
+    outs = _outputs(samp)
+    r_out = "R" if "R" in outs else ("RGB" if "RGB" in outs else "")
+    connect(uv, "", samp, "UVs")
+    inten = add(mat, unreal.MaterialExpressionScalarParameter, -660, 260, parameter_name="Intensity", default_value=0.95)
+    mul = add(mat, unreal.MaterialExpressionMultiply, -420, 100)
+    connect(samp, r_out, mul, "A")
+    connect(inten, "", mul, "B")
+    connect_prop(mul, "", unreal.MaterialProperty.MP_OPACITY)
+    col = add(mat, unreal.MaterialExpressionVectorParameter, -420, 320,
+              parameter_name="Color", default_value=unreal.LinearColor(1.0, 0.76, 0.20, 1.0))
+    connect_prop(col, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.recompile_material(mat)
+    save_package(mat)
+    log.append("M_Halo built (tex outs=%s input=%s)" % (outs, _inputs(samp)))
+
+
 def main():
-    tex = import_textures()
+    tex, halo_tex = import_textures()
     build_dust()
     build_skid_mark()
     build_speed_lines(tex)
+    build_halo(halo_tex)
     import_audio()
     unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous([FX_PATH], True)
     return "\n".join(log)

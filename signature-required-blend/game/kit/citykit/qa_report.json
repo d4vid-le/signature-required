@@ -1,0 +1,829 @@
+{
+ "kit": "citykit",
+ "version": "1.0.0",
+ "assets": 14,
+ "fails": 0,
+ "results": [
+  {
+   "name": "SM_Sidewalk_DeadEnd_Apron_24x1_5",
+   "category": "sidewalk",
+   "ok": true,
+   "issues": [],
+   "tris": 12,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Concrete_Sidewalk",
+    "MAT_Curb"
+   ],
+   "used_materials": [
+    "MAT_Concrete_Sidewalk",
+    "MAT_Curb"
+   ],
+   "images": [
+    {
+     "name": "MAT_Concrete_Sidewalk_Normal",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 227
+    },
+    {
+     "name": "MAT_Concrete_Sidewalk_ORM",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 120
+    },
+    {
+     "name": "MAT_Concrete_Sidewalk_BaseColor",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 226
+    },
+    {
+     "name": "MAT_Curb_Normal",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 338
+    },
+    {
+     "name": "MAT_Curb_ORM",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 205
+    },
+    {
+     "name": "MAT_Curb_BaseColor",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 234
+    }
+   ],
+   "max_tex": 1024,
+   "size_xyz": [
+    24,
+    0.166,
+    1.55
+   ],
+   "min_z": -1.5,
+   "max_z": 0.05,
+   "kb": 1357,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Sidewalk_Patch_4x2",
+   "category": "sidewalk",
+   "ok": true,
+   "issues": [],
+   "tris": 12,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Concrete_Sidewalk",
+    "MAT_Curb"
+   ],
+   "used_materials": [
+    "MAT_Concrete_Sidewalk",
+    "MAT_Curb"
+   ],
+   "images": [
+    {
+     "name": "MAT_Concrete_Sidewalk_Normal",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 227
+    },
+    {
+     "name": "MAT_Concrete_Sidewalk_ORM",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 120
+    },
+    {
+     "name": "MAT_Concrete_Sidewalk_BaseColor",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 226
+    },
+    {
+     "name": "MAT_Curb_Normal",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 338
+    },
+    {
+     "name": "MAT_Curb_ORM",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 205
+    },
+    {
+     "name": "MAT_Curb_BaseColor",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 234
+    }
+   ],
+   "max_tex": 1024,
+   "size_xyz": [
+    4,
+    0.06,
+    2
+   ],
+   "min_z": -1,
+   "max_z": 1,
+   "kb": 1357,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Sidewalk_CornerFill_2x2",
+   "category": "sidewalk",
+   "ok": true,
+   "issues": [],
+   "tris": 12,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Concrete_Sidewalk",
+    "MAT_Curb"
+   ],
+   "used_materials": [
+    "MAT_Concrete_Sidewalk",
+    "MAT_Curb"
+   ],
+   "images": [
+    {
+     "name": "MAT_Concrete_Sidewalk_Normal",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 227
+    },
+    {
+     "name": "MAT_Concrete_Sidewalk_ORM",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 120
+    },
+    {
+     "name": "MAT_Concrete_Sidewalk_BaseColor",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 226
+    },
+    {
+     "name": "MAT_Curb_Normal",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 338
+    },
+    {
+     "name": "MAT_Curb_ORM",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 205
+    },
+    {
+     "name": "MAT_Curb_BaseColor",
+     "fmt": "jpg",
+     "w": 1024,
+     "h": 1024,
+     "kb": 234
+    }
+   ],
+   "max_tex": 1024,
+   "size_xyz": [
+    2,
+    0.06,
+    2
+   ],
+   "min_z": -1,
+   "max_z": 1,
+   "kb": 1357,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Kit_Ramp_Construction_3m6",
+   "category": "ramp",
+   "ok": true,
+   "issues": [],
+   "tris": 26,
+   "hull_tris": 8,
+   "hulls": 1,
+   "materials": [
+    "MAT_Kit_SteelDeck",
+    "MAT_Kit_Hazard",
+    "MAT_Kit_YellowSteel",
+    "MAT_Kit_DarkSteel"
+   ],
+   "used_materials": [
+    "MAT_Kit_DarkSteel",
+    "MAT_Kit_Hazard",
+    "MAT_Kit_SteelDeck",
+    "MAT_Kit_YellowSteel"
+   ],
+   "images": [
+    {
+     "name": "MAT_Kit_SteelDeck_Normal",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 42
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_ORM",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 25
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 33
+    },
+    {
+     "name": "MAT_Kit_Hazard_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 44
+    }
+   ],
+   "max_tex": 512,
+   "size_xyz": [
+    3.72,
+    0.94,
+    4.2
+   ],
+   "min_z": -4.2,
+   "max_z": 0,
+   "kb": 153,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Kit_Deck_Construction_4x4",
+   "category": "ramp",
+   "ok": true,
+   "issues": [],
+   "tris": 164,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Kit_Plywood",
+    "MAT_Kit_SteelDeck",
+    "MAT_Kit_Hazard",
+    "MAT_Kit_YellowSteel",
+    "MAT_Kit_DarkSteel"
+   ],
+   "used_materials": [
+    "MAT_Kit_DarkSteel",
+    "MAT_Kit_Hazard",
+    "MAT_Kit_Plywood",
+    "MAT_Kit_SteelDeck",
+    "MAT_Kit_YellowSteel"
+   ],
+   "images": [
+    {
+     "name": "MAT_Kit_Plywood_Normal",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 15
+    },
+    {
+     "name": "MAT_Kit_Plywood_ORM",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 18
+    },
+    {
+     "name": "MAT_Kit_Plywood_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 25
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_Normal",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 42
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_ORM",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 25
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 33
+    },
+    {
+     "name": "MAT_Kit_Hazard_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 44
+    }
+   ],
+   "max_tex": 512,
+   "size_xyz": [
+    4,
+    0.9,
+    4
+   ],
+   "min_z": -2,
+   "max_z": 2,
+   "kb": 223,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Kit_Ramp_Kicker_2m4",
+   "category": "ramp",
+   "ok": true,
+   "issues": [],
+   "tris": 28,
+   "hull_tris": 8,
+   "hulls": 1,
+   "materials": [
+    "MAT_Kit_Plywood",
+    "MAT_Kit_SteelDeck",
+    "MAT_Kit_Hazard",
+    "MAT_Kit_DarkSteel"
+   ],
+   "used_materials": [
+    "MAT_Kit_DarkSteel",
+    "MAT_Kit_Hazard",
+    "MAT_Kit_Plywood",
+    "MAT_Kit_SteelDeck"
+   ],
+   "images": [
+    {
+     "name": "MAT_Kit_Plywood_Normal",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 15
+    },
+    {
+     "name": "MAT_Kit_Plywood_ORM",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 18
+    },
+    {
+     "name": "MAT_Kit_Plywood_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 25
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_Normal",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 42
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_ORM",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 25
+    },
+    {
+     "name": "MAT_Kit_SteelDeck_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 33
+    },
+    {
+     "name": "MAT_Kit_Hazard_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 44
+    }
+   ],
+   "max_tex": 512,
+   "size_xyz": [
+    2.5,
+    0.535,
+    2
+   ],
+   "min_z": -2,
+   "max_z": 0,
+   "kb": 213,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Kit_Barricade_A",
+   "category": "prop",
+   "ok": true,
+   "issues": [],
+   "tris": 72,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Kit_Hazard",
+    "MAT_Kit_YellowSteel",
+    "MAT_Kit_DarkSteel"
+   ],
+   "used_materials": [
+    "MAT_Kit_DarkSteel",
+    "MAT_Kit_Hazard",
+    "MAT_Kit_YellowSteel"
+   ],
+   "images": [
+    {
+     "name": "MAT_Kit_Hazard_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 44
+    }
+   ],
+   "max_tex": 512,
+   "size_xyz": [
+    1.8,
+    1,
+    0.6
+   ],
+   "min_z": -0.3,
+   "max_z": 0.3,
+   "kb": 53,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Kit_Barrel_Construction",
+   "category": "prop",
+   "ok": true,
+   "issues": [],
+   "tris": 180,
+   "hull_tris": 44,
+   "hulls": 1,
+   "materials": [
+    "MAT_Kit_OrangePaint",
+    "MAT_Kit_WhitePaint",
+    "MAT_Kit_DarkSteel"
+   ],
+   "used_materials": [
+    "MAT_Kit_DarkSteel",
+    "MAT_Kit_OrangePaint",
+    "MAT_Kit_WhitePaint"
+   ],
+   "images": [],
+   "max_tex": 0,
+   "size_xyz": [
+    0.64,
+    1.02,
+    0.64
+   ],
+   "min_z": -0.32,
+   "max_z": 0.32,
+   "kb": 17,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Bldg_Infill_6x12_Brick",
+   "category": "building",
+   "ok": true,
+   "issues": [],
+   "tris": 24,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Bldg_Facade_Brick",
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Roof",
+    "MAT_Bldg_Cornice"
+   ],
+   "used_materials": [
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Cornice",
+    "MAT_Bldg_Facade_Brick",
+    "MAT_Bldg_Roof"
+   ],
+   "images": [
+    {
+     "name": "MAT_Bldg_Facade_Brick_BaseColor",
+     "fmt": "jpg",
+     "w": 256,
+     "h": 768,
+     "kb": 69
+    },
+    {
+     "name": "MAT_Bldg_BrickWall_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 35
+    }
+   ],
+   "max_tex": 768,
+   "size_xyz": [
+    5.92,
+    16.7,
+    12.34
+   ],
+   "min_z": -12,
+   "max_z": 0.34,
+   "kb": 111,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Bldg_Infill_11x12_Brick",
+   "category": "building",
+   "ok": true,
+   "issues": [],
+   "tris": 26,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Bldg_Facade_Brick",
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Roof",
+    "MAT_Bldg_Cornice"
+   ],
+   "used_materials": [
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Cornice",
+    "MAT_Bldg_Facade_Brick",
+    "MAT_Bldg_Roof"
+   ],
+   "images": [
+    {
+     "name": "MAT_Bldg_Facade_Brick_BaseColor",
+     "fmt": "jpg",
+     "w": 256,
+     "h": 768,
+     "kb": 69
+    },
+    {
+     "name": "MAT_Bldg_BrickWall_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 35
+    }
+   ],
+   "max_tex": 768,
+   "size_xyz": [
+    11.52,
+    16.7,
+    12.34
+   ],
+   "min_z": -12,
+   "max_z": 0.34,
+   "kb": 111,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Bldg_Infill_16x12_Masonry",
+   "category": "building",
+   "ok": true,
+   "issues": [],
+   "tris": 24,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Bldg_Facade_Masonry",
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Roof",
+    "MAT_Bldg_Cornice"
+   ],
+   "used_materials": [
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Cornice",
+    "MAT_Bldg_Facade_Masonry",
+    "MAT_Bldg_Roof"
+   ],
+   "images": [
+    {
+     "name": "MAT_Bldg_Facade_Masonry_BaseColor",
+     "fmt": "jpg",
+     "w": 384,
+     "h": 888,
+     "kb": 97
+    },
+    {
+     "name": "MAT_Bldg_BrickWall_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 35
+    }
+   ],
+   "max_tex": 888,
+   "size_xyz": [
+    16.32,
+    36.1,
+    12.34
+   ],
+   "min_z": -12,
+   "max_z": 0.34,
+   "kb": 140,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Bldg_EndCap_24x12_Masonry",
+   "category": "building",
+   "ok": true,
+   "issues": [],
+   "tris": 26,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Bldg_Facade_Masonry",
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Roof",
+    "MAT_Bldg_Cornice"
+   ],
+   "used_materials": [
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Cornice",
+    "MAT_Bldg_Facade_Masonry",
+    "MAT_Bldg_Roof"
+   ],
+   "images": [
+    {
+     "name": "MAT_Bldg_Facade_Masonry_BaseColor",
+     "fmt": "jpg",
+     "w": 384,
+     "h": 888,
+     "kb": 97
+    },
+    {
+     "name": "MAT_Bldg_BrickWall_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 35
+    }
+   ],
+   "max_tex": 888,
+   "size_xyz": [
+    24.32,
+    28.1,
+    12.34
+   ],
+   "min_z": -12,
+   "max_z": 0.34,
+   "kb": 140,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Bldg_EndCap_28x12_Brick",
+   "category": "building",
+   "ok": true,
+   "issues": [],
+   "tris": 32,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Bldg_Facade_Brick",
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Roof",
+    "MAT_Bldg_Cornice"
+   ],
+   "used_materials": [
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Cornice",
+    "MAT_Bldg_Facade_Brick",
+    "MAT_Bldg_Roof"
+   ],
+   "images": [
+    {
+     "name": "MAT_Bldg_Facade_Brick_BaseColor",
+     "fmt": "jpg",
+     "w": 256,
+     "h": 768,
+     "kb": 69
+    },
+    {
+     "name": "MAT_Bldg_BrickWall_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 35
+    }
+   ],
+   "max_tex": 768,
+   "size_xyz": [
+    28.32,
+    16.7,
+    12.34
+   ],
+   "min_z": -12,
+   "max_z": 0.34,
+   "kb": 112,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Bldg_PartyWall_8m",
+   "category": "partywall",
+   "ok": true,
+   "issues": [],
+   "tris": 20,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Cornice"
+   ],
+   "used_materials": [
+    "MAT_Bldg_BrickWall",
+    "MAT_Bldg_Cornice"
+   ],
+   "images": [
+    {
+     "name": "MAT_Bldg_BrickWall_BaseColor",
+     "fmt": "jpg",
+     "w": 512,
+     "h": 512,
+     "kb": 35
+    }
+   ],
+   "max_tex": 512,
+   "size_xyz": [
+    8.1,
+    16.74,
+    0.64
+   ],
+   "min_z": -0.32,
+   "max_z": 0.32,
+   "kb": 40,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  }
+ ]
+}

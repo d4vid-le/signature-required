@@ -17,47 +17,89 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 
 	// ---------------- speed / drive
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
-	float MaxSpeed = 1900.f;
+	float MaxSpeed = 1250.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
 	float ReverseSpeed = 520.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
-	float Accel = 1250.f;
+	float Accel = 900.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
-	float BrakeDecel = 2300.f;
+	float BrakeDecel = 2000.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
 	float ReverseAccel = 900.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
-	float CoastDecel = 220.f;
+	float CoastDecel = 180.f;
+
+	// ---- sustained pedalling momentum: pedal to unlock the sprint ceiling
+	/** Extra top speed unlocked by sustained pedalling, as a multiple of MaxSpeed (1.15 = +15%). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float PedalTopSpeedFactor = 1.34f;
+
+	/** Seconds of continuous pedalling above PedalMomentumMinSpeedFrac needed to build full momentum. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float PedalMomentumRampTime = 3.2f;
+
+	/** Momentum lost per second while coasting / not pedalling. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float PedalMomentumDecay = 0.45f;
+
+	/** Momentum lost per second while braking, skidding, pivoting or airborne (hard stop of the sprint). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float PedalMomentumBrakeDecay = 1.6f;
+
+	/** Fraction of MaxSpeed the bike must already be rolling before pedalling starts building momentum. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float PedalMomentumMinSpeedFrac = 0.45f;
+
+	// ---- golden halo ride-through boost
+	/** Total forward push (cm/s) granted by riding through a halo, ramped in over HaloBoostDuration. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float HaloBoostSpeed = 520.f;
+
+	/** Seconds the halo push takes to fully apply. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float HaloBoostDuration = 0.14f;
+
+	/** Speed cap multiplier held while the halo boost is live (1.10 = +10% over the current ceiling). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float HaloBoostOverspeedFactor = 1.10f;
+
+	/** Seconds the +10% cap is held (let loose) before overspeed bleeds back to the normal pedal ceiling. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float HaloBoostOverspeedTime = 3.0f;
 
 	// ---------------- steering / sharp turns (normal rolling)
 	/** How fast the steer input builds toward the pressed direction (digital keys). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
-	float SteerAttack = 15.f;
+	float SteerAttack = 4.8f;
 
 	/** How fast the steer input recenters after release. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
-	float SteerRelease = 11.f;
+	float SteerRelease = 5.f;
+
+	/** Curve exponent on smoothed steer: > 1 makes small/tap inputs gentler, full lock unchanged. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
+	float SteerCurveExp = 1.55f;
 
 	/** Max yaw rate at low speed (tight turns). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
-	float YawRateLowSpeedDeg = 230.f;
+	float YawRateLowSpeedDeg = 112.f;
 
 	/** Max yaw rate at MaxSpeed (wider, weightier turns at speed). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
-	float YawRateTopSpeedDeg = 175.f;
+	float YawRateTopSpeedDeg = 62.f;
 
 	/** Below this forward speed the steering authority ramps in linearly from zero. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
-	float YawFullAuthoritySpeed = 150.f;
+	float YawFullAuthoritySpeed = 220.f;
 
 	/** Yaw inertia: how quickly the yaw rate catches up to the steer target (1/s). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
-	float YawResponse = 12.f;
+	float YawResponse = 5.5f;
 
 	/** Steering authority while rolling backwards (physical reverse steering). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Steering")
@@ -66,43 +108,55 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 	// ---------------- skid (rear lock)
 	/** Minimum forward speed for the rear lock (Shift) to bite. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float SkidLockMinSpeed = 250.f;
+	float SkidLockMinSpeed = 220.f;
 
 	/** Max yaw rate while skidding. Kept well below the rolling yaw rate: skids resist turning. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
 	float SkidYawRateDeg = 82.f;
 
-	/** Yaw inertia while skidding (1/s). Low = the bike fights you when you try to rotate it. */
+	/** Yaw inertia while skidding (1/s). Higher = steering shapes the slide more directly. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float SkidYawResponse = 2.8f;
+	float SkidYawResponse = 5.5f;
 
 	/** Lateral grip while the rear is locked (much lower than GripLateral). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float SkidLateralGrip = 1.35f;
+	float SkidLateralGrip = 1.75f;
 
-	/** Slide angle the skid settles at before grip starts biting back. */
+	/** Slide angle the skid settles at before grip starts biting back harder. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float MaxSkidAngleDeg = 52.f;
+	float MaxSkidAngleDeg = 48.f;
 
 	/** Degrees past MaxSkidAngleDeg over which grip smoothly returns to full. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
 	float SkidAngleClampRange = 14.f;
 
+	/** Physics blend in (1/s): how quickly lateral grip drops when the rear locks. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
+	float SkidBlendInResponse = 7.f;
+
+	/** Physics blend out (1/s): how quickly grip returns after a skid ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
+	float SkidBlendOutResponse = 4.5f;
+
 	/** Base speed scrub while skidding. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float SkidDecel = 380.f;
+	float SkidDecel = 42.f;
 
 	/** Extra speed scrub proportional to sin(slip angle): a sideways slide bleeds more speed. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float SkidSlipDecel = 280.f;
+	float SkidSlipDecel = 24.f;
 
 	/** Extra brake decel (fraction of BrakeDecel) when S is also held during a skid. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
 	float SkidBrakeDecelMult = 0.7f;
 
-	/** Small slingshot along the heading when a committed skid is released cleanly. */
+	/** Slingshot added along the heading when a skid is released cleanly (ramped over ExitBoostDuration). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float SkidExitBoost = 180.f;
+	float SkidExitBoost = 115.f;
+
+	/** Seconds the exit slingshot push takes to fully apply. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
+	float ExitBoostDuration = 0.18f;
 
 	/** Minimum slide angle for the exit boost to trigger. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
@@ -123,35 +177,35 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 
 	/** Slide angle window that counts as a controlled drift for the perfect bonus. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float PerfectSlipMinDeg = 22.f;
+	float PerfectSlipMinDeg = 26.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float PerfectSlipMaxDeg = 58.f;
+	float PerfectSlipMaxDeg = 42.f;
 
 	/** Time held inside the perfect window before the exit counts as PERFECT. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float PerfectDriftMinTime = 0.4f;
+	float PerfectDriftMinTime = 0.45f;
 
 	/** Flat extra slingshot added on a PERFECT drift exit. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float PerfectExitBoost = 240.f;
+	float PerfectExitBoost = 140.f;
 
 	/** How fast slingshot overspeed above MaxSpeed bleeds off (cm/s^2). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float OverspeedDecay = 520.f;
+	float OverspeedDecay = 360.f;
 
-	/** Slingshot may exceed MaxSpeed up to this factor (1.14 = +14%). */
+	/** Slingshot may exceed MaxSpeed up to this factor (1.10 = +10%). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skid")
-	float MaxOverspeedFactor = 1.14f;
+	float MaxOverspeedFactor = 1.10f;
 
 	// ---------------- pivot / track-stand (Space at low speed)
 	/** Highest forward speed at which Space can start a pivot. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pivot")
-	float PivotMaxSpeed = 650.f;
+	float PivotMaxSpeed = 500.f;
 
 	/** Peak pivot yaw rate (deg/s) at the start of the pivot. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pivot")
-	float PivotYawRateDeg = 460.f;
+	float PivotYawRateDeg = 425.f;
 
 	/** How long one pivot lasts (s). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pivot")
@@ -175,7 +229,7 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 
 	/** Speed scrub while pivoting (cm/s^2). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pivot")
-	float PivotSpeedDecel = 380.f;
+	float PivotSpeedDecel = 320.f;
 
 	/** Minimum steer input to pick a pivot direction. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pivot")
@@ -196,7 +250,7 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 
 	/** Yaw rate the rider can add while airborne (deg/s) - momentum itself is untouched. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hop")
-	float AirSteerRateDeg = 55.f;
+	float AirSteerRateDeg = 62.f;
 
 	/** Yaw inertia while airborne (1/s). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hop")
@@ -204,28 +258,28 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 
 	// ---------------- rolling lateral grip
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grip")
-	float GripLateral = 10.f;
+	float GripLateral = 12.f;
 
 	// ---------------- lean / visual yaw (driven by cornering load)
 	/** Max lean while carving (deg). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lean")
-	float LeanDeg = 30.f;
+	float LeanDeg = 21.f;
 
 	/** Cornering acceleration (cm/s^2) that produces full LeanDeg. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lean")
-	float LeanRefAccel = 3000.f;
+	float LeanRefAccel = 1900.f;
 
 	/** Lean multiplier while skidding. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lean")
-	float SkidLeanMult = 1.35f;
+	float SkidLeanMult = 1.3f;
 
 	/** Hard cap on lean (deg). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lean")
-	float LeanMaxDeg = 40.f;
+	float LeanMaxDeg = 28.f;
 
 	/** Lean smoothing response (1/s). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lean")
-	float LeanResponse = 7.f;
+	float LeanResponse = 5.f;
 
 	/** Extra yaw given to the bike visual (not the camera) while skidding, so the bike visibly points into the slide. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lean")
@@ -258,6 +312,24 @@ struct SIGNATUREREQUIRED_API FSignatureBikeState
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	float Speed = 0.f;
 
+	/** 0..1 sustained-pedal momentum: unlock PedalTopSpeedFactor at 1, drains when you stop pedalling. */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float PedalMomentum = 0.f;
+
+	/** Current pedal-limited top speed (MaxSpeed at zero momentum, MaxSpeed * PedalTopSpeedFactor at full). */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float EffectiveMaxSpeed = 0.f;
+
+	/** Halo ride-through boost remaining push (cm/s), ramp rate and raised-cap window timer. */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float HaloBoostPending = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float HaloBoostRate = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float HaloBoostTime = 0.f;
+
 	/** Signed angle between heading and velocity (deg). Negative in a right-hand slide. */
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	float SlipAngleDeg = 0.f;
@@ -270,9 +342,13 @@ struct SIGNATUREREQUIRED_API FSignatureBikeState
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	float LeanDeg = 0.f;
 
-	/** 0 = rolling, 1 = fully skidding. */
+	/** 0 = rolling, 1 = fully skidding (visual / FX blend). */
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	float SkidBlend = 0.f;
+
+	/** 0 = full rolling grip, 1 = full locked-rear skid grip (smoothed physics blend). */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float SkidPhysicsBlend = 0.f;
 
 	/** Lateral grip used this step (cm/s decay rate). */
 	UPROPERTY(BlueprintReadOnly, Category = "State")
@@ -318,11 +394,15 @@ struct SIGNATUREREQUIRED_API FSignatureBikeState
 
 	// ---- internal timers
 	float ExitBoostPending = 0.f;
+	float ExitBoostRate = 0.f;
 	float SkidChainTimer = 0.f;
 	float PivotTimer = 0.f;
 	float PivotCooldownTimer = 0.f;
 	float PivotYawSign = 0.f;
 	bool bPivotKeyLatched = false;
+	/** A skid hold must be released before it can lock again (blocks auto re-lock chains). */
+	bool bSkidHoldLatched = false;
+	bool bSkidKeyWasDown = false;
 };
 
 namespace SignatureBike
@@ -342,4 +422,10 @@ namespace SignatureBike
 
 	/** Re-sync the state after the actor's world collision moved/changed the heading or velocity. */
 	void SyncAfterCollision(FSignatureBikeState& S, float NewHeadingYaw, const FVector& NewVelocity);
+
+	/** Hard reset of skid/pivot on a crash, traffic clip or pothole: no exit reward, chain broken, held key latched off. */
+	void CancelManeuvers(FSignatureBikeState& S, const FSignatureBikeTuning& T);
+
+	/** True when the rider segment Prev->Cur crosses the halo ring plane inside its trigger radius. */
+	bool TryCrossHalo(const FVector& Prev, const FVector& Cur, const FVector& Center, const FVector& PlaneNormal, float TriggerRadius);
 }

@@ -7,175 +7,95 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "SignatureBikePawn.h"
+#include "SignatureGameMode.h"
 
 namespace
 {
 	const TCHAR* kCityRoot = TEXT("/Game/SignatureRequired/City");
 
-	// Loop geometry in cm (matches make_city_map.py: road centre lines x = 0 / 72 m, y = 0 / 72 m).
-	constexpr float kCornerRadius = 500.f;
-	constexpr float kCcwLane = 140.f;
-	constexpr float kCwLane = 200.f;
+	// Spawn point of the rider on the centre loop east side (matches make_city_map.py PlayerStart).
+	const FVector2D kRiderSpawn(3600.f, 1200.f);
 
-	// Roadwork blockade on the bottom street (S1): barriers at x ~ 29.5 m, y -6..+6 m.
-	// Traffic bulges up onto the north sidewalk (y ~ +8 m) to get around it.
-	constexpr float kDetourX0 = 1980.f;
-	constexpr float kDetourX1 = 4050.f;
-	constexpr float kDetourRamp = 540.f;
-	constexpr float kDetourPlateau0 = kDetourX0 + kDetourRamp; // 2520
-	constexpr float kDetourPlateau1 = kDetourX1 - kDetourRamp; // 3510
-	constexpr float kDetourSidewalkY = 800.f;
+	// Grand tour: traverses every road of the 5-loop quincunx once (20 waypoints, 1440 m centreline).
+	// Centre-loop right side (36, -36 -> 36, 36) is traversed northbound; the reverse list is the CW path.
+	const FVector2D kGrandTour[] = {
+		FVector2D(-3600.f, -3600.f), FVector2D(-10800.f, -3600.f), FVector2D(-10800.f, -10800.f), FVector2D(-3600.f, -10800.f),
+		FVector2D(-3600.f, -3600.f), FVector2D(-3600.f, 3600.f), FVector2D(-10800.f, 3600.f), FVector2D(-10800.f, 10800.f),
+		FVector2D(-3600.f, 10800.f), FVector2D(-3600.f, 3600.f), FVector2D(3600.f, 3600.f), FVector2D(3600.f, 10800.f),
+		FVector2D(10800.f, 10800.f), FVector2D(10800.f, 3600.f), FVector2D(3600.f, 3600.f), FVector2D(3600.f, -3600.f),
+		FVector2D(10800.f, -3600.f), FVector2D(10800.f, -10800.f), FVector2D(3600.f, -10800.f),
+		// outer ring detour: north connector -> full ring loop -> back down connector
+		FVector2D(3600.f, -18000.f), FVector2D(18000.f, -18000.f), FVector2D(18000.f, -3600.f), FVector2D(18000.f, 3600.f),
+		FVector2D(18000.f, 18000.f), FVector2D(3600.f, 18000.f), FVector2D(-3600.f, 18000.f), FVector2D(-18000.f, 18000.f),
+		FVector2D(-18000.f, 3600.f), FVector2D(-18000.f, -3600.f), FVector2D(-18000.f, -18000.f), FVector2D(-3600.f, -18000.f),
+		FVector2D(3600.f, -18000.f), FVector2D(3600.f, -10800.f),
+		FVector2D(3600.f, -3600.f),
+	};
 
-	float SmoothStep(float T)
-	{
-		T = FMath::Clamp(T, 0.f, 1.f);
-		return T * T * (3.f - 2.f * T);
-	}
-
-	float DetourY(float X, float BaseY)
-	{
-		if (X <= kDetourX0 || X >= kDetourX1)
-		{
-			return BaseY;
-		}
-		float W = 0.f;
-		if (X < kDetourPlateau0)
-		{
-			W = SmoothStep((X - kDetourX0) / (kDetourPlateau0 - kDetourX0));
-		}
-		else if (X <= kDetourPlateau1)
-		{
-			W = 1.f;
-		}
-		else
-		{
-			W = 1.f - SmoothStep((X - kDetourPlateau1) / (kDetourX1 - kDetourPlateau1));
-		}
-		return FMath::Lerp(BaseY, kDetourSidewalkY, W);
-	}
-
-	bool IsDetourPoint(const FVector2D& P)
-	{
-		return P.X > kDetourX0 && P.X < kDetourX1 && P.Y > -100.f && P.Y < 1600.f;
-	}
-
-	float DetourHeight(const FVector2D& P, bool bDetour)
-	{
-		if (!bDetour)
-		{
-			return 0.6f;
-		}
-		const float Lift = FMath::Clamp((P.Y - 250.f) / 550.f, 0.f, 1.f);
-		return 0.6f + 15.f * Lift;
-	}
+	constexpr float kCcwLaneOffset = 140.f;
+	constexpr float kCwLaneOffset = 200.f;
+	constexpr float kCornerRadius = 450.f;
 
 	struct FVehicleDef
 	{
 		const TCHAR* Kind = TEXT("");
 		TArray<FString> Parts;
 		float Scale = 1.f;
-		float FrontYawOffset = -90.f; // mesh front (+Y) -> root forward (+X)
+		// glTF import mirrors local Y: our vehicles are authored front +Y in Blender, so the imported mesh
+		// faces local -Y. Yaw +90 turns local -Y onto the root's forward +X.
+		float FrontYawOffset = 90.f;
 	};
 
 	FVehicleDef MakeVehicle(const TCHAR* Kind)
 	{
 		FVehicleDef D;
 		D.Kind = Kind;
-		const FString V = FString(kCityRoot) + TEXT("/Vehicles/");
-		if (FCString::Stricmp(Kind, TEXT("taxi")) == 0)
+		const FString V = FString(kCityRoot) + TEXT("/VehiclesV2/");
+		// One single-mesh lightweight vehicle per role (assets: game/exports/vehicles_v2).
+		const TCHAR* Role = nullptr;
+		if (FCString::Stricmp(Kind, TEXT("taxi")) == 0) Role = TEXT("taxi");
+		else if (FCString::Stricmp(Kind, TEXT("truck")) == 0) Role = TEXT("box_truck");
+		else if (FCString::Stricmp(Kind, TEXT("bus")) == 0) Role = TEXT("city_bus");
+		else if (FCString::Stricmp(Kind, TEXT("car_green")) == 0) Role = TEXT("sedan");
+		else if (FCString::Stricmp(Kind, TEXT("car_police")) == 0) Role = TEXT("police");
+		else if (FCString::Stricmp(Kind, TEXT("car_van")) == 0) Role = TEXT("van");
+		if (Role != nullptr)
 		{
-			for (const TCHAR* N : { TEXT("Object_4"), TEXT("Object_6"), TEXT("Object_8"), TEXT("Object_10"), TEXT("Object_12") })
-			{
-				D.Parts.Add(V + TEXT("taxi_checker/StaticMeshes/") + N);
-			}
+			D.Parts.Add(V + Role + TEXT("/StaticMeshes/") + Role);
 			D.Scale = 1.f;
-			D.FrontYawOffset = -90.f;
-		}
-		else if (FCString::Stricmp(Kind, TEXT("truck")) == 0)
-		{
-			D.Parts.Add(V + TEXT("box_truck/StaticMeshes/Truck_TruckMt_0"));
-			D.Parts.Add(V + TEXT("box_truck/StaticMeshes/Truck_glassmt_0"));
-			D.Scale = 1.f;
-			D.FrontYawOffset = -90.f;
-		}
-		else if (FCString::Stricmp(Kind, TEXT("bus")) == 0)
-		{
-			D.Parts.Add(V + TEXT("city_bus/StaticMeshes/city_bus"));
-			D.Scale = 1.f;
-			D.FrontYawOffset = 0.f; // bus length/front is +X
-		}
-		else if (FCString::Stricmp(Kind, TEXT("car_green")) == 0)
-		{
-			for (const TCHAR* N : { TEXT("Object_4"), TEXT("Object_6"), TEXT("Object_8"), TEXT("Object_10"), TEXT("Object_12") })
-			{
-				D.Parts.Add(V + TEXT("car_pack/StaticMeshes/") + N);
-			}
-			D.Scale = 2.4f;
-			D.FrontYawOffset = -90.f;
-		}
-		else if (FCString::Stricmp(Kind, TEXT("car_police")) == 0)
-		{
-			for (const TCHAR* N : { TEXT("Object_14"), TEXT("Object_16"), TEXT("Object_18"), TEXT("Object_20"), TEXT("Object_22") })
-			{
-				D.Parts.Add(V + TEXT("car_pack/StaticMeshes/") + N);
-			}
-			D.Scale = 2.4f;
-			D.FrontYawOffset = -90.f;
-		}
-		else if (FCString::Stricmp(Kind, TEXT("car_van")) == 0)
-		{
-			for (const TCHAR* N : { TEXT("Object_24"), TEXT("Object_26"), TEXT("Object_28"), TEXT("Object_30"), TEXT("Object_32"), TEXT("Object_34") })
-			{
-				D.Parts.Add(V + TEXT("car_pack/StaticMeshes/") + N);
-			}
-			D.Scale = 2.4f;
-			D.FrontYawOffset = -90.f;
+			D.FrontYawOffset = 90.f;
 		}
 		return D;
 	}
 
 	void AppendPoint(FSignatureTrafficPath& P, const FVector2D& Pt)
 	{
-		if (P.Points.Num() > 0 && FVector2D::Distance(P.Points.Last(), Pt) < 0.5f)
+		if (P.Points.Num() > 0 && FVector2D::Distance(P.Points.Last(), Pt) < 1.f)
 		{
 			return;
 		}
 		P.Points.Add(Pt);
 	}
 
-	void AddLine(FSignatureTrafficPath& P, float X0, float Y0, float X1, float Y1)
+	void Finalize(FSignatureTrafficPath& P)
 	{
-		const float Len = FVector2D::Distance(FVector2D(X0, Y0), FVector2D(X1, Y1));
-		const int32 Steps = FMath::Max(1, FMath::CeilToInt(Len / 50.f));
-		for (int32 i = 1; i <= Steps; ++i)
+		P.Dist.SetNum(P.Points.Num());
+		float Acc = 0.f;
+		for (int32 i = 0; i < P.Points.Num(); ++i)
 		{
-			const float T = static_cast<float>(i) / static_cast<float>(Steps);
-			AppendPoint(P, FVector2D(FMath::Lerp(X0, X1, T), FMath::Lerp(Y0, Y1, T)));
+			if (i > 0)
+			{
+				Acc += FVector2D::Distance(P.Points[i - 1], P.Points[i]);
+			}
+			P.Dist[i] = Acc;
 		}
+		P.Length = Acc;
 	}
 
-	void AddBottomLine(FSignatureTrafficPath& P, float X0, float X1, float BaseY)
+	float WrapS(float S, float Len)
 	{
-		const float Len = FMath::Abs(X1 - X0);
-		const int32 Steps = FMath::Max(1, FMath::CeilToInt(Len / 40.f));
-		for (int32 i = 1; i <= Steps; ++i)
-		{
-			const float T = static_cast<float>(i) / static_cast<float>(Steps);
-			const float X = FMath::Lerp(X0, X1, T);
-			AppendPoint(P, FVector2D(X, DetourY(X, BaseY)));
-		}
-	}
-
-	void AddArc(FSignatureTrafficPath& P, float Cx, float Cy, float R, float A0Deg, float A1Deg)
-	{
-		const float ArcLen = FMath::Abs(FMath::DegreesToRadians(A1Deg - A0Deg)) * R;
-		const int32 Steps = FMath::Max(2, FMath::CeilToInt(ArcLen / 40.f));
-		for (int32 i = 1; i <= Steps; ++i)
-		{
-			const float T = static_cast<float>(i) / static_cast<float>(Steps);
-			const float A = FMath::DegreesToRadians(FMath::Lerp(A0Deg, A1Deg, T));
-			AppendPoint(P, FVector2D(Cx + FMath::Cos(A) * R, Cy + FMath::Sin(A) * R));
-		}
+		S = FMath::Fmod(S, Len);
+		return S < 0.f ? S + Len : S;
 	}
 }
 
@@ -193,77 +113,147 @@ void ASignatureTraffic::BeginPlay()
 	Super::BeginPlay();
 
 	Paths.SetNum(2);
-	BuildPath(Paths[0], +1); // CCW: bottom +X, right +Y, top -X, left -Y
-	BuildPath(Paths[1], -1); // CW:  bottom -X, left +Y, top +X, right -Y
+	BuildPath(Paths[0], false); // CCW around the grand tour (right-hand lane at 1.4 m)
+	BuildPath(Paths[1], true);  // CW around the grand tour (right-hand lane at 2.0 m)
 
-	// CCW traffic (inner lane, 0) and CW traffic (outer lane, 1), spread around the 288 m loop.
-	// start positions keep both lanes clear around the spawn point (CCW ~7900, CW ~27100) for the first ~6 s
-	AddVehicle(TEXT("taxi"), 0, 2000.f, 920.f);
-	AddVehicle(TEXT("truck"), 0, 13000.f, 780.f);
-	AddVehicle(TEXT("bus"), 0, 20500.f, 760.f);
-	AddVehicle(TEXT("car_green"), 1, 5000.f, 1000.f);
-	AddVehicle(TEXT("car_van"), 1, 12000.f, 880.f);
-	AddPolice();
+	const float L0 = Paths[0].Length;
+	const float L1 = Paths[1].Length;
+	const float S0 = FindNearestS(Paths[0], kRiderSpawn);
+	const float S0cw = FindNearestS(Paths[1], kRiderSpawn);
 
-	UE_LOG(LogTemp, Display, TEXT("[SignatureTraffic] vehicles=%d ccwLen=%.0fcm cwLen=%.0fcm police=1"), Cars.Num(), Paths[0].Length, Paths[1].Length);
+	// traffic spread evenly around the whole quincunx + outer ring tour, sparse near the spawn
+	AddVehicle(TEXT("taxi"), 0, WrapS(S0 + L0 * 0.16f, L0), 920.f);
+	AddVehicle(TEXT("truck"), 0, WrapS(S0 + L0 * 0.30f, L0), 780.f);
+	AddVehicle(TEXT("bus"), 0, WrapS(S0 + L0 * 0.45f, L0), 760.f);
+	AddVehicle(TEXT("car_green"), 0, WrapS(S0 + L0 * 0.60f, L0), 1000.f);
+	AddVehicle(TEXT("car_van"), 0, WrapS(S0 + L0 * 0.74f, L0), 880.f);
+	AddVehicle(TEXT("taxi"), 0, WrapS(S0 + L0 * 0.89f, L0), 920.f);
+	AddVehicle(TEXT("car_van"), 1, WrapS(S0cw + L1 * 0.13f, L1), 880.f);
+	AddVehicle(TEXT("taxi"), 1, WrapS(S0cw + L1 * 0.32f, L1), 900.f);
+	AddVehicle(TEXT("car_green"), 1, WrapS(S0cw + L1 * 0.50f, L1), 1000.f);
+	AddVehicle(TEXT("truck"), 1, WrapS(S0cw + L1 * 0.69f, L1), 780.f);
+	AddVehicle(TEXT("bus"), 1, WrapS(S0cw + L1 * 0.87f, L1), 760.f);
+	AddPolice(WrapS(S0 - 3200.f, L0));
+
+	UE_LOG(LogTemp, Display, TEXT("[SignatureTraffic] vehicles=%d ccwLen=%.0fcm cwLen=%.0fcm police=1"), Cars.Num(), L0, L1);
 
 	// initial placement so the first frame is already correct
 	Tick(0.f);
 }
 
-void ASignatureTraffic::BuildPath(FSignatureTrafficPath& P, int32 Direction)
+void ASignatureTraffic::BuildPath(FSignatureTrafficPath& P, bool bReverse)
 {
 	P.Points.Reset();
 	P.Dist.Reset();
 	P.Length = 0.f;
-	const float R = kCornerRadius;
 
-	if (Direction > 0)
+	TArray<FVector2D> W;
+	const int32 SrcN = UE_ARRAY_COUNT(kGrandTour);
+	W.Reserve(SrcN);
+	if (!bReverse)
 	{
-		// CCW, inner lane: bottom y=140 (detours onto the north sidewalk at the roadwork), right x=7060, top y=7060, left x=140
-		const float B = kCcwLane;
-		const float T = 7200.f - kCcwLane;
-		const float L = kCcwLane;
-		const float Rr = 7200.f - kCcwLane;
-		AppendPoint(P, FVector2D(L + R, B));
-		AddBottomLine(P, L + R, Rr - R, B);
-		AddArc(P, Rr - R, B + R, R, -90.f, 0.f);
-		AddLine(P, Rr, B + R, Rr, T - R);
-		AddArc(P, Rr - R, T - R, R, 0.f, 90.f);
-		AddLine(P, Rr - R, T, L + R, T);
-		AddArc(P, L + R, T - R, R, 90.f, 180.f);
-		AddLine(P, L, T - R, L, B + R);
-		AddArc(P, L + R, B + R, R, 180.f, 270.f);
+		for (int32 i = 0; i < SrcN; ++i)
+		{
+			W.Add(kGrandTour[i]);
+		}
 	}
 	else
 	{
-		// CW, outer lane: bottom y=-200 (same sidewalk detour), left x=-200, top y=7400, right x=7400
-		const float B = -kCwLane;
-		const float T = 7200.f + kCwLane;
-		const float L = -kCwLane;
-		const float Rr = 7200.f + kCwLane;
-		AppendPoint(P, FVector2D(Rr - R, B));
-		AddBottomLine(P, Rr - R, L + R, B);
-		AddArc(P, L + R, B + R, R, -90.f, -180.f);
-		AddLine(P, L, B + R, L, T - R);
-		AddArc(P, L + R, T - R, R, 180.f, 90.f);
-		AddLine(P, L + R, T, Rr - R, T);
-		AddArc(P, Rr - R, T - R, R, 90.f, 0.f);
-		AddLine(P, Rr, T - R, Rr, B + R);
-		AddArc(P, Rr - R, B + R, R, 0.f, -90.f);
+		for (int32 i = SrcN - 1; i >= 0; --i)
+		{
+			W.Add(kGrandTour[i]);
+		}
 	}
 
-	P.Dist.SetNum(P.Points.Num());
-	float Acc = 0.f;
+	const int32 N = W.Num();
+	const float Off = bReverse ? kCwLaneOffset : kCcwLaneOffset;
+	const float R = kCornerRadius;
+
+	struct FCorner
+	{
+		FVector2D TIn = FVector2D::ZeroVector;
+		FVector2D TOut = FVector2D::ZeroVector;
+		FVector2D Center = FVector2D::ZeroVector;
+		float A0 = 0.f;
+		float Sweep = 0.f;
+	};
+	TArray<FCorner> Corners;
+	Corners.SetNum(N);
+
+	for (int32 i = 0; i < N; ++i)
+	{
+		const FVector2D Prev = W[(i - 1 + N) % N];
+		const FVector2D Cur = W[i];
+		const FVector2D Next = W[(i + 1) % N];
+		const FVector2D DirIn = (Cur - Prev).GetSafeNormal();
+		const FVector2D DirOut = (Next - Cur).GetSafeNormal();
+		const FVector2D RightIn(-DirIn.Y, DirIn.X);
+		const FVector2D RightOut(-DirOut.Y, DirOut.X);
+		const float Cross = DirIn.X * DirOut.Y - DirIn.Y * DirOut.X;
+		FCorner& Co = Corners[i];
+		if (FMath::Abs(Cross) < 0.1f)
+		{
+			// straight pass-through waypoint (no turn)
+			Co.TIn = Cur + RightIn * Off;
+			Co.TOut = Co.TIn;
+			Co.Center = Co.TIn;
+			Co.A0 = 0.f;
+			Co.Sweep = 0.f;
+			continue;
+		}
+		const FVector2D C = Cur + (RightIn + RightOut) * Off;
+		const float Sgn = Cross > 0.f ? 1.f : -1.f;
+		Co.Center = C - DirIn * R + RightIn * (R * Sgn);
+		Co.TIn = C - DirIn * R;
+		Co.TOut = C + DirOut * R;
+		const float A0 = FMath::Atan2(Co.TIn.Y - Co.Center.Y, Co.TIn.X - Co.Center.X);
+		const float A1 = FMath::Atan2(Co.TOut.Y - Co.Center.Y, Co.TOut.X - Co.Center.X);
+		Co.A0 = A0;
+		Co.Sweep = FMath::Atan2(FMath::Sin(A1 - A0), FMath::Cos(A1 - A0));
+	}
+
+	const FVector2D Start = Corners[N - 1].TOut;
+	AppendPoint(P, Start);
+	for (int32 i = 0; i < N; ++i)
+	{
+		const FVector2D L0 = Corners[(i - 1 + N) % N].TOut;
+		const FVector2D L1 = Corners[i].TIn;
+		const float Len = FVector2D::Distance(L0, L1);
+		const int32 Steps = FMath::Max(1, FMath::CeilToInt(Len / 50.f));
+		for (int32 k = 1; k <= Steps; ++k)
+		{
+			const float T = static_cast<float>(k) / static_cast<float>(Steps);
+			AppendPoint(P, FMath::Lerp(L0, L1, T));
+		}
+		const FCorner& Co = Corners[i];
+		if (FMath::Abs(Co.Sweep) > 0.01f)
+		{
+			const int32 ArcSteps = FMath::Max(2, FMath::CeilToInt(FMath::Abs(Co.Sweep) * R / 40.f));
+			for (int32 k = 1; k <= ArcSteps; ++k)
+			{
+				const float T = static_cast<float>(k) / static_cast<float>(ArcSteps);
+				const float A = Co.A0 + Co.Sweep * T;
+				AppendPoint(P, Co.Center + FVector2D(FMath::Cos(A), FMath::Sin(A)) * R);
+			}
+		}
+	}
+	Finalize(P);
+}
+
+float ASignatureTraffic::FindNearestS(const FSignatureTrafficPath& P, const FVector2D& WorldXY) const
+{
+	float Best = 1e18f;
+	float BestS = 0.f;
 	for (int32 i = 0; i < P.Points.Num(); ++i)
 	{
-		if (i > 0)
+		const float DD = FVector2D::DistSquared(P.Points[i], WorldXY);
+		if (DD < Best)
 		{
-			Acc += FVector2D::Distance(P.Points[i - 1], P.Points[i]);
+			Best = DD;
+			BestS = P.Dist[i];
 		}
-		P.Dist[i] = Acc;
 	}
-	P.Length = Acc;
+	return BestS;
 }
 
 USceneComponent* ASignatureTraffic::BuildVehicleRoot(const FString& Kind)
@@ -330,7 +320,7 @@ void ASignatureTraffic::AddVehicle(const FString& Kind, int32 Direction, float S
 	FTrafficCar Car;
 	Car.Root = Root;
 	Car.Path = &Paths[Direction == 0 ? 0 : 1];
-	Car.S = FMath::Fmod(FMath::Max(0.f, StartCm), FMath::Max(1.f, Car.Path->Length));
+	Car.S = WrapS(StartCm, Car.Path->Length);
 	Car.Speed = SpeedCmPerSec;
 	if (Kind.Equals(TEXT("taxi"), ESearchCase::IgnoreCase)) { Car.HalfWidth = 132.f; Car.HalfLength = 230.f; }
 	else if (Kind.Equals(TEXT("truck"), ESearchCase::IgnoreCase)) { Car.HalfWidth = 142.f; Car.HalfLength = 350.f; }
@@ -339,7 +329,7 @@ void ASignatureTraffic::AddVehicle(const FString& Kind, int32 Direction, float S
 	Cars.Add(Car);
 }
 
-void ASignatureTraffic::AddPolice()
+void ASignatureTraffic::AddPolice(float StartCm)
 {
 	if (!GetWorld())
 	{
@@ -355,7 +345,7 @@ void ASignatureTraffic::AddPolice()
 	PoliceLostTimer = 0.f;
 	PoliceCaughtTimer = 0.f;
 	PoliceSpeed = 520.f;
-	PolicePathS = 5800.f;
+	PolicePathS = WrapS(StartCm, Paths[0].Length);
 	FVector2D P;
 	float Yaw = 0.f;
 	Evaluate(Paths[0], PolicePathS, P, Yaw);
@@ -437,7 +427,7 @@ void ASignatureTraffic::UpdatePolice(float Dt, ASignatureBikePawn* Bike)
 		bPawnAhead = FVector::DotProduct(Fwd, (PawnLoc - PolicePos).GetSafeNormal2D()) > 0.05f;
 	}
 
-	const FSignatureTrafficPath& Path = Paths[0]; // police always rides the CCW inner lane
+	const FSignatureTrafficPath& Path = Paths[0]; // police always rides the CCW lane
 
 	if (PoliceMode == 0)
 	{
@@ -450,10 +440,9 @@ void ASignatureTraffic::UpdatePolice(float Dt, ASignatureBikePawn* Bike)
 		FVector2D P;
 		float Yaw = 0.f;
 		Evaluate(Path, PolicePathS, P, Yaw);
-		const float Z = DetourHeight(P, IsDetourPoint(P));
-		PolicePos = FVector(P.X, P.Y, PoliceZ);
+		PolicePos = FVector(P.X, P.Y, 0.6f);
 		PoliceYaw = Yaw;
-		PoliceZ = FMath::FInterpTo(PoliceZ, Z, Dt, 8.f);
+		PoliceZ = FMath::FInterpTo(PoliceZ, 0.6f, Dt, 8.f);
 
 		if (Bike && !Bike->IsIntroActive() && PoliceCooldown <= 0.f && bPawnAhead && Dist < 2600.f && bHasLOS)
 		{
@@ -467,7 +456,7 @@ void ASignatureTraffic::UpdatePolice(float Dt, ASignatureBikePawn* Bike)
 	}
 	else if (Bike)
 	{
-		// chase along the loop rail; hold a camera-safe gap once directly behind the rider
+		// chase along the tour; hold a camera-safe gap once directly behind the rider
 		const FVector PawnFwd = Bike->GetActorForwardVector().GetSafeNormal2D();
 		const FVector PawnToPolice = PolicePos - PawnLoc;
 		const bool bBehind = FVector::DotProduct(PawnToPolice.GetSafeNormal2D(), PawnFwd) < 0.f;
@@ -489,10 +478,9 @@ void ASignatureTraffic::UpdatePolice(float Dt, ASignatureBikePawn* Bike)
 		FVector2D P;
 		float Yaw = 0.f;
 		Evaluate(Path, PolicePathS, P, Yaw);
-		const float Z = DetourHeight(P, IsDetourPoint(P));
-		PolicePos = FVector(P.X, P.Y, PoliceZ);
+		PolicePos = FVector(P.X, P.Y, 0.6f);
 		PoliceYaw = Yaw;
-		PoliceZ = FMath::FInterpTo(PoliceZ, Z, Dt, 8.f);
+		PoliceZ = FMath::FInterpTo(PoliceZ, 0.6f, Dt, 8.f);
 
 		// break-away: pull far enough ahead, or break line of sight while leading
 		const bool bAway = (Dist > 2000.f) || (!bHasLOS && Dist > 1100.f);
@@ -557,6 +545,16 @@ void ASignatureTraffic::UpdatePolice(float Dt, ASignatureBikePawn* Bike)
 void ASignatureTraffic::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (const UWorld* GateWorld = GetWorld())
+	{
+		if (const ASignatureGameMode* GM = Cast<ASignatureGameMode>(GateWorld->GetAuthGameMode()))
+		{
+			if (!GM->IsRideStarted())
+			{
+				return;
+			}
+		}
+	}
 	const float Dt = FMath::Clamp(DeltaSeconds, 0.f, 0.05f);
 	ASignatureBikePawn* Bike = nullptr;
 	if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
@@ -569,18 +567,15 @@ void ASignatureTraffic::Tick(float DeltaSeconds)
 		{
 			continue;
 		}
-		FVector2D Pos;
-		float Yaw = 0.f;
-		Evaluate(*Car.Path, Car.S, Pos, Yaw);
-		const bool bDetour = IsDetourPoint(Pos);
-		Car.S += Car.Speed * (bDetour ? 0.62f : 1.f) * Dt;
+		Car.S += Car.Speed * Dt;
 		if (Car.S >= Car.Path->Length)
 		{
 			Car.S -= Car.Path->Length;
 		}
+		FVector2D Pos;
+		float Yaw = 0.f;
 		Evaluate(*Car.Path, Car.S, Pos, Yaw);
-		const float Z = DetourHeight(Pos, bDetour);
-		Car.Root->SetWorldLocationAndRotation(FVector(Pos.X, Pos.Y, Z), FRotator(0.f, Yaw, 0.f));
+		Car.Root->SetWorldLocationAndRotation(FVector(Pos.X, Pos.Y, 0.6f), FRotator(0.f, Yaw, 0.f));
 
 		// clip check against the rider (oriented box in the car frame)
 		if (Bike)

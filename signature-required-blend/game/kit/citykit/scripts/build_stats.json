@@ -1,0 +1,259 @@
+{
+ "SM_Sidewalk_DeadEnd_Apron_24x1_5": {
+  "category": "sidewalk",
+  "tris": 12,
+  "mats": [
+   "MAT_Concrete_Sidewalk",
+   "MAT_Curb"
+  ],
+  "hulls": 1,
+  "size": [
+   24.0,
+   1.55,
+   0.166
+  ],
+  "zmin": 0.0,
+  "zmax": 0.166,
+  "bytes": 1390368
+ },
+ "SM_Sidewalk_Patch_4x2": {
+  "category": "sidewalk",
+  "tris": 12,
+  "mats": [
+   "MAT_Concrete_Sidewalk",
+   "MAT_Curb"
+  ],
+  "hulls": 1,
+  "size": [
+   4.0,
+   2.0,
+   0.06
+  ],
+  "zmin": 0.09,
+  "zmax": 0.15,
+  "bytes": 1390276
+ },
+ "SM_Sidewalk_CornerFill_2x2": {
+  "category": "sidewalk",
+  "tris": 12,
+  "mats": [
+   "MAT_Concrete_Sidewalk",
+   "MAT_Curb"
+  ],
+  "hulls": 1,
+  "size": [
+   2.0,
+   2.0,
+   0.06
+  ],
+  "zmin": 0.089,
+  "zmax": 0.149,
+  "bytes": 1390296
+ },
+ "SM_Kit_Ramp_Construction_3m6": {
+  "category": "ramp",
+  "tris": 26,
+  "mats": [
+   "MAT_Kit_SteelDeck",
+   "MAT_Kit_Hazard",
+   "MAT_Kit_YellowSteel",
+   "MAT_Kit_DarkSteel"
+  ],
+  "hulls": 1,
+  "size": [
+   3.72,
+   4.2,
+   0.94
+  ],
+  "zmin": -0.04,
+  "zmax": 0.9,
+  "bytes": 157664
+ },
+ "SM_Kit_Deck_Construction_4x4": {
+  "category": "ramp",
+  "tris": 164,
+  "mats": [
+   "MAT_Kit_Plywood",
+   "MAT_Kit_SteelDeck",
+   "MAT_Kit_Hazard",
+   "MAT_Kit_YellowSteel",
+   "MAT_Kit_DarkSteel"
+  ],
+  "hulls": 1,
+  "size": [
+   4.0,
+   4.0,
+   0.9
+  ],
+  "zmin": 0.0,
+  "zmax": 0.9,
+  "bytes": 229328
+ },
+ "SM_Kit_Ramp_Kicker_2m4": {
+  "category": "ramp",
+  "tris": 28,
+  "mats": [
+   "MAT_Kit_Plywood",
+   "MAT_Kit_SteelDeck",
+   "MAT_Kit_Hazard",
+   "MAT_Kit_DarkSteel"
+  ],
+  "hulls": 1,
+  "size": [
+   2.5,
+   2.0,
+   0.535
+  ],
+  "zmin": -0.035,
+  "zmax": 0.5,
+  "bytes": 218864
+ },
+ "SM_Kit_Barricade_A": {
+  "category": "prop",
+  "tris": 72,
+  "mats": [
+   "MAT_Kit_Hazard",
+   "MAT_Kit_YellowSteel",
+   "MAT_Kit_DarkSteel"
+  ],
+  "hulls": 1,
+  "size": [
+   1.8,
+   0.6,
+   1.0
+  ],
+  "zmin": 0.0,
+  "zmax": 1.0,
+  "bytes": 54872
+ },
+ "SM_Kit_Barrel_Construction": {
+  "category": "prop",
+  "tris": 180,
+  "mats": [
+   "MAT_Kit_OrangePaint",
+   "MAT_Kit_WhitePaint",
+   "MAT_Kit_DarkSteel"
+  ],
+  "hulls": 1,
+  "size": [
+   0.64,
+   0.64,
+   1.02
+  ],
+  "zmin": 0.0,
+  "zmax": 1.02,
+  "bytes": 18372
+ },
+ "SM_Bldg_Infill_6x12_Brick": {
+  "category": "building",
+  "tris": 24,
+  "mats": [
+   "MAT_Bldg_Facade_Brick",
+   "MAT_Bldg_BrickWall",
+   "MAT_Bldg_Roof",
+   "MAT_Bldg_Cornice"
+  ],
+  "hulls": 1,
+  "size": [
+   5.92,
+   12.34,
+   16.7
+  ],
+  "zmin": 0.0,
+  "zmax": 16.7,
+  "bytes": 114672
+ },
+ "SM_Bldg_Infill_11x12_Brick": {
+  "category": "building",
+  "tris": 26,
+  "mats": [
+   "MAT_Bldg_Facade_Brick",
+   "MAT_Bldg_BrickWall",
+   "MAT_Bldg_Roof",
+   "MAT_Bldg_Cornice"
+  ],
+  "hulls": 1,
+  "size": [
+   11.52,
+   12.34,
+   16.7
+  ],
+  "zmin": 0.0,
+  "zmax": 16.7,
+  "bytes": 114664
+ },
+ "SM_Bldg_Infill_16x12_Masonry": {
+  "category": "building",
+  "tris": 24,
+  "mats": [
+   "MAT_Bldg_Facade_Masonry",
+   "MAT_Bldg_BrickWall",
+   "MAT_Bldg_Roof",
+   "MAT_Bldg_Cornice"
+  ],
+  "hulls": 1,
+  "size": [
+   16.32,
+   12.34,
+   36.1
+  ],
+  "zmin": 0.0,
+  "zmax": 36.1,
+  "bytes": 143988
+ },
+ "SM_Bldg_EndCap_24x12_Masonry": {
+  "category": "building",
+  "tris": 26,
+  "mats": [
+   "MAT_Bldg_Facade_Masonry",
+   "MAT_Bldg_BrickWall",
+   "MAT_Bldg_Roof",
+   "MAT_Bldg_Cornice"
+  ],
+  "hulls": 1,
+  "size": [
+   24.32,
+   12.34,
+   28.1
+  ],
+  "zmin": 0.0,
+  "zmax": 28.1,
+  "bytes": 143984
+ },
+ "SM_Bldg_EndCap_28x12_Brick": {
+  "category": "building",
+  "tris": 32,
+  "mats": [
+   "MAT_Bldg_Facade_Brick",
+   "MAT_Bldg_BrickWall",
+   "MAT_Bldg_Roof",
+   "MAT_Bldg_Cornice"
+  ],
+  "hulls": 1,
+  "size": [
+   28.32,
+   12.34,
+   16.7
+  ],
+  "zmin": 0.0,
+  "zmax": 16.7,
+  "bytes": 115124
+ },
+ "SM_Bldg_PartyWall_8m": {
+  "category": "partywall",
+  "tris": 20,
+  "mats": [
+   "MAT_Bldg_BrickWall",
+   "MAT_Bldg_Cornice"
+  ],
+  "hulls": 1,
+  "size": [
+   8.1,
+   0.64,
+   16.74
+  ],
+  "zmin": 0.0,
+  "zmax": 16.74,
+  "bytes": 41632
+ }
+}

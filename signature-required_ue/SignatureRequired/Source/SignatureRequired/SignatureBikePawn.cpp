@@ -17,6 +17,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "EngineUtils.h"
 #include "SignatureHUD.h"
+#include "SignatureGameMode.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -54,6 +55,7 @@ namespace
 	constexpr float kCapsuleHalfHeight = 50.f;
 	constexpr int32 kSkidMarkSide = 100; // /Engine/BasicShapes/Plane is 100 x 100 cm
 	constexpr int32 kTelemetryKey = 0x5A1E;
+	constexpr int32 kTelemetryKey2 = 0x5A1F;
 }
 
 ASignatureBikePawn::ASignatureBikePawn()
@@ -138,8 +140,11 @@ void ASignatureBikePawn::SetupGameplayActors()
 {
 	CanPickups.Reset();
 	CanRespawnTimers.Reset();
+	CanRuntime.Reset();
 	Potholes.Reset();
 	PotholeCooldowns.Reset();
+	Halos.Reset();
+	HaloRespawnTimers.Reset();
 	if (UWorld* W = GetWorld())
 	{
 		for (TActorIterator<AActor> It(W); It; ++It)
@@ -151,9 +156,25 @@ void ASignatureBikePawn::SetupGameplayActors()
 			}
 			if (A->ActorHasTag(FName(TEXT("ArizonaCan"))))
 			{
-				A->SetActorEnableCollision(false); // pickups never block the bike
+				A->SetActorEnableCollision(false); // cans are lightweight strike targets, not blockers
 				CanPickups.Add(A);
 				CanRespawnTimers.Add(0.f);
+				FSignatureCanRuntime R;
+				R.HomeLoc = A->GetActorLocation();
+				R.HomeRot = A->GetActorRotation();
+				R.HomeFloorZ = 0.f;
+				if (UWorld* FloorWorld = GetWorld())
+				{
+					FHitResult FloorHit;
+					FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(BikeCanHomeFloor), false, A);
+					if (FloorWorld->LineTraceSingleByChannel(FloorHit, R.HomeLoc + FVector(0.f, 0.f, 30.f),
+						R.HomeLoc - FVector(0.f, 0.f, 300.f), ECC_WorldStatic, FloorParams))
+					{
+						R.HomeFloorZ = FloorHit.ImpactPoint.Z;
+					}
+				}
+				R.HeightAboveFloor = FMath::Max(1.f, R.HomeLoc.Z - R.HomeFloorZ);
+				CanRuntime.Add(R);
 			}
 			else if (A->ActorHasTag(FName(TEXT("Pothole"))))
 			{
@@ -161,9 +182,15 @@ void ASignatureBikePawn::SetupGameplayActors()
 				Potholes.Add(A);
 				PotholeCooldowns.Add(0.f);
 			}
+			else if (A->ActorHasTag(FName(TEXT("Halo"))))
+			{
+				A->SetActorEnableCollision(false); // rings are visual-only triggers
+				Halos.Add(A);
+				HaloRespawnTimers.Add(0.f);
+			}
 		}
 	}
-	UE_LOG(LogTemp, Display, TEXT("[SignatureBikePawn] gameplay actors: cans=%d potholes=%d"), CanPickups.Num(), Potholes.Num());
+	UE_LOG(LogTemp, Display, TEXT("[SignatureBikePawn] gameplay actors: cans=%d potholes=%d halos=%d"), CanPickups.Num(), Potholes.Num(), Halos.Num());
 }
 
 void ASignatureBikePawn::ShowPopup(const FString& Text, const FLinearColor& Color, float Scale)
@@ -178,11 +205,14 @@ void ASignatureBikePawn::OnTrafficHit(const FVector& HitDir, float CarSpeed)
 		return;
 	}
 	TrafficHitCooldown = 0.9f;
-	// being clipped always puts the wheels back on the ground
+	// being clipped always puts the wheels back on the ground and kills any live skid / pivot
 	bInAir = false;
 	HopOffset = 0.f;
 	VerticalVel = 0.f;
+	bHopScored = false;
+	HopAirTime = 0.f;
 	State.bAirborne = false;
+	SignatureBike::CancelManeuvers(State, Tuning);
 	FVector Dir2D(HitDir.X, HitDir.Y, 0.f);
 	Dir2D.Normalize();
 	const FVector Side = FVector::CrossProduct(FVector::UpVector, Dir2D) * ((FMath::RandBool() ? 1.f : -1.f) * 170.f);
@@ -193,54 +223,300 @@ void ASignatureBikePawn::OnTrafficHit(const FVector& HitDir, float CarSpeed)
 	PlayOneShot(SkidChirpSound, SkidChirpVolume * 0.85f, 0.72f);
 	SpawnRearDustBurst(5, 1.15f, DustColor, 0.2f);
 	PendingDriftPoints = 0.f;
-	if (bShowDriftPopups)
+	bSkidMarkHasPrev = false;
+	bCarveMarkHasPrev = false;
+	// No text popup for traffic hits: the shove, thud/dust and the visible drop in the speed bar are the feedback.
+}
+
+void ASignatureBikePawn::StepLooseCan(AActor* Can, FSignatureCanRuntime& R, float Dt)
+{
+	if (!Can || R.bResting || Dt <= 0.f)
 	{
-		PushHudPopup(TEXT("CLIPPED!"), FLinearColor(1.f, 0.55f, 0.4f, 1.f), 0.8f);
+		return;
 	}
+	UWorld* W = GetWorld();
+	R.Age += Dt;
+	const FVector Pos0 = Can->GetActorLocation();
+	FVector Pos = Pos0;
+
+	// ---- horizontal travel; bounce off walls / kerbs / barriers with a soft reflection
+	const FVector Delta2D(R.Velocity.X * Dt, R.Velocity.Y * Dt, 0.f);
+	if (!Delta2D.IsNearlyZero(0.01f))
+	{
+		bool bHitWall = false;
+		if (W)
+		{
+			FHitResult Hit;
+			FCollisionQueryParams Q(SCENE_QUERY_STAT(BikeCanWall), false, Can);
+			bHitWall = W->SweepSingleByChannel(Hit, Pos, Pos + Delta2D, FQuat::Identity, ECC_WorldStatic,
+				FCollisionShape::MakeSphere(11.f), Q);
+			if (bHitWall)
+			{
+				const FVector N = Hit.ImpactNormal;
+				Pos = Hit.Location + N * 12.f;
+				FVector V2D(R.Velocity.X, R.Velocity.Y, 0.f);
+				const float Vn = FVector::DotProduct(V2D, N);
+				if (Vn < 0.f)
+				{
+					V2D -= N * Vn * 1.35f;
+				}
+				V2D *= 0.72f;
+				R.Velocity.X = V2D.X;
+				R.Velocity.Y = V2D.Y;
+				R.SpinRateDeg *= 0.75f;
+			}
+		}
+		if (!bHitWall)
+		{
+			Pos += Delta2D;
+		}
+	}
+
+	// ---- gravity + floor
+	R.Velocity.Z -= FMath::Max(CanGravity, 0.f) * Dt;
+	Pos.Z += R.Velocity.Z * Dt;
+	float FloorZ = R.HomeFloorZ;
+	if (W)
+	{
+		FHitResult FloorHit;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(BikeCanFloor), false, Can);
+		if (W->LineTraceSingleByChannel(FloorHit, FVector(Pos.X, Pos.Y, Pos.Z + 40.f),
+			FVector(Pos.X, Pos.Y, Pos.Z - 300.f), ECC_WorldStatic, Q))
+		{
+			FloorZ = FloorHit.ImpactPoint.Z;
+		}
+	}
+	const float RestZ = FloorZ + R.HeightAboveFloor;
+	bool bGrounded = false;
+	if (Pos.Z <= RestZ)
+	{
+		Pos.Z = RestZ;
+		bGrounded = true;
+		if (R.Velocity.Z < -140.f && R.Age < 2.5f)
+		{
+			// first bounces: lose energy and kick back up a little
+			R.Velocity.Z = -R.Velocity.Z * FMath::Clamp(CanBounceRestitution, 0.f, 0.8f);
+			R.Velocity.X *= 0.72f;
+			R.Velocity.Y *= 0.72f;
+			R.SpinRateDeg *= 0.72f;
+		}
+		else
+		{
+			R.Velocity.Z = 0.f;
+			const float HMag = FVector(R.Velocity.X, R.Velocity.Y, 0.f).Size2D();
+			const float NewMag = FMath::Max(0.f, HMag - FMath::Max(CanGroundFriction, 0.f) * Dt);
+			if (HMag > 1.f)
+			{
+				const float K = NewMag / HMag;
+				R.Velocity.X *= K;
+				R.Velocity.Y *= K;
+			}
+			else
+			{
+				R.Velocity.X = 0.f;
+				R.Velocity.Y = 0.f;
+			}
+			if (NewMag < 25.f)
+			{
+				R.bResting = true;
+				R.Velocity = FVector::ZeroVector;
+				R.SpinRateDeg = 0.f;
+			}
+		}
+	}
+
+	// ---- tumble in the air, ease upright when it slows on the ground
+	FRotator Rot = Can->GetActorRotation();
+	if (R.SpinRateDeg > 0.5f && !R.bResting)
+	{
+		const float GroundSpeed = FVector(R.Velocity.X, R.Velocity.Y, 0.f).Size2D();
+		if (bGrounded && R.Age > 0.35f && GroundSpeed < 260.f)
+		{
+			R.SpinRateDeg = FMath::FInterpTo(R.SpinRateDeg, 0.f, Dt, 10.f);
+			Rot = FMath::RInterpTo(Rot, FRotator(0.f, Rot.Yaw, 0.f), Dt, 7.f);
+		}
+		else
+		{
+			const FQuat Dq(R.SpinAxis, FMath::DegreesToRadians(R.SpinRateDeg * Dt));
+			Rot = (Dq * Rot.Quaternion()).Rotator();
+		}
+	}
+	Can->SetActorLocationAndRotation(Pos, Rot, false, nullptr, ETeleportType::TeleportPhysics);
 }
 
 void ASignatureBikePawn::UpdateGameplayPickups(float Dt)
 {
 	const FVector BikeLoc = GetActorLocation();
 
-	// ---- Arizona can pickups
-	for (int32 i = 0; i < CanPickups.Num(); ++i)
+	// ---- Arizona cans: only a rear-wheel strike during a skid scores; launch power/distance scale with hit quality.
+	// A non-skid roll-over just nudges the can aside (no score), so rolling over cans is no longer a pickup.
 	{
-		AActor* A = CanPickups[i];
-		if (!A)
+		const FVector RearContact = GetRearContactPoint();
+		const FVector RearPrev = bHasPrevRearContact ? PrevRearContact : RearContact;
+		FVector SlideDir = State.Velocity;
+		SlideDir.Z = 0.f;
+		if (!SlideDir.Normalize())
 		{
-			continue;
+			SlideDir = FRotator(0.f, State.HeadingYaw, 0.f).Vector();
 		}
-		if (CanRespawnTimers.IsValidIndex(i) && CanRespawnTimers[i] > 0.f)
+		const FVector SlideSide(-SlideDir.Y, SlideDir.X, 0.f);
+
+		for (int32 i = 0; i < CanPickups.Num(); ++i)
 		{
-			CanRespawnTimers[i] -= Dt;
-			if (CanRespawnTimers[i] <= 0.f)
+			AActor* A = CanPickups[i];
+			if (!A || !CanRuntime.IsValidIndex(i))
 			{
-				CanRespawnTimers[i] = 0.f;
-				A->SetActorHiddenInGame(false);
+				continue;
 			}
-			continue;
-		}
-		if (A->IsHidden())
-		{
-			continue;
-		}
-		const FVector D = A->GetActorLocation() - BikeLoc;
-		if (FMath::Abs(D.Z) < 170.f && D.SizeSquared2D() <= FMath::Square(PickupRadius))
-		{
-			A->SetActorHiddenInGame(true);
-			if (CanRespawnSeconds > 0.f && CanRespawnTimers.IsValidIndex(i))
+			FSignatureCanRuntime& R = CanRuntime[i];
+			const bool bCooling = CanRespawnTimers.IsValidIndex(i) && CanRespawnTimers[i] > 0.f;
+			if (bCooling)
 			{
-				CanRespawnTimers[i] = CanRespawnSeconds;
+				CanRespawnTimers[i] = FMath::Max(0.f, CanRespawnTimers[i] - Dt);
 			}
-			ArizonaCansCollected++;
-			Score += CanScore;
-			if (bShowDriftPopups)
+
+			if (R.bLoose)
 			{
-				PushHudPopup(FString::Printf(TEXT("ARIZONA CAN  +%d"), FMath::RoundToInt(CanScore)), FLinearColor(0.62f, 0.92f, 0.62f, 1.f), 0.95f);
+				StepLooseCan(A, R, Dt);
+				if (bCooling && CanRespawnTimers[i] <= 0.f)
+				{
+					// back on its home mark for another run at it
+					R.bLoose = false;
+					R.bResting = false;
+					R.bScored = false;
+					R.Velocity = FVector::ZeroVector;
+					R.SpinRateDeg = 0.f;
+					R.Age = 0.f;
+					A->SetActorHiddenInGame(false);
+					A->SetActorLocationAndRotation(R.HomeLoc, R.HomeRot, false, nullptr, ETeleportType::TeleportPhysics);
+				}
+				continue;
 			}
-			PlayOneShot(ExitWhooshSound, ExitWhooshVolume * 0.55f, 1.42f);
+			if (bCooling || bInAir)
+			{
+				continue;
+			}
+
+			const FVector CanLoc = A->GetActorLocation();
+			if (FMath::Abs(CanLoc.Z - BikeLoc.Z) > 170.f)
+			{
+				continue;
+			}
+
+			if (State.bSkidding)
+			{
+				// ---- scoring strike: the REAR tyre sweeps across the can while sliding.
+				// Test the can against this frame's rear-contact segment and resolve once the contact has
+				// reached the can (AlongEnd <= 8 cm). Closest approach to that segment gives true centrality,
+				// so the result does not depend on frame rate or on when the edge of a circle was grazed.
+				const float AlongEnd = FVector::DotProduct(FVector(CanLoc.X - RearContact.X, CanLoc.Y - RearContact.Y, 0.f), SlideDir);
+				if (AlongEnd > 8.f)
+				{
+					continue;
+				}
+				const FVector Seg = FVector(RearContact.X - RearPrev.X, RearContact.Y - RearPrev.Y, 0.f);
+				const float SegLen = Seg.Size2D();
+				float T = 1.f;
+				if (SegLen > 0.5f)
+				{
+					T = FMath::Clamp(FVector::DotProduct(FVector(CanLoc.X - RearPrev.X, CanLoc.Y - RearPrev.Y, 0.f), Seg) / (SegLen * SegLen), 0.f, 1.f);
+				}
+				const FVector Closest(RearPrev.X + Seg.X * T, RearPrev.Y + Seg.Y * T, CanLoc.Z);
+				FVector DR = CanLoc - Closest;
+				DR.Z = 0.f;
+				const float HitR = FMath::Max(CanRearHitRadius, 30.f);
+				const float Dist = DR.Size2D();
+				if (Dist > HitR)
+				{
+					continue;
+				}
+				const float Centrality = FMath::Clamp(1.f - Dist / HitR, 0.f, 1.f);
+				const float SlipT = FMath::Clamp(FMath::Abs(State.SlipAngleDeg) / 30.f, 0.25f, 1.f);
+				const float SpeedT = FMath::Clamp(FMath::Abs(State.Speed) / FMath::Max(Tuning.MaxSpeed, 1.f), 0.3f, 1.f);
+				// centre pass + deep slide + speed = direct hit; outer-edge clip or shallow slide = light tap
+				const float Power = FMath::Clamp(Centrality * (0.60f + 0.40f * SlipT) * (0.70f + 0.30f * SpeedT), 0.06f, 1.f);
+
+				// Dead-centre hits fly along the slide; edge clips deflect off the side of the tyre.
+				const float SignedLat = FVector::DotProduct(DR, SlideSide);
+				const float LatFrac = FMath::Clamp(FMath::Abs(SignedLat) / HitR, 0.f, 1.f);
+				FVector Launch2D = SlideDir + SlideSide * (FMath::Sign(SignedLat) * LatFrac * 0.9f);
+				if (!Launch2D.Normalize())
+				{
+					Launch2D = SlideDir;
+				}
+				const float H = FMath::Lerp(CanMinLaunchSpeed, CanMaxLaunchSpeed, Power)
+					+ FMath::Clamp(FMath::Abs(State.Speed) * 0.12f, 0.f, 190.f) * Power;
+				const float Up = FMath::Lerp(CanMinLaunchUp, CanMaxLaunchUp, Power);
+				const FVector SideAxis = FVector::CrossProduct(FVector::UpVector, Launch2D).GetSafeNormal();
+				const FVector SpinAxis = (SideAxis + FVector(0.f, 0.f, 0.32f)).GetSafeNormal();
+
+				R.bLoose = true;
+				R.bResting = false;
+				R.bScored = true;
+				R.Age = 0.f;
+				R.Velocity = FVector(Launch2D.X * H, Launch2D.Y * H, Up);
+				R.SpinAxis = SpinAxis.IsNearlyZero() ? FVector::RightVector : SpinAxis;
+				R.SpinRateDeg = FMath::Lerp(420.f, 1150.f, Power);
+				if (CanRespawnTimers.IsValidIndex(i))
+				{
+					CanRespawnTimers[i] = CanRespawnSeconds;
+				}
+
+				const int32 Points = FMath::Max(1, FMath::RoundToInt(CanScore * FMath::Lerp(CanMinScoreFraction, CanMaxScoreMult, Power)));
+				Score += Points;
+				ArizonaCansCollected++;
+				const bool bDirect = Power >= CanDirectPowerThreshold;
+				const bool bTap = Power <= CanTapPowerThreshold;
+				const TCHAR* Kind = bDirect ? TEXT("DIRECT") : (bTap ? TEXT("TAP") : TEXT("HIT"));
+				if (bShowDriftPopups)
+				{
+					const FLinearColor Col = bDirect ? FLinearColor(1.f, 0.86f, 0.35f, 1.f)
+						: (bTap ? FLinearColor(0.70f, 0.82f, 0.92f, 1.f) : FLinearColor(0.62f, 0.92f, 0.62f, 1.f));
+					PushHudPopup(FString::Printf(TEXT("CAN %s  +%d"), Kind, Points), Col, 0.95f);
+				}
+				ShakeTrauma = FMath::Min(1.f, ShakeTrauma + FMath::Lerp(0.02f, 0.12f, Power));
+				PlayOneShot(SkidChirpSound, FMath::Lerp(0.16f, 0.44f, Power), FMath::Lerp(1.42f, 1.08f, Power));
+				PlayOneShot(ExitWhooshSound, FMath::Lerp(0.10f, 0.34f, Power), FMath::Lerp(1.65f, 1.22f, Power));
+				const int32 Puffs = bDirect ? 5 : (bTap ? 2 : 3);
+				for (int32 p = 0; p < Puffs; ++p)
+				{
+					SpawnDustPuff(CanLoc + FVector(FMath::FRandRange(-10.f, 10.f), FMath::FRandRange(-10.f, 10.f), 0.f),
+						FVector(Launch2D.X, Launch2D.Y, 0.f) * FMath::Lerp(45.f, 160.f, Power), FMath::Lerp(0.6f, 1.1f, Power), DustColor);
+				}
+				UE_LOG(LogTemp, Display, TEXT("[BikeCan] %s power=%.2f points=%d launch=%.0f up=%.0f latDist=%.0f slip=%.0f speed=%.0f"),
+					Kind, Power, Points, H, Up, Dist, State.SlipAngleDeg, State.Speed);
+				continue;
+			}
+
+			// ---- no skid: rolling over a can just nudges it aside, with no score or popup
+			FVector DB = CanLoc - BikeLoc;
+			DB.Z = 0.f;
+			const float NudgeR = FMath::Max(PickupRadius, 30.f);
+			if (DB.SizeSquared2D() <= NudgeR * NudgeR)
+			{
+				FVector Dir = DB.GetSafeNormal2D();
+				if (Dir.IsNearlyZero())
+				{
+					Dir = SlideDir;
+				}
+				const float H = CanMinLaunchSpeed * 0.65f + FMath::Clamp(State.Velocity.Size2D() * 0.08f, 0.f, 160.f);
+				R.bLoose = true;
+				R.bResting = false;
+				R.bScored = false;
+				R.Age = 0.f;
+				R.Velocity = FVector(Dir.X * H, Dir.Y * H, CanMinLaunchUp * 0.7f);
+				const FVector SideAxis = FVector::CrossProduct(FVector::UpVector, Dir).GetSafeNormal();
+				R.SpinAxis = (SideAxis + FVector(0.f, 0.f, 0.3f)).GetSafeNormal();
+				R.SpinRateDeg = 320.f;
+				if (CanRespawnTimers.IsValidIndex(i))
+				{
+					CanRespawnTimers[i] = CanRespawnSeconds;
+				}
+				UE_LOG(LogTemp, Display, TEXT("[BikeCan] nudge (no skid) launch=%.0f"), H);
+			}
 		}
+		PrevRearContact = RearContact;
+		bHasPrevRearContact = true;
 	}
 
 	// ---- potholes: hitting one grounded costs speed and jolts the bike; hopping over it avoids it
@@ -264,6 +540,11 @@ void ASignatureBikePawn::UpdateGameplayPickups(float Dt)
 		if (D.SizeSquared2D() <= FMath::Square(PotholeRadius))
 		{
 			PotholeCooldowns[i] = 1.2f;
+			// a pothole jolt breaks a live drift without paying out a slingshot
+			SignatureBike::CancelManeuvers(State, Tuning);
+			PendingDriftPoints = 0.f;
+			bSkidMarkHasPrev = false;
+			bCarveMarkHasPrev = false;
 			const FVector NewVel = State.Velocity * FMath::Clamp(PotholeSpeedLoss, 0.1f, 1.f);
 			SignatureBike::SyncAfterCollision(State, State.HeadingYaw, NewVel);
 			ShakeTrauma = FMath::Min(1.f, ShakeTrauma + PotholeShake);
@@ -279,6 +560,115 @@ void ASignatureBikePawn::UpdateGameplayPickups(float Dt)
 			{
 				PushHudPopup(TEXT("POTHOLE!"), FLinearColor(1.f, 0.55f, 0.4f, 1.f), 0.8f);
 			}
+		}
+	}
+}
+
+void ASignatureBikePawn::UpdateHalos(float Dt)
+{
+	const FVector Cur = GetActorLocation();
+
+	// respawn timers tick even if the rider is far away
+	for (int32 i = 0; i < HaloRespawnTimers.Num(); ++i)
+	{
+		if (HaloRespawnTimers[i] > 0.f)
+		{
+			HaloRespawnTimers[i] -= Dt;
+			if (HaloRespawnTimers[i] <= 0.f)
+			{
+				HaloRespawnTimers[i] = 0.f;
+				if (Halos.IsValidIndex(i) && Halos[i])
+				{
+					Halos[i]->SetActorHiddenInGame(false);
+				}
+			}
+		}
+	}
+	HaloHintCooldown = FMath::Max(0.f, HaloHintCooldown - Dt);
+
+	if (!bHaloPrevValid)
+	{
+		HaloPrevLoc = Cur;
+		bHaloPrevValid = true;
+		return;
+	}
+	const FVector Prev = HaloPrevLoc;
+	HaloPrevLoc = Cur;
+	if (Halos.Num() == 0 || FVector::DistSquared2D(Prev, Cur) > FMath::Square(450.f))
+	{
+		return; // nothing to check / teleport (R reset, scripted move)
+	}
+
+	for (int32 i = 0; i < Halos.Num(); ++i)
+	{
+		AActor* A = Halos[i];
+		if (!A || A->IsHidden())
+		{
+			continue;
+		}
+		if (HaloRespawnTimers.IsValidIndex(i) && HaloRespawnTimers[i] > 0.f)
+		{
+			continue;
+		}
+
+		// ring plane: actor rotation applied to the Plane mesh normal (+Z local), flattened to XY
+		const FVector Normal = A->GetActorQuat().RotateVector(FVector::UpVector);
+		const FVector Center = A->GetActorLocation();
+		const FVector Scale = A->GetActorScale3D();
+		const float HalfSize = 50.f * FMath::Max(FMath::Abs(Scale.X), FMath::Abs(Scale.Y));
+		const float TriggerRadius = HalfSize * FMath::Clamp(HaloTriggerRadiusFraction, 0.2f, 1.f);
+		if (!SignatureBike::TryCrossHalo(Prev, Cur, Center, Normal, TriggerRadius))
+		{
+			continue;
+		}
+
+		// Any ride-through claims the ring and fires the speed boost. Drifting through it still stacks the
+		// old chain / perfect bonuses on top; a plain pass gets the base halo score + the same boost.
+		const bool bDrifting = State.bSkidding && !State.bAirborne && FMath::Abs(State.SlipAngleDeg) >= HaloMinSlipDeg;
+		const bool bPerfect = bDrifting && State.bPerfectDrift;
+		const int32 Chain = bDrifting ? FMath::Max(1, State.SkidChain) : 1;
+		const float Reward = HaloScore * (1.f + ChainScoreBonus * FMath::Max(0, Chain - 1)) + (bPerfect ? HaloPerfectBonus : 0.f);
+		const float Bank = FMath::RoundToFloat(Reward);
+		Score += Bank;
+		HalosCollected++;
+
+		A->SetActorHiddenInGame(true);
+		if (HaloRespawnTimers.IsValidIndex(i))
+		{
+			HaloRespawnTimers[i] = HaloRespawnSeconds;
+		}
+
+		// Speed boost: short ramped push + a raised overspeed cap for HaloBoostOverspeedTime, then it bleeds back.
+		State.HaloBoostPending = Tuning.HaloBoostSpeed;
+		State.HaloBoostRate = Tuning.HaloBoostSpeed / FMath::Max(Tuning.HaloBoostDuration, 0.02f);
+		State.HaloBoostTime = Tuning.HaloBoostOverspeedTime;
+
+		// Halo feedback: this is the moment the white speed-line overlay flashes on, briefly.
+		ShakeTrauma = FMath::Min(1.f, ShakeTrauma + 0.10f);
+		FovPop = FMath::Max(FovPop, 1.8f);
+		SpeedLineBurst = FMath::Max(SpeedLineBurst, 1.3f);
+		PlayOneShot(ExitWhooshSound, ExitWhooshVolume, 1.22f);
+		SpawnRearDustBurst(HaloDustCount, 1.25f, bPerfect ? PerfectDustColor : ExitDustColor, 0.22f);
+		if (bShowDriftPopups)
+		{
+			FString Msg;
+			if (bPerfect)
+			{
+				Msg = FString::Printf(TEXT("PERFECT HALO  +%d"), FMath::RoundToInt(Bank));
+			}
+			else if (bDrifting && Chain >= 2)
+			{
+				Msg = FString::Printf(TEXT("HALO CHAIN x%d  +%d"), Chain, FMath::RoundToInt(Bank));
+			}
+			else if (bDrifting)
+			{
+				Msg = FString::Printf(TEXT("HALO  +%d"), FMath::RoundToInt(Bank));
+			}
+			else
+			{
+				Msg = FString::Printf(TEXT("HALO BOOST  +%d"), FMath::RoundToInt(Bank));
+			}
+			PushHudPopup(Msg, FLinearColor(1.f, 0.86f, 0.35f, 1.f), bPerfect ? 1.12f : 1.f);
 		}
 	}
 }
@@ -344,8 +734,12 @@ void ASignatureBikePawn::ResetRide()
 	VisualYawOffsetSmoothed = 0.f;
 	PitchSmoothed = 0.f;
 	WobbleTime = 0.f;
-	CamYawLag = 0.f;
+	FrontSteerLift = 0.f;
 	CamRollRight = 0.f;
+	CamYawWorld = SpawnYaw;
+	CamGroundZ = SpawnLocation.Z;
+	CamBoomDist = -1.f;
+	bCamStateInit = false;
 	CamFov = BaseFov;
 	FovPop = 0.f;
 	ShakeTrauma = 0.f;
@@ -369,6 +763,12 @@ void ASignatureBikePawn::ResetRide()
 	bHopScored = false;
 	HopAirTime = 0.f;
 	PendingDriftPoints = 0.f;
+	WallContactAge = 1.f;
+	WallFxCooldown = 0.f;
+	WallRubCooldown = 0.f;
+	bHaloPrevValid = false;
+	HaloHintCooldown = 0.f;
+	bHasPrevRearContact = false;
 	bIntroActive = false;
 	IntroBlend = 1.f;
 	IntroFrontPoseT = 1.f;
@@ -705,11 +1105,36 @@ void ASignatureBikePawn::InitBikePose()
 	// wheel bone Y (bike local, +Y = nose) maps to pawn-local X after the -90 deg visual yaw.
 	RearAxleLocalX = RestWheelR.GetLocation().Y;
 	FrontAxleLocalX = RestWheelF.GetLocation().Y;
-	UE_LOG(LogTemp, Display, TEXT("[SignatureBikePawn] bike pose init=%d crankLoc=%s pedalL=%s wheelF=%s wheelR=%s rearAxleX=%.1f frontAxleX=%.1f"), ok ? 1 : 0,
-		*RestCrank.GetLocation().ToString(), *RestPedalL.GetLocation().ToString(), *RestWheelF.GetLocation().ToString(), *RestWheelR.GetLocation().ToString(), RearAxleLocalX, FrontAxleLocalX);
+	RestFrontClearance = RestWheelF.GetLocation().Z - WheelRadiusCm;
+	UE_LOG(LogTemp, Display, TEXT("[SignatureBikePawn] bike pose init=%d crankLoc=%s pedalL=%s wheelF=%s wheelR=%s rearAxleX=%.1f frontAxleX=%.1f"),
+		ok ? 1 : 0, *RestCrank.GetLocation().ToString(), *RestPedalL.GetLocation().ToString(), *RestWheelF.GetLocation().ToString(), *RestWheelR.GetLocation().ToString(), RearAxleLocalX, FrontAxleLocalX);
 }
 
 // ============================================================================ per-frame updates
+
+float ASignatureBikePawn::ComputeFrontWheelLift(const FQuat& VisualQuat) const
+{
+	if (!bPoseInited)
+	{
+		return 0.f;
+	}
+	// Work in VisualRoot (bike) space: gravity "down" is the inverse visual rotation of world up.
+	// The steered wheel is a disc of radius WheelRadiusCm whose axle is the steered lateral axis.
+	// Its lowest point along the ground normal is: N.C - R * sqrt(1 - (N.A)^2).
+	// Lean, pitch, visual yaw and steering all live in VisualQuat/Center/Axle, so the clearance is exact.
+	const FVector GroundNormal = VisualQuat.Inverse().RotateVector(FVector::UpVector);
+	const float SteerDeg = State.SteerSmoothed * SteerVisualDeg * FMath::Lerp(1.f, SkidSteerVisualMult, State.SkidBlend);
+	const FQuat QSteer(kSteerAxisLocal, FMath::DegreesToRadians(SteerDeg));
+	const FVector SteerHead = RestSteer.GetLocation();
+	const FVector WheelCenter = SteerHead + QSteer.RotateVector(RestWheelF.GetLocation() - SteerHead);
+	const FVector Axle = QSteer.RotateVector(kAxleAxis);
+	const float NdotA = FMath::Clamp(FVector::DotProduct(GroundNormal, Axle), -1.f, 1.f);
+	const float Support = FMath::Sqrt(FMath::Max(0.f, 1.f - NdotA * NdotA));
+	const float Clearance = FVector::DotProduct(GroundNormal, WheelCenter) - WheelRadiusCm * Support;
+	// Only remove a deficit relative to the resting pose; never lift the wheel off the ground for a gain.
+	const float Deficit = RestFrontClearance - Clearance;
+	return (Deficit > 0.01f) ? FMath::Min(Deficit + 0.05f, 8.f) : 0.f;
+}
 
 void ASignatureBikePawn::UpdateVisuals(float Dt, bool bBrakeHeld, float Throttle)
 {
@@ -760,7 +1185,14 @@ void ASignatureBikePawn::UpdateVisuals(float Dt, bool bBrakeHeld, float Throttle
 		const FQuat QYaw(FVector::UpVector, FMath::DegreesToRadians(kVisualYaw + VisualYawOffsetSmoothed + WobbleYaw));
 		const FQuat QLean(FVector::ForwardVector, FMath::DegreesToRadians(-(State.LeanDeg + WobbleRoll)));
 		const FQuat QPitch(FVector::RightVector, FMath::DegreesToRadians(-PitchSmoothed));
-		VisualRoot->SetRelativeRotation(QPitch * QLean * QYaw);
+		const FQuat VisualQuat = QPitch * QLean * QYaw;
+		VisualRoot->SetRelativeRotation(VisualQuat);
+
+		// Skid lean + nose-down skid pitch + fork steer can push the front tyre a few cm under the road.
+		// Lift the steering assembly along ground normal immediately when needed, ease it back down.
+		const float TargetLift = ComputeFrontWheelLift(VisualQuat);
+		const float EasedLift = (Dt > 0.f) ? FMath::FInterpTo(FrontSteerLift, TargetLift, Dt, 14.f) : FrontSteerLift;
+		FrontSteerLift = FMath::Max(TargetLift, EasedLift);
 	}
 }
 
@@ -795,13 +1227,21 @@ void ASignatureBikePawn::UpdateBikePose(float Dt)
 	const float SteerDeg = State.SteerSmoothed * SteerVisualDeg * FMath::Lerp(1.f, SkidSteerVisualMult, State.SkidBlend);
 	const FQuat QSteer(kSteerAxisLocal, FMath::DegreesToRadians(SteerDeg));
 	const FVector SteerHead = RestSteer.GetLocation();
+	// Lift fork + cockpit + front wheel together along the ground normal in bike space; this keeps the
+	// front contact patch on the road during skid lean/pitch/steer without floating the whole bike.
+	FVector GroundNormal(0.f, 0.f, 1.f);
+	if (VisualRoot)
+	{
+		GroundNormal = VisualRoot->GetRelativeTransform().GetRotation().Inverse().RotateVector(FVector::UpVector);
+	}
+	const FVector FrontLiftVec = GroundNormal * FrontSteerLift;
 	if (CompFork)
 	{
-		CompFork->SetBoneTransformByName(TEXT("Steer"), FTransform(QSteer * RestSteer.GetRotation(), SteerHead, RestSteer.GetScale3D()), EBoneSpaces::ComponentSpace);
+		CompFork->SetBoneTransformByName(TEXT("Steer"), FTransform(QSteer * RestSteer.GetRotation(), SteerHead + FrontLiftVec, RestSteer.GetScale3D()), EBoneSpaces::ComponentSpace);
 	}
 	if (CompCockpit)
 	{
-		CompCockpit->SetBoneTransformByName(TEXT("Steer"), FTransform(QSteer * RestSteer.GetRotation(), SteerHead, RestSteer.GetScale3D()), EBoneSpaces::ComponentSpace);
+		CompCockpit->SetBoneTransformByName(TEXT("Steer"), FTransform(QSteer * RestSteer.GetRotation(), SteerHead + FrontLiftVec, RestSteer.GetScale3D()), EBoneSpaces::ComponentSpace);
 	}
 	if (CompCrankset)
 	{
@@ -830,7 +1270,7 @@ void ASignatureBikePawn::UpdateBikePose(float Dt)
 	if (CompWheelF)
 	{
 		// front wheel spins on its axle AND follows the steering rotation about the head-tube axis
-		const FVector WheelPos = SteerHead + QSteer.RotateVector(RestWheelF.GetLocation() - SteerHead);
+		const FVector WheelPos = SteerHead + QSteer.RotateVector(RestWheelF.GetLocation() - SteerHead) + FrontLiftVec;
 		const FQuat WheelRot = QSteer * QWF * RestWheelF.GetRotation();
 		CompWheelF->SetBoneTransformByName(TEXT("Wheel_F"), FTransform(WheelRot, WheelPos, RestWheelF.GetScale3D()), EBoneSpaces::ComponentSpace);
 	}
@@ -947,16 +1387,51 @@ void ASignatureBikePawn::UpdateCamera(float Dt)
 	const float HopHoldTarget = HopOffset * (1.f - FMath::Clamp(CamHopFollow, 0.f, 1.f));
 	CamHopHold = (Dt > 0.f) ? FMath::FInterpTo(CamHopHold, HopHoldTarget, Dt, CamHopLagResponse) : HopHoldTarget;
 
-	// The camera trails the heading while skidding/pivoting so the bike is SEEN turning into the slide.
-	const float LagTime = State.bPivoting ? CamPivotLagTime : (State.bSkidding ? CamSkidLagTime : CamNormalLagTime);
-	const float LagTarget = FMath::Clamp(-State.YawRateDeg * LagTime, -CamLagMaxDeg, CamLagMaxDeg);
-	CamYawLag = (Dt > 0.f) ? FMath::FInterpTo(CamYawLag, LagTarget, Dt, CamLagResponse) : 0.f;
-	const float RollTarget = State.LeanDeg * CamRollFraction;
-	CamRollRight = (Dt > 0.f) ? FMath::FInterpTo(CamRollRight, RollTarget, Dt, 9.f) : 0.f;
+	const FVector ActorLoc = GetActorLocation();
+	const float ActorYaw = GetActorRotation().Yaw;
 
-	const float SpeedT = FMath::Clamp(State.Speed / FMath::Max(Tuning.MaxSpeed, 1.f), 0.f, 1.2f);
+	// ---- camera state init after spawn / reset
+	if (!bCamStateInit)
+	{
+		CamYawWorld = State.HeadingYaw;
+		CamGroundZ = ActorLoc.Z - HopOffset;
+		CamBoomDist = -1.f;
+		bCamStateInit = true;
+	}
+
+	// ---- trailing chase yaw: the view springs toward the heading in world space instead of
+	// being bolted 1:1 to the actor. It lags on turn-in and settles gently on exit.
+	{
+		const bool bFastManeuver = State.bSkidding || State.bPivoting;
+		const float YawResp = State.bPivoting ? CamYawResponsePivot : (State.bSkidding ? CamYawResponseSkid : CamYawResponse);
+		const float MaxLag = bFastManeuver ? CamLagMaxDeg : CamNormalMaxLagDeg;
+		const float HeadingDelta = FMath::FindDeltaAngleDegrees(CamYawWorld, State.HeadingYaw);
+		if (Dt > 0.f)
+		{
+			const float Step = HeadingDelta * (1.f - FMath::Exp(-FMath::Max(YawResp, 0.1f) * Dt));
+			const float RemainingLag = FMath::Clamp(HeadingDelta - Step, -FMath::Max(MaxLag, 0.f), FMath::Max(MaxLag, 0.f));
+			CamYawWorld = FRotator::NormalizeAxis(State.HeadingYaw - RemainingLag);
+		}
+		else
+		{
+			CamYawWorld = State.HeadingYaw;
+		}
+	}
+
+	// Smooth the ground-following height so curb step-ups / drops do not pop the view; hip height
+	// during a hop is still handled by CamHopFollow above.
+	{
+		const float GroundActorZ = ActorLoc.Z - HopOffset;
+		CamGroundZ = (Dt > 0.f) ? FMath::FInterpTo(CamGroundZ, GroundActorZ, Dt, FMath::Max(CamGroundResponse, 0.1f)) : GroundActorZ;
+	}
+
+	const float RollTarget = FMath::Clamp(State.LeanDeg * CamRollFraction, -CamRollMaxDeg, CamRollMaxDeg);
+	CamRollRight = (Dt > 0.f) ? FMath::FInterpTo(CamRollRight, RollTarget, Dt, FMath::Max(CamRollResponse, 0.1f)) : 0.f;
+
+	// Scale the mild speed FOV against the current pedal ceiling, so sprint speed adds only a subtle widen.
+	const float SpeedT = FMath::Clamp(State.Speed / FMath::Max(State.EffectiveMaxSpeed, 1.f), 0.f, 1.12f);
 	const float TargetFov = BaseFov + SpeedT * SpeedT * FovSpeedBoost + State.SkidBlend * FovSkidBoost + FovPop;
-	CamFov = (Dt > 0.f) ? FMath::FInterpTo(CamFov, TargetFov, Dt, FovResponse) : TargetFov;
+	CamFov = (Dt > 0.f) ? FMath::FInterpTo(CamFov, TargetFov, Dt, FMath::Max(FovResponse, 0.1f)) : TargetFov;
 
 	const float Shake = ShakeTrauma * ShakeTrauma;
 	const float N1 = FMath::Sin(ShakeTime * 27.3f);
@@ -967,44 +1442,72 @@ void ASignatureBikePawn::UpdateCamera(float Dt)
 	const float ShakeRoll = N3 * Shake * ShakeAmpDeg * 0.8f;
 	const FVector ShakeLoc(0.f, N2 * Shake * ShakeAmpLoc, N1 * Shake * ShakeAmpLoc);
 
-	// ---- standard chase camera pose (back view, or first person)
+	// ---- chase camera pose, relative to the actor (so the intro blend can still use local space)
 	FVector ChaseLoc;
 	FRotator ChaseRot;
 	if (bFirstPerson)
 	{
+		// first person keeps the capsule-local eye; only a fraction of the trailing yaw
+		const float RelativeLag = FMath::FindDeltaAngleDegrees(State.HeadingYaw, CamYawWorld);
 		ChaseLoc = FVector(10.f, 0.f, 128.f) + ShakeLoc * 0.5f;
-		ChaseRot = FRotator(-3.f + ShakePitch, CamYawLag * 0.5f + ShakeYaw, -CamRollRight + ShakeRoll);
+		ChaseRot = FRotator(-3.f + ShakePitch, RelativeLag * CamFirstPersonLagFraction + ShakeYaw, -CamRollRight + ShakeRoll);
 	}
 	else
 	{
-		FVector Rel(-340.f, 0.f, 140.f);
-		if (bCameraCollision && GetWorld())
+		const float YawRad = FMath::DegreesToRadians(CamYawWorld);
+		const FVector CamFwd2D(FMath::Cos(YawRad), FMath::Sin(YawRad), 0.f);
+		const FVector Pivot(ActorLoc.X, ActorLoc.Y, CamGroundZ + CamPivotHeight + HopOffset * FMath::Clamp(CamHopFollow, 0.f, 1.f));
+		const FVector Desired(
+			ActorLoc.X - CamFwd2D.X * CamDistance,
+			ActorLoc.Y - CamFwd2D.Y * CamDistance,
+			CamGroundZ + CamHeight + HopOffset - CamHopHold);
+
+		FVector BoomDir = Desired - Pivot;
+		const float MaxDist = BoomDir.Size();
+		float TargetDist = MaxDist;
+		if (MaxDist > 1.f)
 		{
-			// spring-arm style probe: sweep a small sphere from the rider's chest to the desired camera spot
-			const FVector Loc = GetActorLocation();
-			const FVector Pivot = Loc + FVector(0.f, 0.f, 70.f);
-			const FVector Fwd = GetActorForwardVector();
-			const FVector Right = GetActorRightVector();
-			const FVector DesiredWorld = Loc + Fwd * Rel.X + Right * Rel.Y + FVector::UpVector * Rel.Z;
-			FVector Dir = DesiredWorld - Pivot;
-			const float MaxDist = Dir.Size();
-			if (MaxDist > 1.f)
+			BoomDir /= MaxDist;
+			if (bCameraCollision && GetWorld())
 			{
-				Dir /= MaxDist;
+				// spring-arm probe from the rider's chest to the desired camera spot; static and
+				// dynamic blockers (moving traffic, parked cars) both count
 				FHitResult Hit;
 				FCollisionQueryParams Params(SCENE_QUERY_STAT(BikeCamCollision), false, this);
+				FCollisionObjectQueryParams ObjParams;
+				ObjParams.AddObjectTypesToQuery(ECC_WorldStatic);
+				ObjParams.AddObjectTypesToQuery(ECC_WorldDynamic);
 				const FCollisionShape Probe = FCollisionShape::MakeSphere(FMath::Max(1.f, CamCollisionRadius));
-				if (GetWorld()->SweepSingleByChannel(Hit, Pivot, Pivot + Dir * MaxDist, FQuat::Identity, ECC_WorldStatic, Probe, Params))
+				if (GetWorld()->SweepSingleByObjectType(Hit, Pivot, Pivot + BoomDir * MaxDist, FQuat::Identity, ObjParams, Probe, Params))
 				{
-					const float Dist = FMath::Clamp(Hit.Distance - CamCollisionPadding, CamMinDistance, MaxDist);
-					const FVector CamWorld = Pivot + Dir * Dist;
-					Rel = FRotator(0.f, -GetActorRotation().Yaw, 0.f).RotateVector(CamWorld - Loc);
+					TargetDist = FMath::Clamp(Hit.Distance - CamCollisionPadding, CamMinDistance, MaxDist);
 				}
 			}
 		}
-		ChaseLoc = Rel + ShakeLoc;
-		ChaseLoc.Z -= CamHopHold;
-		ChaseRot = FRotator(-14.f + ShakePitch, CamYawLag + ShakeYaw, -CamRollRight + ShakeRoll);
+		if (Dt <= 0.f || CamBoomDist < 0.f)
+		{
+			CamBoomDist = TargetDist;
+		}
+		else
+		{
+			// pull in promptly when blocked, ease back out slowly so corners do not snap the view
+			const float BoomResp = (TargetDist < CamBoomDist) ? CamBoomInResponse : CamBoomOutResponse;
+			CamBoomDist = FMath::FInterpTo(CamBoomDist, TargetDist, Dt, FMath::Max(BoomResp, 0.1f));
+		}
+		CamBoomDist = FMath::Clamp(CamBoomDist, FMath::Min(CamMinDistance, MaxDist), MaxDist);
+
+		const FVector ShakeWorld = FRotator(0.f, ActorYaw, 0.f).RotateVector(ShakeLoc);
+		const FVector CamWorldPos = Pivot + BoomDir * CamBoomDist + ShakeWorld;
+		// aim at the rider's chest (hop height is deliberately excluded so the hop still reads on screen)
+		const FVector LookAt(ActorLoc.X, ActorLoc.Y, CamGroundZ + CamLookAtHeight);
+		FRotator WorldRot = (LookAt - CamWorldPos).Rotation();
+		WorldRot.Pitch += ShakePitch;
+		WorldRot.Yaw = FRotator::NormalizeAxis(WorldRot.Yaw + ShakeYaw);
+		WorldRot.Roll = -CamRollRight + ShakeRoll;
+
+		const FQuat ActorQuat = FRotator(0.f, ActorYaw, 0.f).Quaternion();
+		ChaseLoc = ActorQuat.UnrotateVector(CamWorldPos - ActorLoc);
+		ChaseRot = FRotator(WorldRot.Pitch, FRotator::NormalizeAxis(WorldRot.Yaw - ActorYaw), WorldRot.Roll);
 	}
 
 	// ---- start-of-game front hero view, blended into the chase view after the intro or on first input
@@ -1146,9 +1649,13 @@ void ASignatureBikePawn::UpdateSpeedLines(float Dt)
 	{
 		return;
 	}
-	// Intensity comes from overspeed above MaxSpeed plus a short burst triggered on drift exits.
-	const float OverspeedRange = FMath::Max(Tuning.MaxSpeed * (FMath::Max(1.f, Tuning.MaxOverspeedFactor) - 1.f), 1.f);
-	const float OverspeedT = FMath::Clamp((State.Speed - Tuning.MaxSpeed) / OverspeedRange, 0.f, 1.f);
+	// Speed lines are short bursts only: halo pickup (SpeedLineBurst 1.3), PERFECT/chained exits, or speed
+	// beyond the halo cap. The normal +10% slingshot / halo hold sits below this line threshold, so the
+	// boosted seconds stay clean while the pickup flash lasts just a moment.
+	const float Ceiling = FMath::Max(State.EffectiveMaxSpeed, Tuning.MaxSpeed);
+	const float LineThreshold = Ceiling * FMath::Max(1.f, Tuning.HaloBoostOverspeedFactor);
+	const float OverspeedRange = FMath::Max(Ceiling * (FMath::Max(1.f, Tuning.MaxOverspeedFactor) - 1.f), 1.f);
+	const float OverspeedT = FMath::Clamp((State.Speed - LineThreshold) / OverspeedRange, 0.f, 1.f);
 	SpeedLineBurst = (Dt > 0.f) ? FMath::FInterpTo(SpeedLineBurst, 0.f, Dt, FMath::Max(SpeedLineBurstDecay, 0.1f)) : 0.f;
 	const float Target = FMath::Clamp(FMath::Max(OverspeedT, SpeedLineBurst), 0.f, 1.3f) * SpeedLinesOpacity;
 	CurSpeedLineIntensity = (Dt > 0.f) ? FMath::FInterpTo(CurSpeedLineIntensity, Target, Dt, 12.f) : Target;
@@ -1390,6 +1897,96 @@ void ASignatureBikePawn::UpdateAudio(float Dt)
 	}
 }
 
+void ASignatureBikePawn::RunCurbTestInput(float Dt, float& Throttle, float& SteerInput, bool& bBrake, bool& bSkidKey, bool& bPivotKey)
+{
+	CurbTestStageTime += Dt;
+	auto PlaceForCurb = [this](double Xm, double Ym, float Yaw, float Speed)
+	{
+		const FVector Fwd = FRotator(0.f, Yaw, 0.f).Vector();
+		const FVector Loc(Xm * 100.0, Ym * 100.0, kCapsuleHalfHeight + 0.4f);
+		SetActorLocation(Loc, false, nullptr, ETeleportType::TeleportPhysics);
+		SetActorRotation(FRotator(0.f, Yaw, 0.f));
+		SignatureBike::ResetState(State, Yaw);
+		State.Velocity = FVector(Fwd.X, Fwd.Y, 0.f) * Speed;
+		State.Speed = Speed;
+		CurbTestStartX = Loc.X;
+		CurbTestStageTime = 0.f;
+		CurbStepCount = 0;
+		WallHitCount = 0;
+		LastWallImpactSpeed = 0.f;
+		WallContactAge = 1.f;
+		bIntroActive = false;
+		IntroBlend = 1.f;
+	};
+	if (!bCurbTestStarted)
+	{
+		bCurbTestStarted = true;
+		PlaceForCurb(36.0, 0.0, 0.f, 450.f); // straight into the east curb (x=42), sidewalk x=42..46
+	}
+	else if (CurbTestStage == 0 && CurbTestStageTime >= 1.9f)
+	{
+		const FVector Loc = GetActorLocation();
+		UE_LOG(LogTemp, Display, TEXT("[BikeCurbTest] STRAIGHT dx=%.0fcm x=%.0f steps=%d walls=%d speed=%.0f impact=%.0f z=%.0f"),
+			Loc.X - CurbTestStartX, Loc.X, CurbStepCount, WallHitCount, State.Speed, LastWallImpactSpeed, Loc.Z);
+		CurbTestStage = 1;
+		PlaceForCurb(36.5, 27.2, 0.f, 450.f); // east along the south crosswalk into the SE corner ramp (x~44,y~28)
+	}
+	else if (CurbTestStage == 1 && CurbTestStageTime >= 2.1f)
+	{
+		const FVector Loc = GetActorLocation();
+		UE_LOG(LogTemp, Display, TEXT("[BikeCurbTest] CORNER dx=%.0fcm x=%.0f y=%.0f steps=%d walls=%d speed=%.0f impact=%.0f z=%.0f"),
+			Loc.X - CurbTestStartX, Loc.X, Loc.Y, CurbStepCount, WallHitCount, State.Speed, LastWallImpactSpeed, Loc.Z);
+		UE_LOG(LogTemp, Display, TEXT("[BikeCurbTest] DONE"));
+		FGenericPlatformMisc::RequestExit(false);
+	}
+	Throttle = 1.f;
+	SteerInput = 0.f;
+	bBrake = false;
+	bSkidKey = false;
+	bPivotKey = false;
+}
+
+void ASignatureBikePawn::RunRampTestInput(float Dt, float& Throttle, float& SteerInput, bool& bBrake, bool& bSkidKey, bool& bPivotKey)
+{
+	RampTestTime += Dt;
+	if (!bRampTestStarted)
+	{
+		bRampTestStarted = true;
+		// Construction zone 1 (make_city_map.py build_construction_zones): sidewalk at z=15 cm, ramp foot at
+		// x=580 cm on y=-2800 cm, uphill along +X (ramp 580..1000, deck 1000..1400, down ramp 1400..1820).
+		const float SideZ = 15.f;
+		const float Yaw = 0.f;
+		const FVector Fwd = FRotator(0.f, Yaw, 0.f).Vector();
+		const FVector Loc(430.f, -2800.f, SideZ + kCapsuleHalfHeight + 0.4f);
+		SetActorLocation(Loc, false, nullptr, ETeleportType::TeleportPhysics);
+		SetActorRotation(FRotator(0.f, Yaw, 0.f));
+		SignatureBike::ResetState(State, Yaw);
+		State.Velocity = FVector(Fwd.X, Fwd.Y, 0.f) * 520.f;
+		State.Speed = 520.f;
+		RampTestStartZ = Loc.Z;
+		RampTestMaxZ = Loc.Z;
+		RampTestTime = 0.f;
+		bIntroActive = false;
+		IntroBlend = 1.f;
+		Throttle = 1.f; SteerInput = 0.f; bBrake = false; bSkidKey = false; bPivotKey = false;
+		return;
+	}
+	const FVector Loc = GetActorLocation();
+	RampTestMaxZ = FMath::Max(RampTestMaxZ, Loc.Z);
+	if (FMath::FloorToInt(RampTestTime / 0.3f) != FMath::FloorToInt((RampTestTime - Dt) / 0.3f))
+	{
+		UE_LOG(LogTemp, Display, TEXT("[BikeRampTest] t=%.2f x=%.0f z=%.0f speed=%.0f walls=%d"), RampTestTime, Loc.X, Loc.Z, State.Speed, WallHitCount);
+	}
+	if (RampTestTime >= 6.0f)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[BikeRampTest] RAMP startZ=%.0f maxZ=%.0f endZ=%.0f endX=%.0f dz=%.0f speed=%.0f walls=%d"),
+			RampTestStartZ, RampTestMaxZ, Loc.Z, Loc.X, RampTestMaxZ - RampTestStartZ, State.Speed, WallHitCount);
+		UE_LOG(LogTemp, Display, TEXT("[BikeRampTest] DONE"));
+		FGenericPlatformMisc::RequestExit(false);
+	}
+	Throttle = 1.f; SteerInput = 0.f; bBrake = false; bSkidKey = false; bPivotKey = false;
+}
+
 void ASignatureBikePawn::RunSelfTestInput(float Dt, float& Throttle, float& SteerInput, bool& bBrake, bool& bSkidKey, bool& bPivotKey)
 {
 	SelfTestTime += Dt;
@@ -1410,20 +2007,22 @@ void ASignatureBikePawn::RunSelfTestInput(float Dt, float& Throttle, float& Stee
 		if (SelfTestPhase >= 0)
 		{
 			const FRotator VisRot = VisualRoot ? VisualRoot->GetRelativeRotation() : FRotator::ZeroRotator;
-			UE_LOG(LogTemp, Display, TEXT("[BikeSelfTest] END phase %d: speed=%.0f yaw=%.1f yawRate=%.1f slip=%.1f lean=%.1f chain=%d air=%d maxHop=%.1f visRot=(P%.1f Y%.1f R%.1f) maxYawRate=%.1f maxSlip=%.1f maxLean=%.1f marks=%d carve=%d"),
+			UE_LOG(LogTemp, Display, TEXT("[BikeSelfTest] END phase %d: speed=%.0f yaw=%.1f yawRate=%.1f slip=%.1f lean=%.1f chain=%d air=%d maxHop=%.1f visRot=(P%.1f Y%.1f R%.1f) maxYawRate=%.1f maxSlip=%.1f maxLean=%.1f frontLift=%.2f maxFrontLift=%.2f marks=%d carve=%d"),
 				SelfTestPhase, State.Speed, State.HeadingYaw, State.YawRateDeg, State.SlipAngleDeg, State.LeanDeg, State.SkidChain, State.bAirborne ? 1 : 0, SelfTestMaxHop,
-				VisRot.Pitch, VisRot.Yaw, VisRot.Roll, SelfTestMaxYawRate, SelfTestMaxSlip, SelfTestMaxLean, SkidMarkCount, CarveMarkCount);
+				VisRot.Pitch, VisRot.Yaw, VisRot.Roll, SelfTestMaxYawRate, SelfTestMaxSlip, SelfTestMaxLean, FrontSteerLift, SelfTestMaxFrontLift, SkidMarkCount, CarveMarkCount);
 		}
 		SelfTestPhase = Phase;
 		SelfTestMaxYawRate = 0.f;
 		SelfTestMaxSlip = 0.f;
 		SelfTestMaxLean = 0.f;
 		SelfTestMaxHop = 0.f;
+		SelfTestMaxFrontLift = 0.f;
 		SelfTestLogAccum = 0.f;
 		ResetRide();
 		if (Phase == 0 || Phase == 1)
 		{
-			InjectSpeed(1800.f);
+			// Tuned for the narrower sandbox lane: at this speed the softened turn radius matches the old path.
+			InjectSpeed(950.f);
 		}
 		else if (Phase == 2)
 		{
@@ -1439,7 +2038,7 @@ void ASignatureBikePawn::RunSelfTestInput(float Dt, float& Throttle, float& Stee
 
 	switch (Phase)
 	{
-	case 0: Throttle = 1.f; SteerInput = 1.f; bBrake = false; bSkidKey = false; bPivotKey = false; break; // sharp carve
+	case 0: Throttle = 0.f; SteerInput = 1.f; bBrake = false; bSkidKey = false; bPivotKey = false; break; // carve on injected speed (fits the sandbox without hitting walls)
 	case 1: // skid + steer, then release in the last 0.3 s to exercise the exit slingshot feedback
 		Throttle = 1.f; SteerInput = 1.f; bBrake = false; bPivotKey = false;
 		bSkidKey = (SelfTestTime - PhaseLen) < 0.9f;
@@ -1452,13 +2051,16 @@ void ASignatureBikePawn::RunSelfTestInput(float Dt, float& Throttle, float& Stee
 
 	SelfTestLogAccum += Dt;
 	SelfTestMaxHop = FMath::Max(SelfTestMaxHop, HopOffset);
+	SelfTestMaxFrontLift = FMath::Max(SelfTestMaxFrontLift, FrontSteerLift);
 	if (SelfTestLogAccum >= 0.4f)
 	{
 		SelfTestLogAccum = 0.f;
 		SelfTestMaxYawRate = FMath::Max(SelfTestMaxYawRate, FMath::Abs(State.YawRateDeg));
 		SelfTestMaxSlip = FMath::Max(SelfTestMaxSlip, FMath::Abs(State.SlipAngleDeg));
 		SelfTestMaxLean = FMath::Max(SelfTestMaxLean, FMath::Abs(State.LeanDeg));
-		UE_LOG(LogTemp, Display, TEXT("[BikeSelfTest] p%d t=%.2f speed=%.0f yaw=%.1f yawRate=%.1f slip=%.1f lean=%.1f skid=%d pivot=%d rev=%d air=%d hop=%.1f chain=%d perfect=%.2f"), Phase, SelfTestTime, State.Speed, State.HeadingYaw, State.YawRateDeg, State.SlipAngleDeg, State.LeanDeg, State.bSkidding ? 1 : 0, State.bPivoting ? 1 : 0, State.bReversing ? 1 : 0, State.bAirborne ? 1 : 0, HopOffset, State.SkidChain, State.PerfectDriftTime);
+		UE_LOG(LogTemp, Display, TEXT("[BikeSelfTest] p%d t=%.2f speed=%.0f yaw=%.1f yawRate=%.1f slip=%.1f lean=%.1f skid=%d pivot=%d rev=%d air=%d hop=%.1f chain=%d perfect=%.2f cam(trail=%.1f roll=%.1f fov=%.1f boom=%.0f)"),
+			Phase, SelfTestTime, State.Speed, State.HeadingYaw, State.YawRateDeg, State.SlipAngleDeg, State.LeanDeg, State.bSkidding ? 1 : 0, State.bPivoting ? 1 : 0, State.bReversing ? 1 : 0, State.bAirborne ? 1 : 0, HopOffset, State.SkidChain, State.PerfectDriftTime,
+			FMath::FindDeltaAngleDegrees(State.HeadingYaw, CamYawWorld), CamRollRight, CamFov, CamBoomDist);
 	}
 	if (SelfTestTime >= 7.45f)
 	{
@@ -1474,13 +2076,17 @@ void ASignatureBikePawn::UpdateTelemetry(float Dt)
 		return;
 	}
 	GEngine->AddOnScreenDebugMessage(kTelemetryKey, 0.f, FColor::Yellow, FString::Printf(
-		TEXT("Bike  %5.0f cm/s (%4.0f km/h)  yaw %+6.1f deg/s  slip %+5.1f deg  lean %+5.1f deg  chain %d%s  %s%s%s%s"),
-		State.Speed, State.Speed * 0.036f, State.YawRateDeg, State.SlipAngleDeg, State.LeanDeg, State.SkidChain,
+		TEXT("Bike  %5.0f cm/s (%4.0f km/h)  yaw %+6.1f deg/s  slip %+5.1f deg  lean %+5.1f deg  pedal %3.0f%%  chain %d%s  %s%s%s%s"),
+		State.Speed, State.Speed * 0.036f, State.YawRateDeg, State.SlipAngleDeg, State.LeanDeg, State.PedalMomentum * 100.f, State.SkidChain,
 		State.bPerfectDrift ? TEXT(" PERFECT") : TEXT(""),
 		State.bSkidding ? TEXT("SKID ") : TEXT("     "),
 		State.bReversing ? TEXT("REV ") : TEXT(""),
 		State.bPivoting ? TEXT("PIVOT ") : TEXT(""),
 		State.bAirborne ? TEXT("AIR") : TEXT("")));
+	const float CamLagDeg = FMath::FindDeltaAngleDegrees(State.HeadingYaw, CamYawWorld);
+	GEngine->AddOnScreenDebugMessage(kTelemetryKey2, 0.f, FColor::Cyan, FString::Printf(
+		TEXT("Cam  trail %+5.1f deg  roll %+4.1f deg  fov %4.1f deg  boom %4.0f cm"),
+		CamLagDeg, CamRollRight, CamFov, CamBoomDist));
 }
 
 // ============================================================================ lifecycle
@@ -1496,6 +2102,8 @@ void ASignatureBikePawn::BeginPlay()
 	SpawnYaw = GetActorRotation().Yaw;
 	SignatureBike::ResetState(State, SpawnYaw);
 	bSelfTest = FParse::Param(FCommandLine::Get(), TEXT("BikeSelfTest"));
+	bCurbTest = FParse::Param(FCommandLine::Get(), TEXT("BikeCurbTest"));
+	bRampTest = FParse::Param(FCommandLine::Get(), TEXT("BikeRampTest"));
 	CamFov = BaseFov;
 	// start-of-game front view: hold it for IntroFrontDuration, or skip on the first input / C / R
 	bIntroActive = bPlayIntroCamera;
@@ -1540,11 +2148,358 @@ void ASignatureBikePawn::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+
+// ============================================================================ kinematic collision motor
+
+bool ASignatureBikePawn::SweepBikeCapsule(const FVector& Start, const FVector& End, FHitResult& OutHit, const TCHAR* QueryTag) const
+{
+	UWorld* W = GetWorld();
+	if (!W || !Capsule)
+	{
+		return false;
+	}
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(), Capsule->GetScaledCapsuleHalfHeight());
+	FCollisionQueryParams Params(FName(QueryTag), false, this);
+	return W->SweepSingleByChannel(OutHit, Start, End, FQuat::Identity, ECC_Pawn, Shape, Params);
+}
+
+bool ASignatureBikePawn::TryStepUp(const FVector& MoveDelta, float GroundZBefore)
+{
+	if (bInAir || !Capsule || MoveDelta.SizeSquared2D() < 0.04f)
+	{
+		return false;
+	}
+	UWorld* W = GetWorld();
+	if (!W)
+	{
+		return false;
+	}
+	const float Radius = Capsule->GetScaledCapsuleRadius();
+	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+	const float Step = FMath::Max(1.f, MaxStepHeight);
+	const FVector Start = GetActorLocation();
+	FVector Horiz(MoveDelta.X, MoveDelta.Y, 0.f);
+	if (Horiz.SizeSquared() < 0.04f)
+	{
+		return false;
+	}
+
+	// 1. There must be headroom to lift the capsule by the step allowance.
+	FHitResult UpHit;
+	if (SweepBikeCapsule(Start, Start + FVector(0.f, 0.f, Step + 0.6f), UpHit, TEXT("BikeStepLift")))
+	{
+		return false;
+	}
+	const FVector Lifted = Start + FVector(0.f, 0.f, Step + 0.6f);
+
+	// 2. The forward sweep at lifted height must be clear: a wall taller than the step is not climbable.
+	FHitResult FwdHit;
+	if (SweepBikeCapsule(Lifted, Lifted + Horiz, FwdHit, TEXT("BikeStepForward")))
+	{
+		return false;
+	}
+	const FVector ForwardEnd = Lifted + Horiz;
+
+	// 3. Settle onto a walkable surface within the step allowance.
+	FHitResult DownHit;
+	const FVector DownEnd = ForwardEnd - FVector(0.f, 0.f, Step + 2.0f);
+	if (!SweepBikeCapsule(ForwardEnd, DownEnd, DownHit, TEXT("BikeStepDown")))
+	{
+		return false;
+	}
+	if (DownHit.bStartPenetrating || DownHit.ImpactNormal.Z < 0.65f)
+	{
+		return false;
+	}
+	const float FloorZ = DownHit.ImpactPoint.Z;
+	const float Rise = FloorZ - GroundZBefore;
+	if (Rise < 0.35f || Rise > Step + 0.3f)
+	{
+		return false;
+	}
+
+	const FVector NewLoc(ForwardEnd.X, ForwardEnd.Y, FloorZ + HalfHeight + 0.2f);
+	SetActorLocation(NewLoc, false, nullptr, ETeleportType::TeleportPhysics);
+
+	// Climbing a lip costs a little speed and reads as a small bump, never a crash.
+	const float Scrub = FMath::Clamp(CurbSpeedScrub, 0.8f, 1.f);
+	State.Velocity *= Scrub;
+	State.Speed *= Scrub;
+	bSkidMarkHasPrev = false;
+	bCarveMarkHasPrev = false;
+	ShakeTrauma = FMath::Min(1.f, ShakeTrauma + 0.025f);
+	CurbStepCount++;
+	{
+		FVector PuffAt = NewLoc - FVector(0.f, 0.f, HalfHeight - 4.f);
+		PuffAt -= Horiz.GetSafeNormal() * Radius;
+		SpawnDustPuff(PuffAt, -Horiz.GetSafeNormal() * 35.f, 0.55f, DustColor);
+	}
+	PlayOneShot(SkidChirpSound, 0.14f, 1.22f);
+	return true;
+}
+
+void ASignatureBikePawn::ResolveWallContact(const FVector& InNormal, float Into, float SpeedBefore, const FVector& ImpactPoint, bool bNewSurface)
+{
+	FVector Normal = InNormal;
+	Normal.Z = 0.f;
+	if (!Normal.Normalize())
+	{
+		return;
+	}
+	FVector Vel2D(State.Velocity.X, State.Velocity.Y, 0.f);
+	const float Closing = FMath::Max(0.f, Into);
+	const float Severity = FMath::Clamp(Closing / FMath::Max(WallHardHitSpeed, 1.f), 0.f, 2.f);
+
+	// Remove only the velocity going into the wall (+ a 2% kiss of rebound); keep the tangent.
+	const float IntoSigned = FVector::DotProduct(Vel2D, Normal); // negative when moving into the wall
+	Vel2D -= Normal * FMath::Min(0.f, IntoSigned) * 1.02f;
+	const float LossFrac = FMath::Clamp(WallImpactFriction * Severity + (Closing > 20.f ? 0.003f : 0.f), 0.f, 0.16f);
+	Vel2D *= (1.f - LossFrac);
+	Vel2D.Z = 0.f;
+
+	// Glance off: ease the heading toward the direction the bike can actually travel.
+	float NewYaw = State.HeadingYaw;
+	if (Vel2D.SizeSquared2D() > 60.f * 60.f)
+	{
+		const float SlideYaw = Vel2D.Rotation().Yaw;
+		const float Delta = FMath::FindDeltaAngleDegrees(State.HeadingYaw, SlideYaw);
+		const float Align = (Closing < WallGrazeSpeed) ? 0.65f : 0.35f;
+		NewYaw = State.HeadingYaw + FMath::Clamp(Delta * Align, -30.f, 30.f);
+	}
+	SignatureBike::SyncAfterCollision(State, NewYaw, Vel2D);
+	State.YawRateDeg *= 0.7f;
+	WallContactAge = 0.f;
+
+	const bool bHard = Closing >= WallHardHitSpeed && SpeedBefore > WallHardHitSpeed * 0.8f;
+	const bool bAudible = Closing >= WallGrazeSpeed;
+	FVector PuffAt = ImpactPoint + Normal * 6.f;
+	PuffAt.Z = FMath::Max(PuffAt.Z, GetActorLocation().Z - Capsule->GetScaledCapsuleHalfHeight() + 4.f);
+
+	if (bNewSurface)
+	{
+		LastWallImpactSpeed = Closing;
+		if (Closing > 25.f)
+		{
+			WallHitCount++;
+		}
+		if (bAudible)
+		{
+			// Graded feedback: a bump gets a small tick, a hard hit gets the full thump/shake/popup.
+			const float Norm = FMath::Clamp(Closing / FMath::Max(WallHardHitSpeed, 1.f), 0.2f, 2.2f);
+			ShakeTrauma = FMath::Min(1.f, ShakeTrauma + ShakeCollisionScale * FMath::Clamp(Closing / FMath::Max(Tuning.MaxSpeed * 0.45f, 1.f), 0.08f, 1.35f));
+			PlayOneShot(SkidChirpSound, FMath::Clamp(0.16f + 0.18f * Norm, 0.14f, 0.46f), FMath::Clamp(0.86f - 0.12f * Norm, 0.62f, 0.92f));
+			const int32 Puffs = bHard ? 5 : 2;
+			const FVector Bounce = -Normal * (60.f + 90.f * Norm);
+			for (int32 i = 0; i < Puffs; ++i)
+			{
+				SpawnDustPuff(PuffAt + FVector(FMath::FRandRange(-8.f, 8.f), FMath::FRandRange(-8.f, 8.f), 0.f), Bounce, bHard ? 1.05f : 0.7f, DustColor);
+			}
+			bSkidMarkHasPrev = false;
+			bCarveMarkHasPrev = false;
+			if (bHard)
+			{
+				SignatureBike::CancelManeuvers(State, Tuning);
+				PendingDriftPoints = 0.f;
+				if (bShowDriftPopups && WallFxCooldown <= 0.f)
+				{
+					PushHudPopup(TEXT("CRASH!"), FLinearColor(1.f, 0.55f, 0.4f, 1.f), 0.8f);
+					WallFxCooldown = 0.8f;
+				}
+			}
+		}
+	}
+	else if (Closing > 25.f && WallRubCooldown <= 0.f)
+	{
+		// Sustained contact: a small scrape tick and a puff, not another crash every frame.
+		WallRubCooldown = 0.13f;
+		ShakeTrauma = FMath::Min(1.f, ShakeTrauma + 0.012f + 0.02f * FMath::Min(Severity, 1.f));
+		SpawnDustPuff(PuffAt + FVector(FMath::FRandRange(-6.f, 6.f), FMath::FRandRange(-6.f, 6.f), 0.f), -Normal * 35.f, 0.55f, DustColor);
+		PlayOneShot(SkidChirpSound, 0.08f, 1.28f);
+	}
+}
+
+void ASignatureBikePawn::MoveWithCollision(float Dt, float VerticalDelta)
+{
+	UWorld* W = GetWorld();
+	if (!W)
+	{
+		AddActorWorldOffset(State.Velocity * Dt + FVector(0.f, 0.f, VerticalDelta), true, nullptr);
+		return;
+	}
+	if (Capsule)
+	{
+		Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	}
+
+	const float HalfHeight = kCapsuleHalfHeight;
+	const float Speed2D = State.Velocity.Size2D();
+	const float Travel = FMath::Max(Speed2D * Dt, FMath::Abs(VerticalDelta));
+	const int32 NumSub = FMath::Clamp(FMath::CeilToInt(Travel / 7.f), 1, 10);
+	const float SubDt = Dt / static_cast<float>(NumSub);
+	bool bTouchedWallThisFrame = false;
+
+	for (int32 Sub = 0; Sub < NumSub; ++Sub)
+	{
+		FVector Move = State.Velocity * SubDt + FVector(0.f, 0.f, VerticalDelta / static_cast<float>(NumSub));
+		int32 Slide = 0;
+		while (Slide < 3 && !Move.IsNearlyZero(0.001f))
+		{
+			FHitResult Hit;
+			AddActorWorldOffset(Move, true, &Hit);
+			if (!Hit.bBlockingHit)
+			{
+				break;
+			}
+
+			const FVector N = Hit.ImpactNormal;
+			if (N.Z > 0.6f)
+			{
+				if (!bInAir && N.Z < 0.9995f)
+				{
+					// Grounded on a slope (intersection corner wedges, construction ramps / kickers): the capsule clips
+					// the rising surface on the first contact, so project the remaining move along the slope and keep
+					// the bike's speed instead of stopping dead on the incline.
+					const float Remaining = FMath::Clamp(1.f - Hit.Time, 0.f, 1.f);
+					const FVector Along = Move - N * FVector::DotProduct(Move, N);
+					Move = Along * Remaining;
+					if (Move.IsNearlyZero(0.01f))
+					{
+						break;
+					}
+					++Slide;
+					continue;
+				}
+				// Flat floor contact while hopping: the analytic landing owns hop height, just stop moving down.
+				break;
+			}
+			if (N.Z < -0.6f)
+			{
+				// Ceiling: stop rising, keep sliding horizontally.
+				FVector Horiz(Move.X, Move.Y, 0.f);
+				Move = Horiz;
+				if (Move.IsNearlyZero(0.01f))
+				{
+					break;
+				}
+				++Slide;
+				continue;
+			}
+
+			bTouchedWallThisFrame = true;
+			const float GroundZNow = GetActorLocation().Z - HalfHeight;
+			if (!bInAir && TryStepUp(Move, GroundZNow))
+			{
+				break; // the curb/ramp lip was consumed; next substep continues normally
+			}
+
+			FVector N2D(N.X, N.Y, 0.f);
+			if (!N2D.Normalize())
+			{
+				break;
+			}
+			const FVector VelBefore2D(State.Velocity.X, State.Velocity.Y, 0.f);
+			const float Closing = FMath::Max(0.f, -FVector::DotProduct(VelBefore2D, N2D));
+			const float SpeedBefore = State.Velocity.Size2D();
+			const float Remaining = FMath::Clamp(1.f - Hit.Time, 0.f, 1.f);
+			if (Closing >= WallHardHitSpeed && WallContactAge > 0.10f)
+			{
+				const AActor* HitActor = Hit.GetActor();
+				UE_LOG(LogTemp, Display, TEXT("[BikeCrash] loc=%s closing=%.0f speed=%.0f actor=%s barrier=%d"),
+					*GetActorLocation().ToString(), Closing, SpeedBefore,
+					HitActor ? *HitActor->GetName() : TEXT("none"),
+					(HitActor && HitActor->ActorHasTag(FName(TEXT("CollisionBarrier")))) ? 1 : 0);
+			}
+			ResolveWallContact(N2D, Closing, SpeedBefore, Hit.ImpactPoint, WallContactAge > 0.10f);
+
+			// Continue the rest of this substep along the wall with the projected velocity.
+			const FVector NewHoriz(State.Velocity.X, State.Velocity.Y, 0.f);
+			Move = NewHoriz * (SubDt * Remaining) + FVector(0.f, 0.f, Move.Z * Remaining);
+			++Slide;
+			if (Move.SizeSquared() < 0.01f)
+			{
+				break;
+			}
+		}
+	}
+
+	if (!bTouchedWallThisFrame)
+	{
+		WallContactAge += Dt;
+	}
+}
+
+void ASignatureBikePawn::UpdateGroundFollow(float Dt)
+{
+	if (bInAir || !Capsule)
+	{
+		return;
+	}
+	UWorld* W = GetWorld();
+	if (!W)
+	{
+		return;
+	}
+	const float HalfHeight = kCapsuleHalfHeight;
+	const FVector Loc = GetActorLocation();
+	const float GroundZ = Loc.Z - HalfHeight;
+	const float Rise = FMath::Max(0.5f, GroundFollowRise);
+	const float Drop = FMath::Max(4.f, GroundFollowDrop);
+	FHitResult FloorHit;
+	const FVector Start = Loc + FVector(0.f, 0.f, Rise);
+	const FVector End = Loc - FVector(0.f, 0.f, Drop);
+	if (!SweepBikeCapsule(Start, End, FloorHit, TEXT("BikeGroundSweep")))
+	{
+		return;
+	}
+	if (FloorHit.bStartPenetrating || FloorHit.ImpactNormal.Z < 0.6f)
+	{
+		return;
+	}
+	const float FloorZ = FloorHit.ImpactPoint.Z;
+	const float FloorRise = FloorZ - GroundZ;
+	// Small rises are ramps/slopes. A real step is handled by TryStepUp so we never teleport up a curb/wall.
+	if (FloorRise > Rise + 0.6f || FloorRise < -Drop - 1.f)
+	{
+		return;
+	}
+	const float TargetZ = FloorZ + HalfHeight + 0.2f;
+	const float DeltaZ = TargetZ - Loc.Z;
+	if (FMath::Abs(DeltaZ) <= 0.2f)
+	{
+		return;
+	}
+	if (FMath::Abs(DeltaZ) > 1.5f)
+	{
+		bSkidMarkHasPrev = false;
+		bCarveMarkHasPrev = false;
+	}
+	if (DeltaZ < -3.f)
+	{
+		ShakeTrauma = FMath::Min(1.f, ShakeTrauma + 0.015f);
+	}
+	const float Response = (DeltaZ > 0.f) ? 30.f : 22.f;
+	const float NewZ = FMath::FInterpTo(Loc.Z, TargetZ, Dt, Response);
+	SetActorLocation(FVector(Loc.X, Loc.Y, NewZ), false, nullptr, ETeleportType::TeleportPhysics);
+}
+
 void ASignatureBikePawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	// Web start gate: hold the rider on the front hero pose until the title card is signed.
+	if (const UWorld* GateWorld = GetWorld())
+	{
+		if (const ASignatureGameMode* GM = Cast<ASignatureGameMode>(GateWorld->GetAuthGameMode()))
+		{
+			if (!GM->IsRideStarted())
+			{
+				return;
+			}
+		}
+	}
 	const float Dt = FMath::Clamp(DeltaSeconds, 0.f, 0.05f);
 	TrafficHitCooldown = FMath::Max(0.f, TrafficHitCooldown - Dt);
+	WallFxCooldown = FMath::Max(0.f, WallFxCooldown - Dt);
+	WallRubCooldown = FMath::Max(0.f, WallRubCooldown - Dt);
 	APlayerController* PC = Cast<APlayerController>(GetController());
 
 	float Throttle = 0.f;
@@ -1552,11 +2507,18 @@ void ASignatureBikePawn::Tick(float DeltaSeconds)
 	bool bBrake = false;
 	bool bSkidKey = false;
 	bool bPivotKey = false;
-	bool bCamKey = false;
 	bool bResetKey = false;
 	bool bTelemetryKey = false;
 
-	if (bSelfTest)
+	if (bCurbTest)
+	{
+		RunCurbTestInput(Dt, Throttle, SteerInput, bBrake, bSkidKey, bPivotKey);
+	}
+	else if (bRampTest)
+	{
+		RunRampTestInput(Dt, Throttle, SteerInput, bBrake, bSkidKey, bPivotKey);
+	}
+	else if (bSelfTest)
 	{
 		RunSelfTestInput(Dt, Throttle, SteerInput, bBrake, bSkidKey, bPivotKey);
 	}
@@ -1604,17 +2566,11 @@ void ASignatureBikePawn::Tick(float DeltaSeconds)
 		bPrevSpaceKey = bSpaceNow;
 		const bool bSpaceSkid = bSpaceNow && !bHopConsumeSpace && SpaceHoldTime >= SpaceSkidHoldDelay;
 		bSkidKey = bShiftOrMouse || bSpaceSkid;
-		bPivotKey = PC->IsInputKeyDown(EKeys::Q);
-		bCamKey = PC->IsInputKeyDown(EKeys::C);
+		// Q pivot and C camera-toggle are intentionally not bound; the ride stays third-person.
+		bPivotKey = false;
 		bResetKey = PC->IsInputKeyDown(EKeys::R);
 		bTelemetryKey = PC->IsInputKeyDown(EKeys::T);
 
-		if (bCamKey && !bPrevCamKey)
-		{
-			bFirstPerson = !bFirstPerson;
-			bIntroActive = false;
-		}
-		bPrevCamKey = bCamKey;
 		if (bResetKey && !bPrevResetKey)
 		{
 			ResetRide();
@@ -1727,7 +2683,15 @@ void ASignatureBikePawn::Tick(float DeltaSeconds)
 		const float BoostScale = FMath::Clamp(State.LastExitBoost / FMath::Max(Tuning.SkidExitBoost, 1.f), 1.f, 2.6f);
 		FovPop = FMath::Max(FovPop, FovExitPop * BoostScale);
 		ShakeTrauma = FMath::Min(1.f, ShakeTrauma + ShakeDriftExit * FMath::Min(BoostScale, 2.f));
-		SpeedLineBurst = FMath::Max(SpeedLineBurst, State.bPerfectExitFired ? 1.15f : (State.SkidChain >= 2 ? 0.85f : 0.6f));
+		// Keep the white speed-line flash for PERFECT or chained exits only; an ordinary drift exit earns none.
+		if (State.bPerfectExitFired)
+		{
+			SpeedLineBurst = FMath::Max(SpeedLineBurst, 0.6f);
+		}
+		else if (State.SkidChain >= 2)
+		{
+			SpeedLineBurst = FMath::Max(SpeedLineBurst, 0.38f);
+		}
 		PlayOneShot(ExitWhooshSound,
 			ExitWhooshVolume * FMath::Clamp(0.85f + 0.15f * (BoostScale - 1.f), 0.85f, 1.25f) * (State.bPerfectExitFired ? 1.08f : 1.f),
 			0.96f + 0.04f * (BoostScale - 1.f) + (State.bPerfectExitFired ? 0.04f : 0.f));
@@ -1768,112 +2732,13 @@ void ASignatureBikePawn::Tick(float DeltaSeconds)
 	bWasSkidding = State.bSkidding;
 	bWasPivoting = State.bPivoting;
 
-	// ---------------- face the heading, then move + collide
+	// ---------------- face the heading, then move + collide (substepped slide + step-up) + ground follow
 	SetActorRotation(FRotator(0.f, State.HeadingYaw, 0.f));
-	FHitResult Hit;
-	FVector Velocity = State.Velocity;
-	AddActorWorldOffset(Velocity * Dt + FVector(0.f, 0.f, VerticalDelta), true, &Hit);
-	if (Hit.bBlockingHit && Hit.ImpactNormal.Z > 0.6f)
-	{
-		// floor contact (rare here: the hop height is integrated analytically) - make sure we are grounded
-		if (bInAir)
-		{
-			bInAir = false;
-			HopOffset = 0.f;
-			VerticalVel = 0.f;
-			State.bAirborne = false;
-		}
-	}
-	else if (Hit.bBlockingHit && Hit.ImpactNormal.Z < -0.6f)
-	{
-		// ceiling: stop rising, keep falling
-		VerticalVel = FMath::Min(VerticalVel, 0.f);
-	}
-	else if (Hit.bBlockingHit)
-	{
-		// low curb / step (<= 24 cm above the current floor): climb onto it instead of bouncing off
-		bool bSteppedUp = false;
-		const FVector LocNow = GetActorLocation();
-		const float GroundZNow = LocNow.Z - kCapsuleHalfHeight;
-		if (!bInAir && Hit.ImpactPoint.Z <= GroundZNow + 24.f && Hit.ImpactPoint.Z >= GroundZNow - 5.f && GetWorld())
-		{
-			FVector Dir2D = Velocity;
-			Dir2D.Z = 0.f;
-			if (Dir2D.Normalize())
-			{
-				const FVector Probe(LocNow.X + Dir2D.X * 42.f, LocNow.Y + Dir2D.Y * 42.f, 0.f);
-				FHitResult StepHit;
-				FCollisionQueryParams StepParams(SCENE_QUERY_STAT(BikeCurbStep), false, this);
-				if (GetWorld()->LineTraceSingleByChannel(StepHit, FVector(Probe.X, Probe.Y, LocNow.Z + 30.f),
-					FVector(Probe.X, Probe.Y, LocNow.Z - 90.f), ECC_WorldStatic, StepParams))
-				{
-					const float StepZ = StepHit.ImpactPoint.Z;
-					if (StepZ > GroundZNow + 1.f && StepZ <= GroundZNow + 24.f)
-					{
-						SetActorLocation(FVector(Probe.X, Probe.Y, StepZ + kCapsuleHalfHeight + 0.2f), false, nullptr, ETeleportType::TeleportPhysics);
-						bSteppedUp = true;
-					}
-				}
-			}
-		}
-		if (!bSteppedUp)
-		{
-			FVector N2D(Hit.ImpactNormal.X, Hit.ImpactNormal.Y, 0.f);
-			N2D.Normalize();
-			const float Into = FVector::DotProduct(Velocity, N2D);
-			const float SpeedBefore = Velocity.Size2D();
-			if (Into < 0.f)
-			{
-				Velocity -= N2D * (Into * 1.04f);
-			}
-			Velocity *= 0.86f;
-			const float V2 = Velocity.Size2D();
-			float NewYaw = State.HeadingYaw;
-			if (V2 > 40.f)
-			{
-				// nudge the heading toward the slide direction so you glance off instead of sticking
-				const float SlideYaw = Velocity.Rotation().Yaw;
-				NewYaw = State.HeadingYaw + FMath::FindDeltaAngleDegrees(State.HeadingYaw, SlideYaw) * 0.5f;
-			}
-			SignatureBike::SyncAfterCollision(State, NewYaw, Velocity);
-			SetActorRotation(FRotator(0.f, State.HeadingYaw, 0.f));
-			if (SpeedBefore > 250.f)
-			{
-				ShakeTrauma = FMath::Min(1.f, ShakeTrauma + ShakeCollisionScale * FMath::Clamp(FMath::Abs(Into) / 1900.f, 0.05f, 0.6f));
-			}
-			AddActorWorldOffset(N2D * FMath::Max(1.5f, Hit.PenetrationDepth), false, nullptr, ETeleportType::TeleportPhysics);
-		}
-	}
+	MoveWithCollision(Dt, VerticalDelta);
+	UpdateGroundFollow(Dt);
 
-	// ---------------- ground follow: climb 15 cm curbs / step down from sidewalks smoothly
-	if (!bInAir)
-	{
-		if (UWorld* W = GetWorld())
-		{
-			const FVector Loc = GetActorLocation();
-			const float GroundZ = Loc.Z - kCapsuleHalfHeight;
-			FHitResult FloorHit;
-			FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(BikeGroundFollow), false, this);
-			if (W->LineTraceSingleByChannel(FloorHit, FVector(Loc.X, Loc.Y, GroundZ + 45.f), FVector(Loc.X, Loc.Y, GroundZ - 90.f), ECC_WorldStatic, FloorParams))
-			{
-				// only ever step UP by a curb (<= 26 cm); never teleport onto a car roof / obstacle top
-				const float FloorZ = FloorHit.ImpactPoint.Z;
-				if (FloorZ <= GroundZ + 26.f)
-				{
-					const float TargetZ = FloorZ + kCapsuleHalfHeight + 0.2f;
-					const float DeltaZ = TargetZ - Loc.Z;
-					if (FMath::Abs(DeltaZ) > 0.25f)
-					{
-						FVector NewLoc = Loc;
-						NewLoc.Z = (DeltaZ > 0.f) ? FMath::FInterpTo(Loc.Z, TargetZ, Dt, 28.f) : TargetZ;
-						SetActorLocation(NewLoc, false, nullptr, ETeleportType::TeleportPhysics);
-					}
-				}
-			}
-		}
-	}
-
-	// ---------------- pickups & pothole hazards
+	// ---------------- golden drift halos + pickups & pothole hazards
+	UpdateHalos(Dt);
 	UpdateGameplayPickups(Dt);
 
 	// ---------------- visuals & feedback

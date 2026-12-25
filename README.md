@@ -23,4 +23,5 @@ Private source and content repository for **Signature Required**, a browser-play
 - `signature-required-blend/tools/ue/WEB_BUILD.md` — Wasm build, staging, hosting rules, and browser verification.
 - `signature-required-blend/tools/ue/BIKE_FEEL.md` — handling, scoring, HUD, and current city-map/traffic notes.
 - `signature-required-blend/tools/ue/run_bike_tests.sh` — compile the editor module and run handling/smoke tests.
-- `signature-required-blend/tools/ue/make_city_map.py` — current `Lvl_City` map builder (to be replaced by the cloverleaf builder).
+- `signature-required-blend/tools/ue/make_city_map.py` — current `Lvl_City` map builder (full facade rows, dead-end paint covers, collision-only building shells).
+- `signature-required-blend/game/kit/roads/scripts/build_dead_end_cover.py` + `tools/ue/import_dead_end_cover.py` — Blender source and import for the 12×6 m dead-end asphalt cover.

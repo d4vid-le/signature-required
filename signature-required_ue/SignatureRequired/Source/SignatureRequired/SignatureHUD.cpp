@@ -26,7 +26,7 @@ void ASignatureHUD::PushPopup(const FString& Text, const FLinearColor& Color, fl
 	P.Color = Color;
 	P.Scale = Scale;
 	Popups.Add(P);
-	while (Popups.Num() > 6)
+	while (Popups.Num() > 5)
 	{
 		Popups.RemoveAt(0);
 	}
@@ -106,7 +106,7 @@ void ASignatureHUD::DrawHUD()
 		const FLinearColor NumCol = FMath::Lerp(kWhite, kGold, FMath::Clamp(ScorePulse * 1.2f, 0.f, 1.f));
 		DrawTextShadow(Num, Cx - Nw * 0.5f, NumY, Large, NumCol, NumScale);
 
-		const FString Cans = FString::Printf(TEXT("ARIZONA CAN  x%d"), Bike->ArizonaCansCollected);
+		const FString Cans = FString::Printf(TEXT("ARIZONA CAN  x%d    HALO  x%d"), Bike->ArizonaCansCollected, Bike->HalosCollected);
 		const float CanScale = 0.95f * S;
 		const float Cw = TextWidth(Cans, Small, CanScale);
 		DrawTextShadow(Cans, Cx - Cw * 0.5f, NumY + nh + 6.f * S, Small, kDim, CanScale);
@@ -149,7 +149,7 @@ void ASignatureHUD::DrawHUD()
 		DrawKey(TEXT("SPACE"), X0, SpaceY, RowW, SpaceH, Bike->bKeySpace);
 
 		// small secondary controls line under the key cluster
-		const FString Sub = TEXT("SHIFT / X / MMB skid   Q pivot   C cam   R reset");
+		const FString Sub = TEXT("SHIFT / X / MMB skid   R reset");
 		const float SubScale = 0.86f * S;
 		DrawTextShadow(Sub, X0, SpaceY + SpaceH + 9.f * S, Small, FLinearColor(kDim.R, kDim.G, kDim.B, 0.62f), SubScale);
 	}
@@ -214,6 +214,13 @@ void ASignatureHUD::DrawHUD()
 		{
 			const FString SpdStr = FString::Printf(TEXT("%d km/h"), FMath::RoundToInt(FMath::Abs(St.Speed) * 0.036f));
 			DrawTextShadow(SpdStr, Ix, StatusY + 22.f * S, Small, FLinearColor(0.90f, 0.92f, 0.96f, 0.88f), 1.05f * S);
+			// sustained pedalling momentum: show the unlocked sprint percentage while it is building / held
+			if (St.PedalMomentum > 0.02f)
+			{
+				const float ExtraPct = St.PedalMomentum * (FMath::Max(1.f, T.PedalTopSpeedFactor) - 1.f) * 100.f;
+				const FString MomStr = FString::Printf(TEXT("PEDAL +%.0f%%"), ExtraPct);
+				DrawTextShadow(MomStr, Ix, StatusY + 39.f * S, Tiny, FLinearColor(kGold.R, kGold.G, kGold.B, 0.85f), 0.95f * S);
+			}
 		}
 
 		// two vertical bars on the right side: yellow drift bar (left) + white speed bar (right)
@@ -253,11 +260,17 @@ void ASignatureHUD::DrawHUD()
 			DrawRect(DriftCol, DriftX, BarBot - BarH * DriftFill, BarW, BarH * DriftFill);
 		}
 
-		// speed fill: white
-		const float SpeedFill = FMath::Clamp(FMath::Abs(St.Speed) / FMath::Max(T.MaxSpeed, 1.f), 0.f, 1.f);
+		// speed fill: white, scaled to the sprint ceiling; a thin gold tick marks the cruise (no-momentum) top
+		const float SprintTop = FMath::Max(T.MaxSpeed * FMath::Max(1.f, T.PedalTopSpeedFactor), 1.f);
+		const float CruiseFrac = FMath::Clamp(T.MaxSpeed / SprintTop, 0.f, 1.f);
+		DrawRect(FLinearColor(kGold.R, kGold.G, kGold.B, 0.42f), SpeedX, BarBot - BarH * CruiseFrac, BarW, 1.5f * S);
+		const float SpeedFill = FMath::Clamp(FMath::Abs(St.Speed) / SprintTop, 0.f, 1.f);
 		if (SpeedFill > 0.f)
 		{
-			DrawRect(FLinearColor(0.90f, 0.92f, 0.96f, 0.92f), SpeedX, BarBot - BarH * SpeedFill, BarW, BarH * SpeedFill);
+			const FLinearColor SpeedCol = St.Speed > T.MaxSpeed * 1.005f
+				? FLinearColor(1.f, 0.87f, 0.52f, 0.96f)
+				: FLinearColor(0.90f, 0.92f, 0.96f, 0.92f);
+			DrawRect(SpeedCol, SpeedX, BarBot - BarH * SpeedFill, BarW, BarH * SpeedFill);
 		}
 
 		// bottom-left: DRIFT label + pending points
@@ -267,7 +280,8 @@ void ASignatureHUD::DrawHUD()
 	}
 
 	// =====================================================================================
-	// CENTRE: rising score popups
+	// RIGHT FEED: event/score feedback tucked underneath the speed + drift panel.
+	// The centre of the screen stays clear while riding; newest entries sit at the top.
 	// =====================================================================================
 	for (int32 i = Popups.Num() - 1; i >= 0; --i)
 	{
@@ -277,19 +291,40 @@ void ASignatureHUD::DrawHUD()
 			Popups.RemoveAt(i);
 		}
 	}
-	for (int32 i = 0; i < Popups.Num(); ++i)
 	{
-		const FSignatureHudPopup& P = Popups[i];
-		const float T = FMath::Clamp(P.Age / P.Duration, 0.f, 1.f);
-		const float Alpha = T < 0.12f ? T / 0.12f : (T > 0.62f ? FMath::Max(0.f, (1.f - T) / 0.38f) : 1.f);
-		const float Sc = (1.85f + 0.32f * (1.f - T)) * P.Scale * S;
-		float tw = 0.f, th = 0.f;
-		GetTextSize(P.Text, tw, th, Large, Sc);
-		const float X = (W - tw) * 0.5f;
-		const float Rise = (1.f - FMath::Pow(1.f - T, 2.2f)) * 38.f * S;
-		const float Y = H * 0.30f + i * 44.f * S - Rise;
-		FLinearColor C = P.Color;
-		C.A = Alpha;
-		DrawTextShadow(P.Text, X, Y, Large, C, Sc);
+		// matches the top-right drift/speed plate: top = Margin, height = 400 * S
+		const float FeedTop = Margin + 400.f * S + 14.f * S;
+		const float RowH = 24.f * S;
+		const float RightEdge = W - Margin;
+		int32 Row = 0;
+		for (int32 i = Popups.Num() - 1; i >= 0 && Row < 4; --i)
+		{
+			const FSignatureHudPopup& P = Popups[i];
+			const float T = FMath::Clamp(P.Age / FMath::Max(P.Duration, 0.01f), 0.f, 1.f);
+			// Quick ease-in, hold, then fade the last third.
+			const float In = FMath::Clamp(P.Age / 0.12f, 0.f, 1.f);
+			const float Out = T < 0.66f ? 1.f : FMath::Max(0.f, (1.f - T) / 0.34f);
+			const float Alpha = In * Out;
+			const float Slide = (1.f - In) * 12.f * S;
+			const float FontScale = FMath::Clamp(P.Scale, 0.82f, 1.12f) * 0.95f * S;
+			float tw = 0.f, th = 0.f;
+			GetTextSize(P.Text, tw, th, Medium, FontScale);
+			// Keep long lines from running across the screen; shrink to a sane max width.
+			const float MaxW = 260.f * S;
+			float Fit = 1.f;
+			if (tw > MaxW && tw > 1.f)
+			{
+				Fit = MaxW / tw;
+				GetTextSize(P.Text, tw, th, Medium, FontScale * Fit);
+			}
+			const float X = RightEdge - tw + Slide;
+			const float Y = FeedTop + Row * RowH;
+			FLinearColor C = P.Color;
+			C.A = Alpha;
+			// small accent tick to the left of the line, matching the message colour
+			DrawRect(FLinearColor(C.R, C.G, C.B, C.A * 0.85f), X - 8.f * S, Y + 3.f * S, 2.f * S, FMath::Max(8.f * S, th - 3.f * S));
+			DrawTextShadow(P.Text, X, Y, Medium, C, FontScale * Fit);
+			++Row;
+		}
 	}
 }

@@ -58,10 +58,11 @@ private:
 	float PoliceCooldown = 0.f;
 	float PoliceCaughtTimer = 0.f;
 
-	void BuildPath(FSignatureTrafficPath& Out, int32 Direction);
+	void BuildPath(FSignatureTrafficPath& Out, bool bReverse);
+	float FindNearestS(const FSignatureTrafficPath& P, const FVector2D& WorldXY) const;
 	USceneComponent* BuildVehicleRoot(const FString& Kind);
 	void AddVehicle(const FString& Kind, int32 Direction, float StartCm, float SpeedCmPerSec);
-	void AddPolice();
+	void AddPolice(float StartCm);
 	void Evaluate(const FSignatureTrafficPath& Path, float S, FVector2D& OutPos, float& OutYawDeg) const;
 	void UpdatePolice(float Dt, class ASignatureBikePawn* Bike);
 	bool HasLineOfSight(const FVector& From, const FVector& To, const AActor* IgnoreA, const AActor* IgnoreB) const;

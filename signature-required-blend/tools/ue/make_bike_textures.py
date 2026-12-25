@@ -3,6 +3,8 @@
 
   fx_src/speed_lines.png  - 512x512 radial speed-line mask (white streaks on black, opaque alpha)
                             used by M_SpeedLines (RGB = streak mask, sampled as the opacity).
+  fx_src/halo_ring.png    - 512x512 marbled golden ring mask (white ring strokes on black, opaque alpha)
+                            used by M_Halo (RGB = ring mask, sampled as the opacity).
 
 Run: python3 make_bike_textures.py
 """
@@ -91,5 +93,48 @@ def make_speed_lines():
     write_png_rgba(os.path.join(OUT_DIR, "speed_lines.png"), N, N, rows)
 
 
+def smoothstep(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def make_halo_ring():
+    N = 512
+    r_in = 0.64
+    r_out = 0.92
+    rows = []
+    for y in range(N):
+        row = bytearray()
+        for x in range(N):
+            dx = (x + 0.5) / N - 0.5
+            dy = (y + 0.5) / N - 0.5
+            r = math.sqrt(dx * dx + dy * dy) * 2.0
+            ang = math.atan2(dy, dx)
+            v = 0.0
+            if r_in <= r <= r_out:
+                t = (r - r_in) / (r_out - r_in)
+                edge = smoothstep(r_in, r_in + 0.04, r) * (1.0 - smoothstep(r_out - 0.04, r_out, r))
+                # marbled, brushed strokes running around the band (like hand-painted gold)
+                s1 = 0.5 + 0.5 * math.sin(ang * 6.0 + t * 10.0 + 1.4 * math.sin(ang * 3.0 + 0.6))
+                s2 = 0.5 + 0.5 * math.sin(ang * 11.0 - t * 16.0 + 1.9 * math.sin(ang * 2.0 + 1.7) + 0.8)
+                s3 = 0.5 + 0.5 * math.sin(ang * 3.0 + t * 5.0 + 2.4 * math.sin(ang * 5.0 + 2.1))
+                patt = 0.45 * s1 + 0.33 * s2 + 0.22 * s3
+                rim = math.exp(-((t - 0.13) / 0.09) ** 2) + math.exp(-((t - 0.87) / 0.08) ** 2)
+                body = edge * (0.30 + 0.62 * (patt ** 1.5) + 0.20 * min(1.0, rim))
+                v = max(v, max(0.0, min(1.0, body)))
+            # soft outer / inner halo glow
+            if r >= r_out - 0.02:
+                v = max(v, 0.22 * math.exp(-((r - r_out) / 0.055) ** 2))
+            if r <= r_in + 0.02:
+                v = max(v, 0.10 * math.exp(-((r - r_in) / 0.07) ** 2))
+            # fade anything near the square corners
+            v *= 1.0 - smoothstep(1.14, 1.38, r)
+            vv = int(255.0 * max(0.0, min(1.0, v)))
+            row += bytes((vv, vv, vv, 255))
+        rows.append(row)
+    write_png_rgba(os.path.join(OUT_DIR, "halo_ring.png"), N, N, rows)
+
+
 if __name__ == "__main__":
     make_speed_lines()
+    make_halo_ring()

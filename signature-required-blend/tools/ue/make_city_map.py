@@ -1,19 +1,27 @@
-"""Build Lvl_City: a 2x3-block Manhattan-style courier loop (288 m lap) from the road kit + City assets.
+"""Build Lvl_City: a 5-loop quincunx ("5" on a die) Manhattan-style courier map from the road kit + City assets.
 
 Run headless:
   UnrealEditor-Cmd SignatureRequired.uproject -run=pythonscript -script=tools/ue/make_city_map.py -unattended -nosplash -nullrhi -nopause
 
-Layout (metres, UE world X/Y; loop road centre lines at x=0/72, y=0/72):
-  - 4x SM_Road_Intersection_24x24 at the corners (0,0) (72,0) (72,72) (0,72)
-  - 2 straights per side (24 m each) -> 288 m lap; one-way loop: bottom +X, right +Y, top -X, left -Y
-  - two-way street: double-white centre line, player spawns and rides down the middle; moving traffic both ways
-    (C++ ASignatureTraffic drives CCW inner lane / CW outer lane); parking lane (+4.7 m local X) on the outside
-  - 1 straight + 2 sidewalks continuing outwards from each outward intersection arm (cross-street stubs)
-  - inner block (52x52 m) lined with brownstones / classic home rows / towers; outer ring behind the sidewalk
-  - 8 Arizona can pickups + 8 pothole decals along the street centre / lanes + 4 green trash cans + traffic
+Layout (metres, world origin at the centre of the map):
+  - 4x4 intersection grid at x,y in {-108, -36, 36, 108} (16 intersections, 24x24 m each)
+  - 5 loops (72 m pitch): centres (-72,-72) (72,-72) (0,0) (-72,72) (72,72); corner loops share one
+    intersection with the centre loop -> 40 straights (2 per side), 80 sidewalk straights, 288 m per loop
+  - 9 city blocks (72x72 m cells): the 5 loop interiors + the 4 edge-middle cells (solid infill blocks) so the
+    map is a continuous 3x3 city; building rows line every cell edge, outer ring rows/caps/back towers close
+    the horizon, ground slab + fog blend the far edge
+  - outer perimeter ring: square loop at +-180 m (1440 m perimeter, 4 corner + 8 junction intersections) tied
+    into the quincunx by 8 connector avenues from the boundary edge-middle intersections; perimeter building
+    rows line both sides of the ring and connectors, caps/corner towers close all outward arms, skyline towers
+    sit beyond the ring, bigger fog
+  - two-way streets (Straight_B, double-white centre line); the rider spawns in the middle of the centre loop's
+    east side; C++ ASignatureTraffic runs two-way traffic + the police pursuit around the quincunx + outer ring tour
+  - 24 Arizona can pickups, 20 pothole decals, green trash cans, street/ traffic lights, hydrants, bins,
+    parked cars, roof water towers.
 """
 import math
 import os
+import random
 import traceback
 import unreal
 
@@ -32,6 +40,13 @@ TILE_MESH = ROOT + "/Roads/{0}/StaticMeshes/{0}"
 CITY = ROOT + "/City"
 MATS = CITY + "/Mats"
 PROPS = ROOT + "/Props/CityProps"
+CITYKIT = ROOT + "/CityKit"
+VEH_ROOT = CITY + "/VehiclesV2"
+
+
+def ck_mesh(cat, name):
+    return "%s/%s/%s/StaticMeshes/%s" % (CITYKIT, cat, name, name)
+
 
 MESH_CACHE = {}
 
@@ -78,12 +93,12 @@ GROUPS = {
         "jg_001_Building3_0", "jg_002_Construction_0", "jg_003_Walls_0",
         "jg_004_Building1_0", "jg_005_Fence_Trimsheet_0", "jg_006_Building2_0"]),
     "tower": [CITY + "/Buildings/ny_buildings_set/StaticMeshes/Object_4"],
-    "taxi": parts(CITY + "/Vehicles/taxi_checker", ["Object_4", "Object_6", "Object_8", "Object_10", "Object_12"]),
-    "boxtruck": parts(CITY + "/Vehicles/box_truck", ["Truck_TruckMt_0", "Truck_glassmt_0"]),
-    "bus": [CITY + "/Vehicles/city_bus/StaticMeshes/city_bus"],
-    "car_green": parts(CITY + "/Vehicles/car_pack", ["Object_4", "Object_6", "Object_8", "Object_10", "Object_12"]),
-    "car_police": parts(CITY + "/Vehicles/car_pack", ["Object_14", "Object_16", "Object_18", "Object_20", "Object_22"]),
-    "car_van": parts(CITY + "/Vehicles/car_pack", ["Object_24", "Object_26", "Object_28", "Object_30", "Object_32", "Object_34"]),
+    "taxi": [VEH_ROOT + "/taxi/StaticMeshes/taxi"],
+    "boxtruck": [VEH_ROOT + "/box_truck/StaticMeshes/box_truck"],
+    "bus": [VEH_ROOT + "/city_bus/StaticMeshes/city_bus"],
+    "car_green": [VEH_ROOT + "/sedan/StaticMeshes/sedan"],
+    "car_police": [VEH_ROOT + "/police/StaticMeshes/police"],
+    "car_van": [VEH_ROOT + "/van/StaticMeshes/van"],
     "watertower": parts(CITY + "/Streetscape/water_tower", [
         "Water_tower_Water_tower_0", "Water_tower_001_Water_tower_0", "Water_tower_002_Water_tower_0",
         "Water_tower_003_Water_tower_0", "Water_tower_004_Water_tower_0", "Water_tower_005_Water_tower_0",
@@ -122,36 +137,54 @@ FACADE = {
 
 
 # ---------------------------------------------------------------------------------------------
-def setup():
-    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+# Layout constants (metres)
+# ---------------------------------------------------------------------------------------------
+GRID = (-108.0, -36.0, 36.0, 108.0)
+LOOPS = [(-72.0, -72.0), (72.0, -72.0), (0.0, 0.0), (-72.0, 72.0), (72.0, 72.0)]
+# Outer perimeter ring (square loop at +-180 m, 1440 m perimeter) tied into the quincunx by 8 connector
+# avenues from the boundary edge-middle intersections.
+RING = 180.0
+RING_CORNERS = [(-RING, -RING), (RING, -RING), (RING, RING), (-RING, RING)]
+RING_JUNCTIONS = [(-36.0, -RING), (36.0, -RING), (RING, -36.0), (RING, 36.0),
+                  (36.0, RING), (-36.0, RING), (-RING, 36.0), (-RING, -36.0)]
+RING_RUNS = [
+    ((-180.0, -180.0), (-36.0, -180.0), 270.0), ((-36.0, -180.0), (36.0, -180.0), 270.0), ((36.0, -180.0), (180.0, -180.0), 270.0),
+    ((180.0, -180.0), (180.0, -36.0), 0.0), ((180.0, -36.0), (180.0, 36.0), 0.0), ((180.0, 36.0), (180.0, 180.0), 0.0),
+    ((180.0, 180.0), (36.0, 180.0), 90.0), ((36.0, 180.0), (-36.0, 180.0), 90.0), ((-36.0, 180.0), (-180.0, 180.0), 90.0),
+    ((-180.0, 180.0), (-180.0, 36.0), 180.0), ((-180.0, 36.0), (-180.0, -36.0), 180.0), ((-180.0, -36.0), (-180.0, -180.0), 180.0),
+]
+CONNECTOR_RUNS = [
+    ((-36.0, -108.0), (-36.0, -180.0), 180.0), ((36.0, -108.0), (36.0, -180.0), 180.0),
+    ((-36.0, 108.0), (-36.0, 180.0), 0.0), ((36.0, 108.0), (36.0, 180.0), 0.0),
+    ((-108.0, 36.0), (-180.0, 36.0), 90.0), ((-108.0, -36.0), (-180.0, -36.0), 90.0),
+    ((108.0, 36.0), (180.0, 36.0), 270.0), ((108.0, -36.0), (180.0, -36.0), 270.0),
+]
+ALL_INTERSECTIONS = ([(x, y) for x in GRID for y in GRID]
+                     + RING_CORNERS + RING_JUNCTIONS)
+# Closed dead-end approaches get an asphalt cover over the generic 4-way tile's crosswalk/stop-bar paint.
+DEAD_END_COVER_MESH = "SM_Road_DeadEndCover_12x6"
+# Blender -> UE import mirrors local Y, so the cover mesh's closed arm sits at local -Y. These yaws
+# rotate that -Y arm onto the missing world direction (N=+Y, E=+X, S=-Y, W=-X).
+DEAD_END_YAW = {"N": 180.0, "E": 90.0, "S": 0.0, "W": -90.0}
+# 3x3 block cells: centre, variant, open side ("S","N","W","E" = outer edge with no road; None = all roads)
+CELLS = [
+    ((-72.0, -72.0), 0, None),
+    ((72.0, -72.0), 1, None),
+    ((0.0, 0.0), 2, None),
+    ((-72.0, 72.0), 3, None),
+    ((72.0, 72.0), 4, None),
+    ((0.0, -72.0), 5, "S"),
+    ((0.0, 72.0), 6, "N"),
+    ((-72.0, 0.0), 7, "W"),
+    ((72.0, 0.0), 8, "E"),
+]
 
-    # ground material
-    FX = unreal.MaterialEditingLibrary
-    EAL = unreal.EditorAssetLibrary
-    gpath = MATS + "/M_CityGround"
-    if not EAL.does_asset_exist(gpath):
-        mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
-            "M_CityGround", MATS, unreal.Material, unreal.MaterialFactoryNew())
-        mat.set_editor_property("material_domain", unreal.MaterialDomain.MD_SURFACE)
-        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
-        mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
-        vp = FX.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -500, 0)
-        vp.set_editor_property("default_value", unreal.LinearColor(0.13, 0.14, 0.155, 1.0))
-        FX.connect_material_property(vp, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
-        r = FX.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -400, 200)
-        r.set_editor_property("parameter_name", "Roughness")
-        r.set_editor_property("default_value", 0.95)
-        FX.connect_material_property(r, "", unreal.MaterialProperty.MP_ROUGHNESS)
-        EAL.save_loaded_asset(mat)
-    return eas, world, EAL
-
-
+# ---------------------------------------------------------------------------------------------
 EAS, WORLD, EAL = None, None, None
 SPAWN_COUNT = 0
 
 
-def spawn_part(label, mesh_path, loc_m, yaw, scale, tags=None, collision="mesh", ignore_pawn=False):
+def spawn_part(label, mesh_path, loc_m, yaw, scale, tags=None, collision="mesh"):
     global SPAWN_COUNT
     mesh = get_mesh(mesh_path)
     loc = unreal.Vector(loc_m[0] * 100.0, loc_m[1] * 100.0, loc_m[2] * 100.0)
@@ -167,99 +200,195 @@ def spawn_part(label, mesh_path, loc_m, yaw, scale, tags=None, collision="mesh",
         smc.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     elif collision == "mesh":
         smc.set_collision_enabled(unreal.CollisionEnabled.QUERY_AND_PHYSICS)
-    if ignore_pawn:
-        try:
-            smc.set_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN, unreal.CollisionResponseType.ECR_IGNORE)
-        except Exception as ex:
-            L("ignore_pawn failed: %r" % (ex,))
     SPAWN_COUNT += 1
     return a
 
 
-def spawn_tile(label, mesh_name, loc_m, yaw, ignore_pawn=False):
-    return spawn_part(label, TILE_MESH.format(mesh_name), (loc_m[0], loc_m[1], 0.0), yaw, 1.0, ignore_pawn=ignore_pawn)
+def spawn_tile(label, mesh_name, loc_m, yaw):
+    return spawn_part(label, TILE_MESH.format(mesh_name), (loc_m[0], loc_m[1], 0.0), yaw, 1.0)
+
+
+def place_prop_center(label, mesh_path, anchor_m, yaw, scale, collision="mesh", tags=None):
+    a = local_aabb(mesh_path)
+    pivot = ((a[0] + a[3]) * 0.5, (a[1] + a[4]) * 0.5, a[2])
+    rx, ry = rot2(pivot[0] * scale / 100.0, pivot[1] * scale / 100.0, yaw)
+    loc = (anchor_m[0] - rx, anchor_m[1] - ry, (anchor_m[2] if len(anchor_m) > 2 else 0.0) - pivot[2] * scale / 100.0)
+    return spawn_part(label, mesh_path, loc, yaw, scale, tags=tags, collision=collision)
 
 
 # ---------------------------------------------------------------------------------------------
-# Layout: road tiles
+# Roads: shared intersections, loop straights, sidewalks
 # ---------------------------------------------------------------------------------------------
-INTERSECTIONS = [
-    ("I_SW", (0.0, 0.0)),
-    ("I_SE", (72.0, 0.0)),
-    ("I_NE", (72.0, 72.0)),
-    ("I_NW", (0.0, 72.0)),
-]
+def _run_straights(a, b, yaw, li, sname_prefix, sid_prefix, out):
+    """Lay 24 m straight tiles between two consecutive intersections a and b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    D = math.hypot(dx, dy)
+    n = int(round((D - 24.0) / 24.0))
+    ux, uy = dx / D, dy / D
+    base = sum(1 for st in out if st[3].startswith(sid_prefix))
+    for k in range(n):
+        d = 24.0 + 24.0 * k
+        c = (a[0] + ux * d, a[1] + uy * d)
+        sid = "%s%02d" % (sid_prefix, base + k)
+        out.append((li, sname_prefix, k, sid, c, yaw))
 
-# loop straights: (id, centre, yaw, tile mesh, variant)   -- local +Y = travel direction
-LOOP_STRAIGHTS = [
-    ("S1", (24.0, 0.0), 270.0, "SM_Road_Straight_12x24_B"),
-    ("S2", (48.0, 0.0), 270.0, "SM_Road_Straight_12x24_B"),
-    ("S3", (72.0, 24.0), 0.0, "SM_Road_Straight_12x24_B"),
-    ("S4", (72.0, 48.0), 0.0, "SM_Road_Straight_12x24_B"),
-    ("S5", (48.0, 72.0), 90.0, "SM_Road_Straight_12x24_B"),
-    ("S6", (24.0, 72.0), 90.0, "SM_Road_Straight_12x24_B"),
-    ("S7", (0.0, 48.0), 180.0, "SM_Road_Straight_12x24_B"),
-    ("S8", (0.0, 24.0), 180.0, "SM_Road_Straight_12x24_B"),
-]
 
-# outward cross-street stubs: (id, centre, yaw, mesh)
-ARM_STRAIGHTS = [
-    ("A_SW_W", (-24.0, 0.0), 90.0, "SM_Road_Straight_12x24_A"),
-    ("A_SW_S", (0.0, -24.0), 0.0, "SM_Road_Straight_12x24_B"),
-    ("A_SE_S", (72.0, -24.0), 0.0, "SM_Road_Straight_12x24_A"),
-    ("A_SE_E", (96.0, 0.0), 90.0, "SM_Road_Straight_12x24_B"),
-    ("A_NE_N", (72.0, 96.0), 0.0, "SM_Road_Straight_12x24_B"),
-    ("A_NE_E", (96.0, 72.0), 90.0, "SM_Road_Straight_12x24_A"),
-    ("A_NW_N", (0.0, 96.0), 0.0, "SM_Road_Straight_12x24_A"),
-    ("A_NW_W", (-24.0, 72.0), 90.0, "SM_Road_Straight_12x24_B"),
-]
+def _road_arm_map():
+    """Connected directions for every intersection, derived from the same edges the straights use."""
+    arms = {tuple(p): set() for p in ALL_INTERSECTIONS}
+    edges = []
+    for (cx, cy) in LOOPS:
+        cs = [(cx - 36.0, cy - 36.0), (cx + 36.0, cy - 36.0), (cx + 36.0, cy + 36.0), (cx - 36.0, cy + 36.0)]
+        for i in range(4):
+            edges.append((cs[i], cs[(i + 1) % 4]))
+    for a, b, _yaw in RING_RUNS:
+        edges.append((a, b))
+    for a, b, _yaw in CONNECTOR_RUNS:
+        edges.append((a, b))
+    for a, b in edges:
+        a = tuple(a)
+        b = tuple(b)
+        if a not in arms or b not in arms:
+            continue
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        if abs(dx) >= abs(dy):
+            arms[a].add("E" if dx > 0 else "W")
+            arms[b].add("W" if dx > 0 else "E")
+        else:
+            arms[a].add("N" if dy > 0 else "S")
+            arms[b].add("S" if dy > 0 else "N")
+    return arms
 
-ALL_STRAIGHTS = LOOP_STRAIGHTS + ARM_STRAIGHTS
+
+ROAD_ARMS = _road_arm_map()
+CLOSED_ARMS = [(p, d) for p in ALL_INTERSECTIONS for d in ("N", "E", "S", "W") if d not in ROAD_ARMS[tuple(p)]]
+
+
+_CORE_MAT = None
+
+
+def _ensure_core_material():
+    """Flat charcoal material for the collision-only mass placed behind facade gaps."""
+    global _CORE_MAT
+    if _CORE_MAT is not None:
+        return _CORE_MAT
+    path = CITY + "/Mats/M_BlockCore"
+    mel = unreal.MaterialEditingLibrary
+    at = unreal.AssetToolsHelpers.get_asset_tools()
+    if EAL.does_asset_exist(path):
+        mat = unreal.load_asset(path)
+        mel.delete_all_material_expressions(mat)
+    else:
+        mat = at.create_asset("M_BlockCore", CITY + "/Mats", unreal.Material, unreal.MaterialFactoryNew())
+    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
+    col = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -350, 0)
+    col.set_editor_property("constant", unreal.LinearColor(0.050, 0.046, 0.040, 1.0))
+    mel.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -350, 160)
+    rough.set_editor_property("r", 0.94)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    EAL.save_loaded_asset(mat)
+    _CORE_MAT = mat
+    return mat
+
+
+def spawn_blocking_mass(label, center_m, yaw, size_m, mat, tags=None, hidden=False):
+    """Backing/collision cube (Engine cube is 100 cm, so scale = size in metres). hidden = collision only."""
+    mesh = get_mesh("/Engine/BasicShapes/Cube.Cube")
+    loc = unreal.Vector(center_m[0] * 100.0, center_m[1] * 100.0, center_m[2] * 100.0)
+    rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=float(yaw))
+    a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, loc, rot)
+    a.set_actor_label(label)
+    a.set_actor_scale3d(unreal.Vector(float(size_m[0]), float(size_m[1]), float(size_m[2])))
+    smc = a.static_mesh_component
+    smc.set_static_mesh(mesh)
+    smc.set_material(0, mat)
+    smc.set_collision_profile_name("BlockAll")
+    if hidden:
+        a.set_actor_hidden_in_game(True)
+    if tags:
+        a.set_editor_property("tags", [unreal.Name(t) for t in tags])
+    global SPAWN_COUNT
+    SPAWN_COUNT += 1
+    return a
+
+
+DIR_VEC = {"N": (0.0, 1.0), "E": (1.0, 0.0), "S": (0.0, -1.0), "W": (-1.0, 0.0)}
+DIR_LETTER = {(0.0, 1.0): "N", (1.0, 0.0): "E", (0.0, -1.0): "S", (-1.0, 0.0): "W"}
+
+
+def build_dead_end_covers():
+    """Seal every closed arm: asphalt cover over the phantom crosswalk/stop-bar paint, then the sidewalk
+    apron from 12 m to the 13.5 m facade line, a corner-fill slab on two-arm corners, and a collision backstop.
+    (The end-cap buildings themselves are spawned in build_boundary_dressing.)"""
+    apron_i = 0
+    for i, ((x, y), d) in enumerate(CLOSED_ARMS):
+        dx, dy = DIR_VEC[d]
+        spawn_part("DeadEndCover_%02d_%s" % (i, d), TILE_MESH.format(DEAD_END_COVER_MESH), (x, y, 0.0),
+                   DEAD_END_YAW[d], 1.0, tags=["DeadEndCover"], collision="none")
+        # sidewalk apron: origin at the tile edge (12 m out), local -Y in UE points outward along the arm
+        spawn_part("DeadEndApron_%02d_%s" % (i, d), ck_mesh("Sidewalk", "SM_Sidewalk_DeadEnd_Apron_24x1_5"),
+                   (x + dx * 12.0, y + dy * 12.0, 0.0), DEAD_END_YAW[d], 1.0,
+                   tags=["DeadEndApron"], collision="mesh")
+        apron_i += 1
+        # Collision-only backstop just in front of the end-cap facade (13.5 m from the intersection centre).
+        spawn_blocking_mass("DeadEndBarrier_%02d_%s" % (i, d), (x + dx * 13.65, y + dy * 13.65, 4.5),
+                            DEAD_END_YAW[d], (13.0, 0.4, 9.0), _ensure_core_material(),
+                            tags=["CollisionBarrier"], hidden=True)
+    # two-arm corners: fill the 1.5 x 1.5 m notch between the two aprons
+    corner_i = 0
+    for (x, y) in ALL_INTERSECTIONS:
+        closed = [d for d in ("N", "E", "S", "W") if d not in ROAD_ARMS[tuple((x, y))]]
+        if len(closed) == 2:
+            dx = DIR_VEC[closed[0]][0] + DIR_VEC[closed[1]][0]
+            dy = DIR_VEC[closed[0]][1] + DIR_VEC[closed[1]][1]
+            corner_i += 1
+            spawn_part("DeadEndCornerFill_%02d" % corner_i, ck_mesh("Sidewalk", "SM_Sidewalk_CornerFill_2x2"),
+                       (x + dx * 12.75, y + dy * 12.75, 0.0), 0.0, 1.0, tags=["DeadEndCornerFill"], collision="mesh")
+    L("closed arms covered: %d aprons=%d cornerfills=%d" % (len(CLOSED_ARMS), apron_i, corner_i))
 
 
 def build_roads():
-    for name, c in INTERSECTIONS:
-        spawn_tile("Inter_" + name, "SM_Road_Intersection_24x24", c, 0.0, ignore_pawn=True)
-    for sid, c, yaw, mesh in ALL_STRAIGHTS:
-        spawn_tile("Road_" + sid, mesh, c, yaw)
-        # sidewalks: east local (+8,0) yaw, west local (-8,0) yaw+180
+    for i, (x, y) in enumerate(ALL_INTERSECTIONS):
+        spawn_tile("Inter_%02d" % i, "SM_Road_Intersection_24x24", (x, y), 0.0)
+
+    straights = []  # (li, side, k, id, center, yaw); li >= 0 quincunx loop, -1 ring, -2 connector
+    for li, (cx, cy) in enumerate(LOOPS):
+        side_defs = [
+            ("S", [(cx - 12.0, cy - 36.0), (cx + 12.0, cy - 36.0)], 270.0),
+            ("E", [(cx + 36.0, cy - 12.0), (cx + 36.0, cy + 12.0)], 0.0),
+            ("N", [(cx + 12.0, cy + 36.0), (cx - 12.0, cy + 36.0)], 90.0),
+            ("W", [(cx - 36.0, cy + 12.0), (cx - 36.0, cy - 12.0)], 180.0),
+        ]
+        for sname, centers, yaw in side_defs:
+            for k, c in enumerate(centers):
+                sid = "L%d%s%d" % (li, sname, k)
+                straights.append((li, sname, k, sid, c, yaw))
+
+    # outer ring straights
+    ring_sids = []
+    before = len(straights)
+    for a, b, yaw in RING_RUNS:
+        _run_straights(a, b, yaw, -1, "R", "R", straights)
+    ring_sids = [st[3] for st in straights[before:]]
+
+    # connector avenue straights
+    conn_sids = []
+    before = len(straights)
+    for a, b, yaw in CONNECTOR_RUNS:
+        _run_straights(a, b, yaw, -2, "C", "C", straights)
+    conn_sids = [st[3] for st in straights[before:]]
+
+    for li, sname, k, sid, c, yaw in straights:
+        spawn_tile("Road_" + sid, "SM_Road_Straight_12x24_B", c, yaw)
         ex, ey = local_to_world(c, yaw, 8.0, 0.0)
         wx, wy = local_to_world(c, yaw, -8.0, 0.0)
-        spawn_tile("Walk_%s_E" % sid, "SM_Sidewalk_Straight_4x24", (ex, ey), yaw, ignore_pawn=True)
-        spawn_tile("Walk_%s_W" % sid, "SM_Sidewalk_Straight_4x24", (wx, wy), yaw + 180.0, ignore_pawn=True)
-
-    # manholes: one per loop straight, on the car lanes (local x -140 or +180)
-    manholes = [
-        ("S1", -140.0, 500.0, "SM_Manhole_Cover_A"),
-        ("S2", 180.0, -400.0, "SM_Manhole_Cover_B"),
-        ("S3", -140.0, -600.0, "SM_Manhole_Cover_A"),
-        ("S4", 180.0, 500.0, "SM_Manhole_Cover_B"),
-        ("S5", -140.0, 450.0, "SM_Manhole_Cover_A"),
-        ("S6", 180.0, -350.0, "SM_Manhole_Cover_B"),
-        ("S7", -140.0, -520.0, "SM_Manhole_Cover_A"),
-        ("S8", 180.0, 600.0, "SM_Manhole_Cover_B"),
-    ]
-    ll = {s[0]: s for s in LOOP_STRAIGHTS}
-    for sid, lx, ly, mesh in manholes:
-        _, c, yaw, _ = ll[sid]
-        x, y = local_to_world(c, yaw, lx / 100.0, ly / 100.0)
-        spawn_part("Manhole_" + sid, TILE_MESH.format(mesh), (x, y, 0.0), yaw + 20.0, 1.0, collision="none")
-
-    # storm drains along the curbs near each intersection end
-    drains = [
-        ("S1", -575.0, -950.0, 180.0, "SM_StormDrain_A"),
-        ("S2", 575.0, 950.0, 0.0, "SM_StormDrain_A"),
-        ("S3", 575.0, -950.0, 0.0, "SM_StormDrain_A"),
-        ("S4", -575.0, 950.0, 180.0, "SM_StormDrain_A"),
-        ("S5", 575.0, 950.0, 0.0, "SM_StormDrain_A"),
-        ("S6", -575.0, -950.0, 180.0, "SM_StormDrain_A"),
-        ("S7", -575.0, 950.0, 180.0, "SM_StormDrain_A"),
-        ("S8", 575.0, -950.0, 0.0, "SM_StormDrain_A"),
-    ]
-    for sid, lx, ly, extra_yaw, mesh in drains:
-        _, c, yaw, _ = ll[sid]
-        x, y = local_to_world(c, yaw, lx / 100.0, ly / 100.0)
-        spawn_part("Drain_" + sid, TILE_MESH.format(mesh), (x, y, 0.0), yaw + extra_yaw, 1.0, collision="none")
+        spawn_tile("Walk_%s_E" % sid, "SM_Sidewalk_Straight_4x24", (ex, ey), yaw)
+        spawn_tile("Walk_%s_W" % sid, "SM_Sidewalk_Straight_4x24", (wx, wy), yaw + 180.0)
+    RING_SIDS.extend(ring_sids)
+    CONN_SIDS.extend(conn_sids)
+    build_dead_end_covers()
+    return straights
 
 
 # ---------------------------------------------------------------------------------------------
@@ -286,12 +415,11 @@ def place_building(kind, facade_pt, facing_deg, scale, label, z=0.0, collision="
     loc = (facade_pt[0] - rx, facade_pt[1] - ry, z - fc_local[2] * scale / 100.0)
     for i, p in enumerate(GROUPS[kind]):
         spawn_part("%s_%d" % (label, i), p, loc, yaw, scale, collision=collision)
-    BUILD_INFO[label] = deps = {
+    BUILD_INFO[label] = {
         "kind": kind, "scale": scale, "yaw": yaw, "loc": loc, "facade": facade_pt,
-        "facing": facing_deg, "z": z,
-        "mn": mn, "mx": mx,
+        "facing": facing_deg, "z": z, "mn": mn, "mx": mx,
     }
-    return deps
+    return BUILD_INFO[label]
 
 
 def place_centered(kind, center_pt, yaw, scale, label, z=0.0, collision="mesh"):
@@ -314,13 +442,12 @@ def width_of(kind, scale):
 
 
 def facade_axis_point(kind, pt, facing_deg, scale):
-    """Facade plane midpoint -> building 'center' point (used to compute roof centres)."""
+    """Facade plane midpoint -> building roof centre (used for water towers)."""
     mn, mx = aabb_for(kind)
     axis, _ = FACADE[kind]
     depth = ((mx[0] - mn[0]) if axis == "X" else (mx[1] - mn[1])) / 100.0 * scale
     height = (mx[2] - mn[2]) / 100.0 * scale
     c, s = cos_sin(facing_deg)
-    # push backwards from facade along -facing by depth/2
     cx = pt[0] - c * depth * 0.5
     cy = pt[1] - s * depth * 0.5
     return cx, cy, height
@@ -330,10 +457,7 @@ def pack_span(side_label, start_pt, along_unit, span_len, facing_deg, items, gap
     """Lay items [(kind, scale), ...] along the facade line from start_pt in direction along_unit."""
     widths = [width_of(k, s) for k, s in items]
     total = sum(widths)
-    if len(items) > 1:
-        avail = span_len - gap * (len(items) - 1)
-    else:
-        avail = span_len
+    avail = span_len - gap * (len(items) - 1) if len(items) > 1 else span_len
     if total > avail:
         f = avail / total * 0.999
         items = [(k, s * f) for k, s in items]
@@ -352,61 +476,169 @@ def pack_span(side_label, start_pt, along_unit, span_len, facing_deg, items, gap
     return out
 
 
-def build_buildings():
-    # ------------------------------------------------ inner block (10..62 x 10..62)
-    # south side: fronts at y=10, facing -Y (270 deg), span x 10..62
-    pack_span("InS", (10.0, 10.0), (1.0, 0.0), 52.0, 270.0, [("homes", 1.25), ("brown", 1.2), ("tower", 1.0)])
-    # north side: fronts at y=62, facing +Y (90 deg), span x 10..62
-    pack_span("InN", (10.0, 62.0), (1.0, 0.0), 52.0, 90.0, [("homes", 1.2), ("brown", 1.2), ("tower", 1.2)])
-    # west side: fronts at x=10, facing -X (180 deg), span y 21..51
-    pack_span("InW", (10.0, 21.0), (0.0, 1.0), 30.0, 180.0, [("homes", 1.0), ("tower", 1.25)])
-    # east side: fronts at x=62, facing +X (0 deg), span y 21..51
-    pack_span("InE", (62.0, 21.0), (0.0, 1.0), 30.0, 0.0, [("tower", 1.2), ("brown", 1.0)])
+# --- safe building sequences (brownstone's protruding fire-escape end is always buried in a neighbour) ---
+X1 = [("homes", 1.25), ("brown", 1.2), ("tower", 1.2)]
+X2 = [("homes", 1.2), ("brown", 1.25), ("tower", 1.1)]
+Y1 = [("tower", 1.25), ("brown", 1.2), ("homes", 1.25)]
+Y2 = [("tower", 1.15), ("brown", 1.25), ("homes", 1.2)]
+W_A = [("brown", 1.0), ("tower", 1.2)]
+W_B = [("brown", 1.05), ("homes", 1.1)]
+E_A = [("tower", 1.2), ("brown", 1.0)]
+E_B = [("homes", 1.1), ("brown", 1.05)]
+OPEN_S = [("homes", 1.35), ("brown", 1.3), ("tower", 1.5)]
+OPEN_N = [("tower", 1.5), ("brown", 1.3), ("homes", 1.35)]
+OPEN_W = [("brown", 1.4), ("tower", 1.7)]
+OPEN_E = [("tower", 1.7), ("brown", 1.4)]
+# Full 52 m W/E facade rows (4 items, scaled to fit by pack_span). The old 30 m rows left 11 m of bare
+# cell edge at both ends; collision was there, so corner cuts hit an invisible wall. These fill the corners
+# with real facades, and the collision shell follows them.
+W_FULL_A = W_A + [("tower", 1.15), ("brown", 1.0)]
+W_FULL_B = W_B + [("homes", 1.05), ("tower", 1.15)]
+E_FULL_A = E_A + [("homes", 1.05), ("brown", 1.0)]
+E_FULL_B = E_B + [("tower", 1.15), ("brown", 1.0)]
+OPEN_W_FULL = OPEN_W + [("brown", 1.0), ("homes", 1.05)]
+OPEN_E_FULL = OPEN_E + [("homes", 1.05), ("brown", 1.0)]
 
-    # ------------------------------------------------ outer ring (taller)
-    # south: fronts at y=-10, facing +Y (90), span x 8..64
-    pack_span("OutS", (8.0, -10.0), (1.0, 0.0), 56.0, 90.0, [("homes", 1.3), ("brown", 1.25), ("tower", 1.6)])
-    # north: fronts at y=82, facing -Y (270), span x 8..64
-    pack_span("OutN", (8.0, 82.0), (1.0, 0.0), 56.0, 270.0, [("homes", 1.3), ("brown", 1.25), ("tower", 1.7)])
-    # west: fronts at x=-10, facing +X (0), span y 8..64
-    pack_span("OutW", (-10.0, 8.0), (0.0, 1.0), 56.0, 0.0, [("homes", 1.3), ("brown", 1.25), ("tower", 1.5)])
-    # east: fronts at x=82, facing -X (180), span y 8..64
-    pack_span("OutE", (82.0, 8.0), (0.0, 1.0), 56.0, 180.0, [("homes", 1.3), ("brown", 1.25), ("tower", 1.7)])
+CELL_PATTERNS = [
+    (X1, Y1, W_A, E_A),
+    (Y1, X1, W_B, E_B),
+    (X2, Y2, W_A, E_B),
+    (Y2, X2, W_B, E_A),
+    (X1, X2, W_A, E_B),
+    (X2, Y1, W_B, E_A),
+    (Y1, X2, W_A, E_B),
+    (Y2, X1, W_B, E_A),
+    (X1, Y2, W_A, E_B),
+]
 
-    # ------------------------------------------------ corner towers (outside corners)
-    place_centered("tower", (-19.0, -19.0), 0.0, 1.9, "Corner_SW")
-    place_centered("tower", (91.0, -19.0), 90.0, 1.9, "Corner_SE")
-    # Corner_NE omitted: that far tower instance rendered with broken WebGPU geometry (thin rods)
-    place_centered("tower", (-19.0, 91.0), 90.0, 1.9, "Corner_NW")
 
-    # ------------------------------------------------ cross-street end caps (close the 8 outward arm vistas)
-    # outward arm end is 36 m from intersection centre; put the facade ~0.5 m past it facing the loop
-    endcaps = [
-        ("Cap_W1", (-36.6, 0.0), 0.0, "homes", 1.35),     # SW west arm (faces east)
-        ("Cap_S1", (0.0, -36.6), 90.0, "homes", 1.35),    # SW south arm (faces north)
-        ("Cap_S2", (72.0, -36.6), 90.0, "homes", 1.3),    # SE south arm
-        ("Cap_E1", (108.6, 0.0), 180.0, "homes", 1.35),   # SE east arm (faces west)
-        ("Cap_N1", (72.0, 108.6), 270.0, "homes", 1.35),  # NE north arm (faces south)
-        ("Cap_E2", (108.6, 72.0), 180.0, "tower", 1.5),   # NE east arm
-        ("Cap_N2", (0.0, 108.6), 270.0, "homes", 1.3),    # NW north arm
-        ("Cap_W2", (-36.6, 72.0), 0.0, "homes", 1.35),    # NW west arm
+def build_cells():
+    core_mat = _ensure_core_material()
+    for ci, ((cx, cy), variant, open_side) in enumerate(CELLS):
+        xmin, xmax = cx - 26.0, cx + 26.0
+        ymin, ymax = cy - 26.0, cy + 26.0
+        # Backing set 2.5 m behind the facade line: keeps architectural depth/porches visible, while every
+        # hole between kit parts looks into a dark party wall instead of an empty building shell.
+        spawn_blocking_mass("Cell%d_BlockCore" % ci, (cx, cy, 2.75), 0.0, (46.3, 46.3, 5.5), core_mat,
+                            tags=["BlockCore"], hidden=True)
+        # Invisible collision shell exactly on the facade line: the bike can never enter a gap or doorway.
+        for bside, bcx, bcy, bsx, bsy in (
+            ("S", cx, cy - 25.85, 52.0, 0.3), ("N", cx, cy + 25.85, 52.0, 0.3),
+            ("W", cx - 25.85, cy, 0.3, 52.0), ("E", cx + 25.85, cy, 0.3, 52.0),
+        ):
+            spawn_blocking_mass("Cell%d_BlockBarrier_%s" % (ci, bside), (bcx, bcy, 5.0), 0.0, (bsx, bsy, 10.0),
+                                core_mat, tags=["CollisionBarrier"], hidden=True)
+        s_items, n_items, w_items, e_items = CELL_PATTERNS[variant % len(CELL_PATTERNS)]
+        orig_w, orig_e = w_items, e_items
+        if open_side == "S":
+            s_items = OPEN_S
+        elif open_side == "N":
+            n_items = OPEN_N
+        w_items = OPEN_W_FULL if open_side == "W" else (W_FULL_A if orig_w is W_A else W_FULL_B)
+        e_items = OPEN_E_FULL if open_side == "E" else (E_FULL_A if orig_e is E_A else E_FULL_B)
+        base = "Cell%d" % ci
+        # S side: facing -Y (270), facade y=ymin, span xmin..xmax along +X
+        pack_span(base + "S", (xmin, ymin), (1.0, 0.0), 52.0, 270.0, s_items)
+        # N side: facing +Y (90), facade y=ymax, span xmin..xmax along +X
+        pack_span(base + "N", (xmin, ymax), (1.0, 0.0), 52.0, 90.0, n_items)
+        # W side: facing -X (180), facade x=xmin, full span y cy-26..cy+26 along +Y
+        pack_span(base + "W", (xmin, cy - 26.0), (0.0, 1.0), 52.0, 180.0, w_items)
+        # E side: facing +X (0), facade x=xmax, full span y cy-26..cy+26 along +Y
+        pack_span(base + "E", (xmax, cy - 26.0), (0.0, 1.0), 52.0, 0.0, e_items)
+        if open_side is not None:
+            # infill blocks (no loop inside): fill the interior with a mid-block tower pair so the
+            # block reads as solid city massing and the courtyard is not an empty pale lot
+            place_centered("tower", (cx - 8.5, cy), 0.0, 1.85, base + "CoreA")
+            place_centered("tower", (cx + 8.5, cy), 0.0, 1.75, base + "CoreB")
+
+    # ------------------------------------------------ outer perimeter rows along the outer loop edges
+    perim_patterns = [
+        [("brown", 1.35)], [("tower", 1.9), ("tower", 1.6)], [("brown", 1.3)], [("homes", 1.4)],
+        [("tower", 1.75), ("tower", 1.8)], [("brown", 1.32)], [("tower", 1.85), ("tower", 1.65)], [("homes", 1.35)],
+        [("brown", 1.35)], [("tower", 1.7), ("tower", 1.9)],
     ]
-    for lbl, pt, facing, kind, sc in endcaps:
-        place_building(kind, pt, facing, sc, lbl)
+    pi = 0
+    for li, sname, k, sid, c, yaw in STRAIGHTS:
+        for side in ("E", "W"):
+            local_x = 12.0 if side == "E" else -12.0
+            sx, sy = local_to_world(c, yaw, local_x, 0.0)
+            if inside_any_cell(sx, sy):
+                continue
+            # outer side -> perimeter row at building line 10 m from the road centreline, facing the road;
+            # span starts at the local -12 m edge of the straight tile
+            bx, by = local_to_world(c, yaw, 10.0 if side == "E" else -10.0, -12.0)
+            # along direction = local +Y rotated
+            ux, uy = rot2(0.0, 1.0, yaw)
+            facing = (yaw + 180.0) if side == "E" else yaw
+            items = perim_patterns[pi % len(perim_patterns)]
+            pi += 1
+            pack_span("Perim%02d" % pi, (bx, by), (ux, uy), 24.0, facing, items)
+            # Invisible collision shell on the facade line (kept collision-only so the skyline stays unchanged).
+            sgn = 1.0 if side == "E" else -1.0
+            bcx, bcy = local_to_world(c, yaw, sgn * 10.15, 0.0)
+            spawn_blocking_mass("PerimBarrier_%02d_%s" % (pi, side), (bcx, bcy, 5.0), yaw, (0.3, 24.3, 10.0),
+                                core_mat, tags=["CollisionBarrier"], hidden=True)
 
-    # ------------------------------------------------ back-row skyline towers (depth behind the outer ring)
-    sky = [
-        (8.0, -32.0, 10.0, 2.2), (42.0, -34.0, 45.0, 2.5), (76.0, -31.0, 0.0, 2.0),
-        (104.0, 8.0, 90.0, 2.2), (106.0, 42.0, 0.0, 2.6), (103.0, 76.0, 90.0, 2.1),
-        (10.0, 104.0, 0.0, 2.3), (46.0, 106.0, 30.0, 2.7), (80.0, 104.0, 0.0, 2.1),
-        (-32.0, 14.0, 45.0, 2.4), (-34.0, 50.0, 0.0, 2.2), (-31.0, 84.0, 45.0, 2.3),
-        (24.0, -50.0, 0.0, 2.8), (84.0, -50.0, 0.0, 2.4), (-48.0, 36.0, 0.0, 2.6),
-        (118.0, 36.0, 0.0, 2.5), (36.0, 118.0, 0.0, 2.7), (-46.0, 104.0, 0.0, 2.5),
-    ]
+
+
+
+def build_boundary_dressing():
+    # graph edges of the whole road network (quincunx loops + ring + connectors)
+    edges = set()
+    for (cx, cy) in LOOPS:
+        cs = [(cx - 36.0, cy - 36.0), (cx + 36.0, cy - 36.0), (cx + 36.0, cy + 36.0), (cx - 36.0, cy + 36.0)]
+        for i in range(4):
+            edges.add(tuple(sorted([cs[i], cs[(i + 1) % 4]])))
+    for a, b, _ in RING_RUNS:
+        edges.add(tuple(sorted([a, b])))
+    for a, b, _ in CONNECTOR_RUNS:
+        edges.add(tuple(sorted([a, b])))
+    used = {}
+    for a, b in edges:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ELen = math.hypot(dx, dy)
+        u = (int(round(dx / ELen)), int(round(dy / ELen)))
+        used.setdefault(a, set()).add(u)
+        used.setdefault(b, set()).add((-u[0], -u[1]))
+
+    endcap_i = 0
+    corner_i = 0
+    for (x, y) in ALL_INTERSECTIONS:
+        uds = used.get((x, y), set())
+        outward = [d for d in ((1, 0), (-1, 0), (0, 1), (0, -1)) if d not in uds]
+        # outer ring dead ends get the taller masonry block; grid dead ends the brick family
+        on_ring = (abs(abs(x) - RING) < 0.01) or (abs(abs(y) - RING) < 0.01)
+        endcap_name = "SM_Bldg_EndCap_24x12_Masonry" if on_ring else "SM_Bldg_EndCap_28x12_Brick"
+        for (ux, uy) in outward:
+            d = DIR_LETTER[(float(ux), float(uy))]
+            fx = x + ux * 13.5
+            fy = y + uy * 13.5
+            spawn_part("DeadEndEndCap_%02d_%s" % (endcap_i, d), ck_mesh("Buildings", endcap_name),
+                       (fx, fy, 0.0), DEAD_END_YAW[d], 1.0, tags=["DeadEndEndCap"], collision="mesh")
+            endcap_i += 1
+        if len(outward) == 2:
+            corner_i += 1  # corner tower removed: the two end-caps own the corner now
+
+    # back-row skyline towers beyond the outer ring
+    sky = []
+    for k, x in enumerate((-160.0, -80.0, 0.0, 80.0, 160.0)):
+        sky.append((x, -224.0 - (k % 2) * 12.0, 0.0, 1.9 + 0.15 * (k % 3)))
+        sky.append((x, 224.0 + (k % 2) * 12.0, 0.0, 2.0 + 0.15 * ((k + 1) % 3)))
+    for k, y in enumerate((-160.0, -80.0, 0.0, 80.0, 160.0)):
+        sky.append((-224.0 - (k % 2) * 12.0, y, 90.0, 2.0 + 0.15 * (k % 3)))
+        sky.append((224.0 + (k % 2) * 12.0, y, 90.0, 1.9 + 0.15 * ((k + 1) % 3)))
+    for (sx, sy) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        sky.append((sx * 220.0, sy * 220.0, 0.0, 2.4))
     for i, (x, y, yaw, sc) in enumerate(sky):
-        if i == 8:  # far tower instance glitched on WebGPU (rods/blade) - omit
-            continue
         place_centered("tower", (x, y), yaw, sc, "Sky_%02d" % i)
+    L("boundary dressing: endcaps=%d two_arm_corners=%d sky=%d" % (endcap_i, corner_i, len(sky)))
+
+
+def inside_any_cell(x, y):
+    for (cx, cy), _, _ in CELLS:
+        if abs(x - cx) <= 26.01 and abs(y - cy) <= 26.01:
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------------------------
@@ -414,93 +646,231 @@ def build_buildings():
 # ---------------------------------------------------------------------------------------------
 CAN_MESH = PROPS + "/arizona_can_merged/StaticMeshes/ArizonaCan"
 TRASH_MESH = PROPS + "/trash_can_merged/StaticMeshes/TrashCan"
+HALO_MESH = "/Engine/BasicShapes/Plane"
+HALO_MAT = ROOT + "/Bike/FX/M_Halo"
+HALO_SCALE = 3.6          # 100 cm plane -> 3.6 m ring (ring art fills ~90% of the quad)
+HALO_CENTER_Z = 1.50      # metres: lowered so the ring arcs almost into the road and you ride through it
+HALO_COUNT = 16
+HALO_CORNER_CUT = 4.6     # metres along the corner diagonal from the intersection centre
+HALO_SEED = 20261224      # deterministic "random" placement across rebuilds
+
+
+def spawn_halo(label, x_m, y_m, nx, ny):
+    """Golden drift halo: a vertical two-sided ring quad set diagonally into a corner."""
+    global SPAWN_COUNT
+    loc = unreal.Vector(x_m * 100.0, y_m * 100.0, HALO_CENTER_Z * 100.0)
+    # Plane normal is local +Z. Pitch 90 stands it vertical; the actor yaw points the
+    # plane's normal along the diagonal the rider crosses when drifting the corner.
+    yaw = math.degrees(math.atan2(ny, nx))
+    rot = unreal.Rotator(roll=0.0, pitch=90.0, yaw=yaw)
+    a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, loc, rot)
+    a.set_actor_label(label)
+    a.set_actor_scale3d(unreal.Vector(HALO_SCALE, HALO_SCALE, 1.0))
+    smc = a.static_mesh_component
+    smc.set_static_mesh(get_mesh(HALO_MESH))
+    mat = unreal.load_asset(HALO_MAT)
+    if mat is None:
+        raise RuntimeError("missing halo material " + HALO_MAT)
+    smc.set_material(0, mat)
+    smc.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.set_editor_property("tags", [unreal.Name("Halo")])
+    SPAWN_COUNT += 1
+    return a
 
 
 def build_gameplay():
-    ll = {s[0]: s for s in LOOP_STRAIGHTS}
-    # Arizona cans on the bike lane (local x -4.9 m), one per loop straight
-    cans = [
-        ("S1", 0.2, -5.8), ("S2", -0.2, 6.0), ("S3", 0.1, -5.2), ("S4", 0.3, 5.2),
-        ("S5", 0.0, 6.4), ("S6", -0.3, -6.0), ("S7", 0.2, 4.4), ("S8", 0.0, -4.6),
-    ]
+    cans = []
+    pots = []
+    # pickups + potholes spread over all 5 loops (one per straight for the centre loop side etc.)
+    for li, sname, k, sid, c, yaw in STRAIGHTS:
+        if li == 2:  # centre loop: one can + pothole on every straight
+            cans.append((sid, 0.1 if k == 0 else -0.15, -380.0))
+            pots.append((sid, (-1.2, 0.8, -0.6, 1.1)[(k + STRAIGHT_INDEX[sid]) % 4], -520.0, (k + li) % 3))
+        elif li >= 0:
+            if k == 0:
+                cans.append((sid, 0.15, 360.0))
+            if k == 1:
+                pots.append((sid, (-1.2, 1.3, 0.0, -0.7)[li % 4], -420.0, li % 3))
+        elif li == -1:  # outer ring: 8 cans + 8 potholes
+            num = int(sid[1:])
+            if num % 6 == 2:
+                cans.append((sid, 0.1 if (num // 6) % 2 == 0 else -0.1, 320.0))
+            if num % 6 == 4:
+                pots.append((sid, (-1.1, 1.2, 0.0, -0.8)[(num // 6) % 4], 300.0, num % 3))
+        else:  # connectors: 4 cans + 4 potholes
+            num = int(sid[1:])
+            if num % 4 == 1:
+                cans.append((sid, 0.12, 280.0))
+            if num % 4 == 3:
+                pots.append((sid, (0.9, -1.0, 0.3, -0.4)[(num // 4) % 4], -300.0, num % 3))
+    can_geom = None
     for i, (sid, lx, ly) in enumerate(cans):
-        _, c, yaw, _ = ll[sid]
-        x, y = local_to_world(c, yaw, lx, ly)
-        spawn_part("Pickup_ArizonaCan_%d" % (i + 1), CAN_MESH, (x, y, 0.213), yaw + i * 37.0, 2.3,
+        c = STRAIGHT_CENTER[sid]
+        yaw = STRAIGHT_YAW[sid]
+        # keep the centre-loop spawn straight pickup away from the PlayerStart (local y -600)
+        x, y = local_to_world(c, yaw, lx, ly / 100.0)
+        spawn_part("Pickup_ArizonaCan_%d" % (i + 1), CAN_MESH, (x, y, 0.213), yaw + (i * 37.0) % 180.0, 2.3,
                    tags=["ArizonaCan"], collision="none")
+    for i, (sid, lx, ly, var) in enumerate(pots):
+        c = STRAIGHT_CENTER[sid]
+        yaw = STRAIGHT_YAW[sid]
+        x, y = local_to_world(c, yaw, lx, ly / 100.0)
+        vnames = ("A_Decal", "B_Decal", "C_Decal")
+        spawn_part("Pothole_%d" % (i + 1), TILE_MESH.format("SM_Pothole_" + vnames[var % 3]), (x, y, 0.0),
+                   yaw + 20.0 + i * 37.0, 0.82, tags=["Pothole"], collision="none")
 
-    # pothole decals on the bike lane (flat overlays, hazard detected by tag)
-    pot = [
-        ("S1", -1.2, -3.2, 0.82, "A_Decal"),
-        ("S2", 1.4, -4.4, 0.82, "B_Decal"),
-        ("S3", 0.0, 5.6, 0.82, "C_Decal"),
-        ("S4", -1.6, -3.2, 0.82, "A_Decal"),
-        ("S5", 1.2, -5.4, 0.82, "B_Decal"),
-        ("S6", 0.3, 3.4, 0.82, "C_Decal"),
-        ("S7", -0.8, -5.6, 0.82, "A_Decal"),
-        ("S8", 1.0, 5.0, 0.82, "B_Decal"),
-    ]
-    for i, (sid, lx, ly, sc, var) in enumerate(pot):
-        _, c, yaw, _ = ll[sid]
-        x, y = local_to_world(c, yaw, lx, ly)
-        spawn_part("Pothole_%d" % (i + 1), TILE_MESH.format("SM_Pothole_" + var), (x, y, 0.0),
-                   yaw + 20.0 + i * 47.0, sc, tags=["Pothole"], collision="none")
+    # golden drift halos: punched into random intersection corners across the whole city.
+    # Each sits on the corner diagonal (offset HALO_CORNER_CUT toward one quadrant) and faces
+    # along that diagonal, so a straight lane pass misses it (lateral > trigger radius) and it
+    # takes a cornering / drifting line through the corner to collect.
+    rnd = random.Random(HALO_SEED)
+    corners = list(ALL_INTERSECTIONS)
+    rnd.shuffle(corners)
+    halo_spots = []
+    for ix, iy in corners[:HALO_COUNT]:
+        sx = rnd.choice((-1.0, 1.0))
+        sy = rnd.choice((-1.0, 1.0))
+        d = HALO_CORNER_CUT / math.sqrt(2.0)
+        halo_spots.append((ix + sx * d, iy + sy * d, sx, sy))
+    halo_i = 0
+    halo_log = []
+    for hx, hy, sx, sy in halo_spots:
+        halo_i += 1
+        spawn_halo("Halo_%02d" % halo_i, hx, hy, sx, sy)
+        halo_log.append("(%.1f,%.1f q%+d%+d)" % (hx, hy, int(sx), int(sy)))
+    L("halos=%d seed=%d %s" % (halo_i, HALO_SEED, " ".join(halo_log)))
 
-    # 4 green mesh trash cans (obstacles) on the sidewalk near the curb
-    tc = [
-        ("S1", 6.75, -3.5, 15.0), ("S3", -6.75, 3.2, -35.0),
-        ("S5", 6.75, 4.2, 40.0), ("S7", -6.75, -4.0, 10.0),
-    ]
-    for i, (sid, lx, ly, extra_yaw) in enumerate(tc):
-        _, c, yaw, _ = ll[sid]
-        x, y = local_to_world(c, yaw, lx, ly)
-        spawn_part("TrashCan_%d" % (i + 1), TRASH_MESH, (x, y, 0.15), yaw + extra_yaw, 1.0,
-                   tags=["TrashCan"], collision="mesh")
+    # green mesh trash cans (solid obstacles) + concrete street bins + hydrants + street lights + traffic lights
+    trashcar_i = 0
+    for li, (cx, cy) in enumerate(LOOPS):
+        spots = [("S", 0, 6.75, 3.4, 20.0), ("E", 1, -6.75, -4.2, 0.0)]
+        for sname, k, lx, ly, extra in spots:
+            sid = "L%d%s%d" % (li, sname, k)
+            c, yaw = STRAIGHT_CENTER[sid], STRAIGHT_YAW[sid]
+            x, y = local_to_world(c, yaw, lx, ly)
+            trashcar_i += 1
+            spawn_part("TrashCan_%d" % trashcar_i, TRASH_MESH, (x, y, 0.15), yaw + extra, 1.0,
+                       tags=["TrashCan"], collision="mesh")
+            SIDEWALK_PROPS.append((x, y, 0.7))
+        for sname, k, lx, ly, extra in [("N", 0, -6.75, 4.0, 15.0), ("W", 1, 6.75, 4.4, 40.0)]:
+            sid = "L%d%s%d" % (li, sname, k)
+            c, yaw = STRAIGHT_CENTER[sid], STRAIGHT_YAW[sid]
+            x, y = local_to_world(c, yaw, lx, ly)
+            for p in GROUPS["bin"]:
+                spawn_part("StreetBin_%d" % trashcar_i, p, (x, y, 0.15), yaw + extra, 1.0)
+            SIDEWALK_PROPS.append((x, y, 0.7))
 
-    # concrete street bins (decor, solid)
-    for i, (sid, lx, ly, extra_yaw) in enumerate([
-        ("S2", -6.75, 4.5, 20.0), ("S4", 6.75, 5.0, 0.0), ("S6", -6.75, -4.6, 60.0),
-        ("S8", 6.75, -4.3, 10.0), ("S2", 6.75, -6.2, 0.0), ("S6", 6.75, 5.8, 35.0),
-    ]):
-        _, c, yaw, _ = ll[sid]
-        x, y = local_to_world(c, yaw, lx, ly)
-        for j, p in enumerate(GROUPS["bin"]):
-            spawn_part("StreetBin_%d" % (i + 1), p, (x, y, 0.15), yaw + extra_yaw, 1.0)
-
-    # hydrants
-    for i, (sid, lx, ly) in enumerate([
-        ("S1", -6.85, -7.5), ("S3", 6.85, -7.2), ("S5", -6.85, 7.0), ("S7", 6.85, 7.6),
-    ]):
-        _, c, yaw, _ = ll[sid]
+    # hydrants: one per corner loop + a couple on centre loop
+    hyd = [("L0N0", 6.85, 6.2), ("L1W0", -6.85, -6.4), ("L3E0", 6.85, -6.0), ("L4S1", -6.85, 6.0), ("L2S1", 6.85, -6.2)]
+    for i, (sid, lx, ly) in enumerate(hyd):
+        c, yaw = STRAIGHT_CENTER[sid], STRAIGHT_YAW[sid]
         x, y = local_to_world(c, yaw, lx, ly)
         for p in GROUPS["hydrant"]:
             spawn_part("Hydrant_%d" % (i + 1), p, (x, y, 0.15), yaw, 1.0)
+        SIDEWALK_PROPS.append((x, y, 0.6))
 
-    # street lights: one per loop straight, alternating sides, arm over the road
-    for i, (sid, c, yaw, mesh) in enumerate(LOOP_STRAIGHTS):
-        east = (i % 2 == 0)
-        side = 1.0 if east else -1.0
-        lx = side * 7.6
-        ly = -5.5 if east else 5.5
+    # a few ring / connector bins, trash cans and hydrants
+    extra_props = [("R03", 6.75, 3.2, 20.0, "trash"), ("R27", -6.75, -3.4, 0.0, "trash"),
+                   ("R15", -6.75, 4.0, 15.0, "bin"), ("R39", 6.75, 4.2, 40.0, "bin"),
+                   ("R08", 6.85, -5.6, 0.0, "hydrant"), ("R31", -6.85, 5.8, 0.0, "hydrant"),
+                   ("C03", -6.75, 3.0, 25.0, "trash"), ("C11", 6.75, -3.0, 10.0, "bin")]
+    for i, (sid, lx, ly, extra, kind) in enumerate(extra_props):
+        c, yaw = STRAIGHT_CENTER[sid], STRAIGHT_YAW[sid]
         x, y = local_to_world(c, yaw, lx, ly)
-        phi = 90.0 if east else 270.0
-        ayaw = yaw + phi
-        for j, p in enumerate(GROUPS["streetlight"]):
-            spawn_part("StreetLight_%s_%d" % (sid, j), p, (x, y, 0.15), ayaw, 1.0)
+        if kind == "trash":
+            trashcar_i += 1
+            spawn_part("TrashCan_%d" % trashcar_i, TRASH_MESH, (x, y, 0.15), yaw + extra, 1.0, tags=["TrashCan"], collision="mesh")
+        elif kind == "bin":
+            for p in GROUPS["bin"]:
+                spawn_part("StreetBin_R%d" % i, p, (x, y, 0.15), yaw + extra, 1.0)
+        else:
+            for p in GROUPS["hydrant"]:
+                spawn_part("Hydrant_R%d" % i, p, (x, y, 0.15), yaw, 1.0)
+        SIDEWALK_PROPS.append((x, y, 0.7))
 
-    # traffic lights: 2 per intersection on diagonal sidewalk corners, arms over the road
-    for name, c in INTERSECTIONS:
-        for k, (ox, oy, yaw_extra) in enumerate([(-8.6, -8.6, 0.0), (8.6, 8.6, 180.0)]):
-            x, y = c[0] + ox, c[1] + oy
-            for j, p in enumerate(GROUPS["trafficlight"]):
-                spawn_part("TrafficLight_%s_%d_%d" % (name, k, j), p, (x, y, 0.15), yaw_extra, 1.0)
+    # street lights: quincunx one per straight, ring every other straight, one per connector
+    idx = 0
+    ring_i = 0
+    conn_i = 0
+    for li, sname, k, sid, c, yaw in STRAIGHTS:
+        if li == -1:
+            ring_i += 1
+            if ring_i % 2 == 0:
+                continue
+        elif li == -2:
+            conn_i += 1
+            if conn_i % 2 == 0:
+                continue
+        idx += 1
+        east = (idx % 2 == 0)
+        lx = (7.6 if east else -7.6)
+        ly = (-5.5 if east else 5.5)
+        x, y = local_to_world(c, yaw, lx, ly)
+        ayaw = yaw + (90.0 if east else 270.0)
+        for p in GROUPS["streetlight"]:
+            spawn_part("StreetLight_%s" % sid, p, (x, y, 0.15), ayaw, 1.0)
+        SIDEWALK_PROPS.append((x, y, 0.7))
+
+    # traffic lights: one per intersection on a sidewalk corner, arm over the road
+    ti = 0
+    for ix, x in enumerate(GRID):
+        for iy, y in enumerate(GRID):
+            ti += 1
+            if ti % 2 == 0:
+                px, py, yaw_extra = x - 8.6, y - 8.6, 0.0
+            else:
+                px, py, yaw_extra = x + 8.6, y + 8.6, 180.0
+            for p in GROUPS["trafficlight"]:
+                spawn_part("TrafficLight_%d_%d" % (ix, iy), p, (px, py, 0.15), yaw_extra, 1.0)
+            SIDEWALK_PROPS.append((px, py, 1.0))
+
+    # traffic lights on the outer ring + connector junctions
+    for ri, (rx, ry) in enumerate(RING_CORNERS + RING_JUNCTIONS):
+        if ri % 2 == 0:
+            px, py, yaw_extra = rx - 8.6, ry - 8.6, 0.0
+        else:
+            px, py, yaw_extra = rx + 8.6, ry + 8.6, 180.0
+        for p in GROUPS["trafficlight"]:
+            spawn_part("TrafficLight_R%d" % ri, p, (px, py, 0.15), yaw_extra, 1.0)
+        SIDEWALK_PROPS.append((px, py, 1.0))
+
+    # manholes + storm drains scattered on loop straights (+ a few on the ring)
+    man_i = 0
+    drain_i = 0
+    for li, sname, k, sid, c, yaw in STRAIGHTS:
+        if li < 0:
+            continue
+        gi = int(sid[1]) + int(k) + (ord(sname) % 7) + li
+        if gi % 2 == 0:
+            mx = -140.0 if gi % 4 == 0 else 180.0
+            my = 450.0 if gi % 3 == 0 else -350.0
+            x, y = local_to_world(c, yaw, mx / 100.0, my / 100.0)
+            man_i += 1
+            mesh = "SM_Manhole_Cover_A" if man_i % 2 == 0 else "SM_Manhole_Cover_B"
+            spawn_part("Manhole_%s" % sid, TILE_MESH.format(mesh), (x, y, 0.0), yaw + 20.0, 1.0, collision="none")
+        if gi % 4 == 1:
+            dx, dy, extra = (5.75, 9.5, 0.0) if gi % 8 == 1 else (-5.75, -9.5, 180.0)
+            x, y = local_to_world(c, yaw, dx, dy)
+            drain_i += 1
+            spawn_part("Drain_%s" % sid, TILE_MESH.format("SM_StormDrain_A"), (x, y, 0.0), yaw + extra, 1.0, collision="none")
+    for ri, sid in enumerate(RING_SIDS):
+        c, yaw = STRAIGHT_CENTER[sid], STRAIGHT_YAW[sid]
+        if ri % 6 == 1:
+            x, y = local_to_world(c, yaw, -1.4 if ri % 12 == 1 else 1.8, 0.4 if ri % 3 == 0 else -0.35)
+            man_i += 1
+            mesh = "SM_Manhole_Cover_A" if man_i % 2 == 0 else "SM_Manhole_Cover_B"
+            spawn_part("Manhole_%s" % sid, TILE_MESH.format(mesh), (x, y, 0.0), yaw + 20.0, 1.0, collision="none")
+        if ri % 10 == 5:
+            x, y = local_to_world(c, yaw, 5.75 if ri % 20 == 5 else -5.75, 9.5 if ri % 20 == 5 else -9.5)
+            drain_i += 1
+            spawn_part("Drain_%s" % sid, TILE_MESH.format("SM_StormDrain_A"), (x, y, 0.0), yaw + (0.0 if ri % 20 == 5 else 180.0), 1.0, collision="none")
+    L("straights=%d cans=%d potholes=%d manholes=%d drains=%d" % (len(STRAIGHTS), len(cans), len(pots), man_i, drain_i))
 
 
 # ---------------------------------------------------------------------------------------------
-# Vehicles
+# Parked vehicles
 # ---------------------------------------------------------------------------------------------
 def place_group_center(kind, anchor_m, yaw, scale, label, z=0.0, collision="mesh"):
-    """Place a multi-part group by its combined local bottom-centre at anchor_m."""
     mn, mx = aabb_for(kind)
     pivot = ((mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, mn[2])
     rx, ry = rot2(pivot[0] * scale / 100.0, pivot[1] * scale / 100.0, yaw)
@@ -509,82 +879,135 @@ def place_group_center(kind, anchor_m, yaw, scale, label, z=0.0, collision="mesh
         spawn_part("%s_%d" % (label, i), p, loc, yaw, scale, collision=collision)
 
 
+PARKED_SIDS = set()
+SIDEWALK_PROPS = []
+
+
 def build_vehicles():
-    ll = {s[0]: s for s in LOOP_STRAIGHTS}
-    # (label, kind, straight id, local x, local y, yaw offset, scale)
-    # parking lane at local +4.7 m (outer side of the loop)
+    # (label, kind, straight id, local x, local y, yaw offset, scale) - parking lane at local +4.65 m.
+    # Vehicles v2 are single meshes authored in metres, front local -Y after glTF import -> yaw + 180 to match
+    # the old mesh orientation (old front was +Y).
     cars = [
-        ("Truck_Parked", "boxtruck", "S1", 4.65, -7.0, 0.0, 1.0),
-        ("Taxi_Parked", "taxi", "S2", 4.65, -5.6, 0.0, 1.0),
-        ("Bus_Parked", "bus", "S6", 4.65, 0.0, 90.0, 1.0),
-        ("Car_Green", "car_green", "S3", 4.70, 4.2, 0.0, 2.4),
-        ("Car_Police", "car_police", "S5", 4.70, 3.0, 0.0, 2.4),
-        ("Car_Van", "car_van", "S8", 4.70, -3.8, 0.0, 2.4),
-        ("Taxi_Parked_2", "taxi", "S5", 4.65, -6.4, 180.0, 1.0),
+        ("Truck_Parked", "boxtruck", "L2S0", 4.65, -3.0, 0.0, 1.0),
+        ("Taxi_Parked_C", "taxi", "L2E1", 4.65, 5.6, 0.0, 1.0),
+        ("Bus_Parked", "bus", "L2W0", 4.65, 0.0, 0.0, 1.0),
+        ("Taxi_Parked_TL", "taxi", "L0N0", 4.65, 4.6, 0.0, 1.0),
+        ("Car_Green_TL", "car_green", "L0W1", 4.70, -3.6, 0.0, 1.0),
+        ("Car_Van_TR", "car_van", "L1N1", 4.70, 3.4, 0.0, 1.0),
+        ("Taxi_Parked_TR", "taxi", "L1E0", 4.65, -4.2, 0.0, 1.0),
+        ("Truck_Parked_BL", "boxtruck", "L3S0", 4.65, 3.2, 0.0, 1.0),
+        ("Car_Green_BL", "car_green", "L3E1", 4.70, 4.2, 0.0, 1.0),
+        ("Car_Van_BR", "car_van", "L4W0", 4.70, -3.8, 0.0, 1.0),
+        ("Taxi_Parked_BR", "taxi", "L4S1", 4.65, -4.4, 0.0, 1.0),
+        # parked police car (same mesh as the runtime chase car)
+        ("Police_Parked", "car_police", "L4N1", 4.70, 3.4, 0.0, 1.0),
+        # outer ring parked cars
+        ("Taxi_Parked_R1", "taxi", "R02", 4.65, -4.0, 0.0, 1.0),
+        ("Car_Van_R2", "car_van", "R20", 4.70, 3.6, 0.0, 1.0),
+        ("Truck_Parked_R3", "boxtruck", "R32", 4.65, 2.2, 0.0, 1.0),
+        ("Car_Green_R4", "car_green", "R42", 4.70, -3.0, 0.0, 1.0),
     ]
     for label, kind, sid, lx, ly, yaw_off, sc in cars:
-        _, c, yaw, _ = ll[sid]
+        c, yaw = STRAIGHT_CENTER[sid], STRAIGHT_YAW[sid]
         x, y = local_to_world(c, yaw, lx, ly)
-        place_group_center(kind, (x, y), yaw + yaw_off, sc, label, z=0.0)
+        place_group_center(kind, (x, y), yaw + 180.0 + yaw_off, sc, label, z=0.0)
+        PARKED_SIDS.add(sid)
 
 
 # ---------------------------------------------------------------------------------------------
-# Roadwork blockade on S1 (bottom street, world x ~ 26..31 m): closes the whole roadway so the
-# rider has to hop the curb and take the sidewalk (traffic detours onto the north sidewalk via path).
+# Construction ramp zones on clear sidewalks
 # ---------------------------------------------------------------------------------------------
-BARRIER_MESH = CITY + "/Streetscape/barrier_cone_pack/StaticMeshes/"
+def _tile_local(c, yaw, px, py):
+    dx, dy = px - c[0], py - c[1]
+    a = math.radians(yaw)
+    cs, sn = math.cos(a), math.sin(a)
+    return (dx * cs + dy * sn, -dx * sn + dy * cs)
 
 
-def place_prop_center(label, mesh_path, anchor_m, yaw, scale, collision="mesh", tags=None):
-    a = local_aabb(mesh_path)
-    pivot = ((a[0] + a[3]) * 0.5, (a[1] + a[4]) * 0.5, a[2])
-    rx, ry = rot2(pivot[0] * scale / 100.0, pivot[1] * scale / 100.0, yaw)
-    loc = (anchor_m[0] - rx, anchor_m[1] - ry, (anchor_m[2] if len(anchor_m) > 2 else 0.0) - pivot[2] * scale / 100.0)
-    return spawn_part(label, mesh_path, loc, yaw, scale, tags=tags, collision=collision)
+def _sidewalk_clear(sid, side, x_lo, x_hi, y_lo, y_hi):
+    c, yaw = STRAIGHT_CENTER[sid], STRAIGHT_YAW[sid]
+    for (px, py, r) in SIDEWALK_PROPS:
+        lx, ly = _tile_local(c, yaw, px, py)
+        if (side * lx) > x_lo - r and (side * lx) < x_hi + r and ly > y_lo - r and ly < y_hi + r:
+            return False
+    return True
 
 
-def build_roadblock():
-    # jersey barriers across the full road width at world x = 29.5 m (alternating yellow painted / concrete)
-    for i, y in enumerate((-4.8, -2.4, 0.0, 2.4, 4.8)):
-        mesh = "Object_7" if i % 2 == 0 else "Object_6"
-        place_prop_center("Roadblock_Barrier_%d" % i, BARRIER_MESH + mesh, (29.5, y, 0.0), 90.0, 10.0, collision="mesh")
-    # striped barrels just before the barriers
-    for i, y in enumerate((-3.6, 0.0, 3.6)):
-        place_prop_center("Roadblock_Barrel_%d" % i, BARRIER_MESH + "Object_14", (26.9, y, 0.0), 15.0 * i, 10.0, collision="mesh")
-    # cones scattered on the approach
-    cones = [(25.8, -5.3, "Object_3"), (27.4, -2.0, "Object_4"), (25.6, 2.6, "Object_5"),
-             (27.6, 5.4, "Object_3"), (24.6, -1.8, "Object_3"), (24.8, 4.1, "Object_4")]
-    for i, (x, y, m) in enumerate(cones):
-        place_prop_center("Roadblock_Cone_%d" % i, BARRIER_MESH + m, (x, y, 0.0), 20.0 * i, 10.0, collision="none")
+def build_construction_zones():
+    """Ramp sets live on the sidewalks (lane traffic untouched): ramp up -> 4x4 scaffold deck (top 0.90 m above
+    the sidewalk) -> ramp rotated 180 as the down ramp, with a barricade + two barrels in the parking lane
+    beside the foot, plus a plywood kicker on the opposite sidewalk where it is clear."""
+    ramp = ck_mesh("Ramps", "SM_Kit_Ramp_Construction_3m6")
+    deck = ck_mesh("Ramps", "SM_Kit_Deck_Construction_4x4")
+    kicker = ck_mesh("Ramps", "SM_Kit_Ramp_Kicker_2m4")
+    barricade = ck_mesh("Ramps", "SM_Kit_Barricade_A")
+    barrel = ck_mesh("Ramps", "SM_Kit_Barrel_Construction")
+    zs = 0.15
+
+    def family(li):
+        if li == 2:
+            return 0          # centre loop (near spawn)
+        if li >= 0:
+            return 1          # outer loops
+        if li == -1:
+            return 2          # outer ring
+        return 3              # connectors
+
+    picks = []
+    for fam in (0, 1, 2, 3):
+        got = False
+        for (li, sname, k, sid, c, yaw) in STRAIGHTS:
+            if got or family(li) != fam or sid in PARKED_SIDS:
+                continue
+            for side in (1.0, -1.0):
+                if _sidewalk_clear(sid, side, 6.0, 10.0, -6.6, 6.6):
+                    picks.append((sid, side, c, yaw))
+                    got = True
+                    break
+        if not got:
+            L("construction zone family %d: no clear straight" % fam)
+
+    zone_i = 0
+    for (sid, side, c, yaw) in picks:
+        zone_i += 1
+        bx = side * 8.0
+        # ramp up: mesh foot at its origin; Blender +Y is uphill -> yaw + 180 points uphill along tile +Y
+        x, y = local_to_world(c, yaw, bx, -6.2)
+        spawn_part("Zone%d_RampUp" % zone_i, ramp, (x, y, zs), yaw + 180.0, 1.0, tags=["ConstructionRamp"])
+        # deck centre at tile y 0: ramp high edge lands at y = -2.0, down-ramp high edge at y = +2.0
+        x, y = local_to_world(c, yaw, bx, 0.0)
+        spawn_part("Zone%d_Deck" % zone_i, deck, (x, y, zs), yaw, 1.0, tags=["ConstructionRamp"])
+        # ramp down: rotated 180, its foot at tile y +6.2
+        x, y = local_to_world(c, yaw, bx, 6.2)
+        spawn_part("Zone%d_RampDown" % zone_i, ramp, (x, y, zs), yaw, 1.0, tags=["ConstructionRamp"])
+        # parking-lane dressing beside the foot (road level)
+        x, y = local_to_world(c, yaw, side * 5.05, -7.4)
+        spawn_part("Zone%d_Barricade" % zone_i, barricade, (x, y, 0.0), yaw + 180.0, 1.0, tags=["ConstructionProp"])
+        for bi, ly in enumerate((-8.5, 8.6)):
+            x, y = local_to_world(c, yaw, side * 5.15, ly)
+            spawn_part("Zone%d_Barrel_%d" % (zone_i, bi + 1), barrel, (x, y, 0.0), 0.0, 1.0, tags=["ConstructionProp"])
+        # kicker on the opposite sidewalk if clear (2.4 x 2.0 m, 0.50 m rise)
+        if _sidewalk_clear(sid, -side, 6.6, 9.4, -9.9, -7.3):
+            x, y = local_to_world(c, yaw, -side * 8.0, -8.6)
+            spawn_part("Zone%d_Kicker" % zone_i, kicker, (x, y, zs), yaw + 180.0, 1.0, tags=["ConstructionRamp"])
+        L("construction zone %d: %s side=%+d" % (zone_i, sid, int(side)))
+    L("construction zones=%d" % zone_i)
 
 
 # ---------------------------------------------------------------------------------------------
 # Roof water towers on selected buildings
 # ---------------------------------------------------------------------------------------------
 def build_roof_props():
-    picks = []
-    for lbl, info in BUILD_INFO.items():
-        if "facade" in info and info["kind"] in ("homes", "brown", "tower"):
-            picks.append((lbl, info))
-    # choose a few well-spread roofs (inner-south homes, outer-north homes, outer-west brownstone, inner-east tower)
     chosen = []
-    for pref in ("InS_homes", "OutN_homes", "OutW_brown", "InE_tower", "OutE_brown"):
+    for pref in ("Cell0S_homes", "Cell1N_homes", "Cell3S_homes", "Cell4N_brown", "Cell2N_homes"):
         for lbl in BUILD_INFO:
             if lbl.startswith(pref) and "facade" in BUILD_INFO[lbl]:
                 chosen.append(lbl)
                 break
-    # fallback: pick by kind if names differ
-    if not chosen:
-        for want in ("homes", "homes", "brown", "tower"):
-            for lbl, info in picks:
-                if info["kind"] == want and lbl not in chosen:
-                    chosen.append(lbl)
-                    break
     L("water tower roofs: %s" % chosen)
     for i, lbl in enumerate(chosen[:5]):
         info = BUILD_INFO[lbl]
         cx, cy, height = facade_axis_point(info["kind"], info["facade"], info["facing"], info["scale"])
-        # place near a roof corner to look natural
         off = 1.8 if i % 2 == 0 else -1.8
         rx, ry = rot2(off, off * 0.4, info["facing"])
         place_group_center("watertower", (cx + rx, cy + ry), 25.0 + i * 62.0, 1.0, "WaterTower_%d" % (i + 1),
@@ -598,7 +1021,8 @@ def build_shell():
     global EAS
     src = ROOT + "/Maps/Lvl_FeelTest"
     dst = ROOT + "/Maps/Lvl_City"
-    map_file = "/Users/dblab/Development/Operations/unreal-engine/Unreal Project/signature-required/signature-required_ue/SignatureRequired/Content/SignatureRequired/Maps/Lvl_City.umap"
+    map_file = ("/Users/dblab/Development/Operations/unreal-engine/Unreal Project/signature-required/"
+                "signature-required_ue/SignatureRequired/Content/SignatureRequired/Maps/Lvl_City.umap")
     if os.path.exists(map_file):
         os.remove(map_file)
         L("removed stale Lvl_City.umap")
@@ -608,7 +1032,7 @@ def build_shell():
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     EAS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     keep_classes = ("DirectionalLight", "SkyLight", "SkyAtmosphere")
-    fallback_floor = None
+    floor = None
     dome = None
     for a in list(EAS.get_all_level_actors()):
         cls = a.get_class().get_name()
@@ -619,23 +1043,19 @@ def build_shell():
             dome = a
             continue
         if lab in ("Floor", "CityGround"):
-            fallback_floor = a
+            floor = a
             continue
         EAS.destroy_actor(a)
-
-    if fallback_floor is not None:
-        fallback_floor.set_actor_location(unreal.Vector(3600.0, 3600.0, -12.0), False, False)
-        fallback_floor.set_actor_scale3d(unreal.Vector(420.0, 420.0, 0.2))
+    if floor is not None:
+        floor.set_actor_location(unreal.Vector(0.0, 0.0, -12.0), False, False)
+        floor.set_actor_scale3d(unreal.Vector(700.0, 700.0, 0.2))
         try:
-            smc = fallback_floor.static_mesh_component
-            smc.set_material(0, unreal.load_asset(MATS + "/M_CityGround"))
+            floor.static_mesh_component.set_material(0, unreal.load_asset(MATS + "/M_CityGround"))
         except Exception as ex:
             L("floor material error %r" % (ex,))
-        fallback_floor.set_actor_label("CityGround")
+        floor.set_actor_label("CityGround")
     if dome is not None:
-        L("skydome kept: mesh=%s scale=%s" % (dome.static_mesh_component.static_mesh.get_name() if dome.static_mesh_component.static_mesh else None, tuple(dome.get_actor_scale3d().to_tuple())))
-
-    # sun: a bit lower/warmer for a late-afternoon city feel
+        L("skydome kept scale=%s" % (tuple(dome.get_actor_scale3d().to_tuple()),))
     for a in EAS.get_all_level_actors():
         cls = a.get_class().get_name()
         if cls == "DirectionalLight":
@@ -645,46 +1065,57 @@ def build_shell():
                 a.light_component.set_light_color(unreal.LinearColor(1.0, 0.95, 0.86, 1.0), True)
             except Exception as ex:
                 L("sun tweak err %r" % (ex,))
-            L("sun set")
         elif cls == "SkyLight":
             try:
                 a.light_component.set_intensity(1.35)
             except Exception as ex:
                 L("skylight tweak err %r" % (ex,))
-
-    # exponential height fog
     try:
         fog = EAS.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0.0, 0.0, 300.0),
                                          unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
         fog.set_actor_label("CityFog")
         comp = fog.get_component_by_class(unreal.ExponentialHeightFogComponent)
-        for k, v in (("fog_density", 0.018), ("fog_height_falloff", 0.12), ("start_distance", 1800.0),
-                     ("fog_max_opacity", 0.72)):
+        for k, v in (("fog_density", 0.0085), ("fog_height_falloff", 0.10), ("start_distance", 3200.0),
+                     ("fog_max_opacity", 0.82)):
             try:
                 comp.set_editor_property(k, v)
             except Exception as ex:
                 L("fog prop %s err %r" % (k, ex))
-        L("fog spawned: density=%s start=%s" % (comp.get_editor_property("fog_density"), comp.get_editor_property("start_distance")))
+        L("fog spawned density=%s start=%s" % (comp.get_editor_property("fog_density"), comp.get_editor_property("start_distance")))
     except Exception:
         L("fog spawn failed: " + traceback.format_exc())
 
-    # PlayerStart at the city spawn (bike lane on S3, facing +Y)
-    ps = EAS.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(7200.0, 1800.0, 70.0),
-                                    unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
+    # PlayerStart: centre loop east side (x=36 m), facing +Y, clear of pickups/police
+    ps = EAS.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(3600.0, 1200.0, 70.0),
+                                    unreal.Rotator(roll=0.0, pitch=0.0, yaw=270.0))
     ps.set_actor_label("PlayerStart")
     return world
 
 
+STRAIGHTS = []
+RING_SIDS = []
+CONN_SIDS = []
+STRAIGHT_CENTER = {}
+STRAIGHT_YAW = {}
+STRAIGHT_INDEX = {}
+
+
 def main():
-    global EAS, WORLD, EAL
+    global EAS, WORLD, EAL, STRAIGHTS
     try:
         EAL = unreal.EditorAssetLibrary
         world = build_shell()
-        build_roads()
-        build_buildings()
+        STRAIGHTS = build_roads()
+        for i, (li, sname, k, sid, c, yaw) in enumerate(STRAIGHTS):
+            STRAIGHT_CENTER[sid] = c
+            STRAIGHT_YAW[sid] = yaw
+            STRAIGHT_INDEX[sid] = i
+        L("straights: %d" % len(STRAIGHTS))
+        build_cells()
+        build_boundary_dressing()
         build_gameplay()
-        build_roadblock()
         build_vehicles()
+        build_construction_zones()
         build_roof_props()
         L("spawned actors: %d" % SPAWN_COUNT)
         pk = world.get_outermost()

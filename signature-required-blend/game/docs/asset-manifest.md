@@ -209,3 +209,34 @@ These assets use `MAT_Park_Sign` and/or `MAT_Park_Skyline_Card`, or are optional
 - Trees: `SM_Park_Tree_*` LOD0 + `SM_Park_Tree_*_LOD1` single-card billboard in one GLB; `_LOD1` quad lies in local XZ plane, facing local -Y.
 - Demo terrain collision: 99 terrain chunks + 75 path/apron hulls (18 m convex terrain chunks, 10 m path slabs, separate curb strip hulls).
 - Splines are source-only (`SPLINES` collection, `SPL_Park_*` curves) and are never exported to GLB.
+
+---
+
+# 2026-12-25 drop — Vehicles v2 + City patch kit (imported into `Lvl_City`)
+
+Replaces the original `game/exports/vehicles/` set (archived under `signature-required-blend/_archive/`).
+
+## Vehicles v2 — `game/exports/vehicles_v2/` (UE: `/Game/SignatureRequired/City/VehiclesV2/`)
+
+Six realistic lightweight single-mesh vehicles, one per role, CC-BY 4.0 (full sources/credits: `game/exports/vehicles_v2/README.md`).
+Total 34,399 visual tris, 4.48 MB GLBs, 4–9 material slots, textures ≤ 1024 JPEG, opaque, no glTF extensions, one `UCX` box each, front +Y (Blender), ground origin.
+
+| File | Source (Sketchfab) | Author | Raw tris | Final tris | Size MB | Dims m |
+|---|---|---|---:|---:|---:|---|
+| `taxi.glb` | 2001 Crown Victoria Taxi Game Prop | haoliu95 | 33,866 | 5,200 | 0.80 | 1.95 × 4.80 × 1.48 |
+| `police.glb` | 2001 Crown Victoria Police Interceptor Game Prop | haoliu95 | 42,362 | 5,199 | 0.86 | 2.00 × 4.99 × 1.54 |
+| `sedan.glb` | Ford Crown Victoria 2005 | Velrifea | 39,668 | 4,800 | 0.33 | 1.97 × 4.90 × 1.36 |
+| `van.glb` | 2003 Chevrolet Express GMC Savana 2500 Cargo Van | ddiaz-design | 31,238 | 5,200 | 0.96 | 2.40 × 5.60 × 1.98 |
+| `box_truck.glb` | LCT 3000 '07 Low poly model | DanielZhabotinsky | 15,846 | 6,500 | 0.68 | 2.89 × 7.00 × 3.40 |
+| `city_bus.glb` | Generic Town Bus | own.guest | 54,483 | 7,500 | 0.73 | 2.55 × 10.50 × 2.60 |
+
+## City patch kit — `game/kit/citykit/` → `game/exports/citykit/` (UE: `/Game/SignatureRequired/CityKit/`)
+
+14 procedural/derived assets, 658 visual tris total, QA 14/14 (see `game/kit/citykit/README.md`, `qa_report.md`, `game/docs/city-patch-kit-spec.md`):
+
+- Sidewalk: `SM_Sidewalk_DeadEnd_Apron_24x1_5`, `SM_Sidewalk_Patch_4x2`, `SM_Sidewalk_CornerFill_2x2` (reuse road `MAT_Concrete_Sidewalk`/`MAT_Curb`).
+- Buildings: `SM_Bldg_EndCap_24x12_Masonry`, `SM_Bldg_EndCap_28x12_Brick`, `SM_Bldg_Infill_6x12_Brick`, `SM_Bldg_Infill_11x12_Brick`, `SM_Bldg_Infill_16x12_Masonry`, `SM_Bldg_PartyWall_8m`.
+- Ramps/props: `SM_Kit_Ramp_Construction_3m6` (0.90 m rise), `SM_Kit_Deck_Construction_4x4`, `SM_Kit_Ramp_Kicker_2m4` (0.50 m), `SM_Kit_Barricade_A`, `SM_Kit_Barrel_Construction`.
+- New materials: `M_Bldg_Facade_Brick/Masonry`, `M_Bldg_BrickWall`, `M_Bldg_Roof/Cornice`, `M_Kit_SteelDeck/Plywood/Hazard/OrangePaint/WhitePaint/YellowSteel/DarkSteel`.
+- Placed in `Lvl_City`: 32 aprons + 32 endcaps + 8 corner fills; 4 sidewalk construction zones (ramp/deck/ramp + kicker + barricade + 2 barrels each).
+

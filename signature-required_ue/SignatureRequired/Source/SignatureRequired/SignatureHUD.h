@@ -26,7 +26,8 @@ struct FSignatureHudPopup
  *  - bottom centre: drift widget while sliding / chain window is open (pending points, chain pips, slip bar with
  *    the perfect-angle band)
  *  - bottom left: key hints (dim after the first 12 s)
- *  - centre: rising popups ("DRIFT +214", "PERFECT DRIFT +402", "HOP +85", "ARIZONA CAN +250", "POTHOLE!")
+ *  - right feed below the speed/drift panel: event + score lines ("DRIFT +214", "PERFECT DRIFT +402",
+ *    "HOP +85", "ARIZONA CAN +250", "POTHOLE!", police events). Nothing transient is drawn mid-screen.
  */
 UCLASS()
 class SIGNATUREREQUIRED_API ASignatureHUD : public AHUD
@@ -36,7 +37,7 @@ class SIGNATUREREQUIRED_API ASignatureHUD : public AHUD
 public:
 	virtual void DrawHUD() override;
 
-	/** Queue a rising score popup. */
+	/** Queue a right-feed event/score line. */
 	void PushPopup(const FString& Text, const FLinearColor& Color, float Scale = 1.f);
 
 private:

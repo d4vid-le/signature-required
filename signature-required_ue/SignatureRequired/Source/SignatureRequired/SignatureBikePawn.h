@@ -34,13 +34,30 @@ struct FSignatureDustPuff
 	bool bActive = false;
 };
 
+/** Runtime state of one Arizona can actor (home pose + simple kinematic launch/bounce/roll). */
+struct FSignatureCanRuntime
+{
+	FVector HomeLoc = FVector::ZeroVector;
+	FRotator HomeRot = FRotator::ZeroRotator;
+	FVector Velocity = FVector::ZeroVector;
+	FVector SpinAxis = FVector::UpVector;
+	float SpinRateDeg = 0.f;
+	/** Actor-origin height above the floor when resting at home (cm). */
+	float HeightAboveFloor = 21.3f;
+	float HomeFloorZ = 0.f;
+	float Age = 0.f;
+	bool bLoose = false;
+	bool bResting = false;
+	bool bScored = false;
+};
+
 /**
  * Stage 1 feel-test pawn: bike (PoseableMeshComponents, procedural crank/pedal/wheel bones)
  * + rider (SkeletalMeshComponents, Ride_Idle / Ride_Pedal single-node animation).
  *
  * Keyboard: W pedal, S brake (standstill: back-pedal into reverse), A/D steer+lean,
  * Space / Shift / X / Middle Mouse skid (rear lock); double-tap Space = small hop;
- * Q low-speed pivot (with steer), C camera, R reset, T telemetry.
+ * R reset, T telemetry. (Q pivot and C camera toggle are unbound.)
  */
 UCLASS()
 class SIGNATUREREQUIRED_API ASignatureBikePawn : public APawn
@@ -113,48 +130,88 @@ public:
 
 	/** Fraction of the bike lean the camera rolls with. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float CamRollFraction = 0.35f;
+	float CamRollFraction = 0.14f;
 
-	/** Chase-camera yaw lag while rolling (seconds of yaw rate). */
+	/** Hard cap on camera roll (deg) so the horizon never tips far. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float CamNormalLagTime = 0.04f;
-
-	/** Chase-camera yaw lag while skidding: the camera trails so you SEE the bike swing into the slide. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float CamSkidLagTime = 0.22f;
+	float CamRollMaxDeg = 5.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float CamLagResponse = 7.f;
+	float CamRollResponse = 6.f;
 
+	/** Chase-camera boom length behind the bike (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float FovSpeedBoost = 10.f;
+	float CamDistance = 340.f;
 
+	/** Chase-camera height above the bike origin (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float FovSkidBoost = 7.f;
+	float CamHeight = 140.f;
 
+	/** Collision probe pivot height above the bike origin (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float FovResponse = 5.f;
+	float CamPivotHeight = 70.f;
 
-	/** Camera yaw lag while pivoting (seconds of yaw rate). */
+	/** Height the chase camera aims at above the bike origin (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float CamPivotLagTime = 0.09f;
+	float CamLookAtHeight = 55.f;
 
-	/** Hard cap on the camera yaw lag (deg) so fast pivots do not spin the view. */
+	/** World-yaw spring response for the chase camera (1/s). Lower = the view trails more. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamYawResponse = 7.f;
+
+	/** Camera yaw follow response while skidding (1/s). Lower = more visible swing into the slide. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamYawResponseSkid = 4.f;
+
+	/** Camera yaw follow response while pivoting (1/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamYawResponsePivot = 12.f;
+
+	/** Max degrees the camera may trail the heading while rolling. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamNormalMaxLagDeg = 14.f;
+
+	/** Hard cap on camera yaw lag while skidding/pivoting (deg). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
 	float CamLagMaxDeg = 26.f;
 
+	/** Fraction of camera yaw lag applied in first person. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamFirstPersonLagFraction = 0.5f;
+
+	/** Spring-arm response when something blocks the camera (1/s): pull in fast... */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamBoomInResponse = 30.f;
+
+	/** ...and ease back out slowly (1/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamBoomOutResponse = 3.5f;
+
+	/** Camera height smoothing response for curbs/steps (1/s); hops still use CamHopFollow. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float CamGroundResponse = 10.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float FovSpeedBoost = 2.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float FovSkidBoost = 1.4f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
+	float FovResponse = 2.5f;
+
 	/** FOV pop added on a drift exit, scaled by the size of the slingshot. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float FovExitPop = 5.f;
+	float FovExitPop = 1.2f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float FovPopResponse = 7.f;
+	float FovPopResponse = 4.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float ShakePivotEntry = 0.18f;
+	float ShakePivotEntry = 0.14f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float ShakeDriftExit = 0.22f;
+	float ShakeDriftExit = 0.16f;
 
 	// ---- start-of-game intro camera: front 3/4 hero view that blends into the chase view
 	/** Play the front-facing intro camera when the pawn starts. */
@@ -201,10 +258,39 @@ public:
 	float CamMinDistance = 55.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
-	float ShakeSkidEntry = 0.3f;
+	float ShakeSkidEntry = 0.22f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
 	float ShakeCollisionScale = 0.5f;
+
+	// ---- collision / curb traversal
+	/** Tallest lip the bike can lift onto with a proper lift-move-settle step. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Collision")
+	float MaxStepHeight = 24.f;
+
+	/** Largest upward change followed by the ground sweep (ramps/slopes; steps use the step probe). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Collision")
+	float GroundFollowRise = 6.f;
+
+	/** How far the ground sweep looks down to stay glued to descending ramps/curbs. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Collision")
+	float GroundFollowDrop = 36.f;
+
+	/** Normal impact speed below this is a graze (slide, almost no feedback). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Collision")
+	float WallGrazeSpeed = 90.f;
+
+	/** Normal impact speed at or above this is a hard hit (shake, thump, crash popup, manoeuvre cancel). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Collision")
+	float WallHardHitSpeed = 330.f;
+
+	/** Extra speed lost along the wall, scaled by how square the hit is. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Collision")
+	float WallImpactFriction = 0.10f;
+
+	/** Speed retained when climbing a curb / ramp lip. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Collision")
+	float CurbSpeedScrub = 0.97f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Camera")
 	float ShakeDecay = 1.5f;
@@ -375,6 +461,39 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
 	float PerfectDriftBonus = 200.f;
 
+	// ---- golden drift halos (placed in the streets; pass through while skidding)
+	/** Score for drifting through a halo at chain 1 (scaled by the chain multiplier). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float HaloScore = 300.f;
+
+	/** Flat extra score when the halo is taken with a PERFECT drift armed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float HaloPerfectBonus = 150.f;
+
+	/** Minimum slide angle (deg) for crossing a halo to count as a drift. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float HaloMinSlipDeg = 18.f;
+
+	/** Trigger radius as a fraction of the ring's half-size (from the map actor scale). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float HaloTriggerRadiusFraction = 0.88f;
+
+	/** Seconds before a collected halo reappears. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float HaloRespawnSeconds = 12.f;
+
+	/** Number of dust puffs on a halo collect. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|FX")
+	int32 HaloDustCount = 8;
+
+	/** Show a "DRIFT THROUGH THE HALO!" hint when crossing one without sliding. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	bool bHaloHintPopup = true;
+
+	/** Golden drift halos collected this run. */
+	UPROPERTY(BlueprintReadOnly, Category = "Bike|Score")
+	int32 HalosCollected = 0;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
 	float HopScore = 50.f;
 
@@ -389,8 +508,51 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
 	float CanRespawnSeconds = 10.f;
 
+	/** Bike-body contact radius for nudging a can without skidding (no score). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
-	float PickupRadius = 115.f;
+	float PickupRadius = 95.f;
+
+	// ---- Arizona can drift-strike (rear wheel during a skid)
+	/** Rear-wheel contact radius: the can has to be caught by the back tyre while sliding. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanRearHitRadius = 68.f;
+
+	/** Can score multiplier at an edge/light tap and at a dead-centre direct hit. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanMinScoreFraction = 0.28f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanMaxScoreMult = 1.65f;
+
+	/** Hit-quality thresholds for the feed label: TAP below, DIRECT above, HIT between. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanTapPowerThreshold = 0.32f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanDirectPowerThreshold = 0.68f;
+
+	/** Horizontal launch speed range from a tap to a full-power direct skid hit (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanMinLaunchSpeed = 260.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanMaxLaunchSpeed = 1550.f;
+
+	/** Upward launch speed range (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanMinLaunchUp = 130.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanMaxLaunchUp = 520.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanGravity = 1400.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanBounceRestitution = 0.42f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
+	float CanGroundFriction = 430.f;
 
 	/** Speed multiplier when riding through a pothole without hopping over it. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|Score")
@@ -419,7 +581,7 @@ public:
 
 	/** Rolling slip angle (deg) above which the front tyre starts laying a light carve line. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|FX")
-	float CarveSlipMinDeg = 11.f;
+	float CarveSlipMinDeg = 9.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|FX")
 	float CarveMarkMinSpeed = 700.f;
@@ -429,10 +591,10 @@ public:
 
 	// ---- speed lines overlay
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|FX")
-	float SpeedLinesOpacity = 0.9f;
+	float SpeedLinesOpacity = 0.38f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|FX")
-	float SpeedLineBurstDecay = 3.5f;
+	float SpeedLineBurstDecay = 5.5f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bike|FX")
 	FLinearColor SpeedLinesColor = FLinearColor(0.86f, 0.93f, 1.0f, 1.f);
@@ -471,6 +633,16 @@ public:
 
 	/** Called by moving traffic when a car clips the bike: shoves the bike and breaks the line. */
 	void OnTrafficHit(const FVector& HitDir, float CarSpeed);
+
+	// ---- collision telemetry (read by HUD/tests; updated by the kinematic bike motor)
+	UPROPERTY(BlueprintReadOnly, Category = "Bike|Debug")
+	int32 WallHitCount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Bike|Debug")
+	int32 CurbStepCount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Bike|Debug")
+	float LastWallImpactSpeed = 0.f;
 
 	/** Queue a HUD popup (used by the traffic/police system). */
 	void ShowPopup(const FString& Text, const FLinearColor& Color, float Scale = 1.f);
@@ -563,6 +735,8 @@ private:
 	void SnapToFloor();
 	void UpdateVisuals(float Dt, bool bBrakeHeld, float Throttle);
 	void UpdateBikePose(float Dt);
+	/** Keeps the steered front wheel from dipping through the ground under lean/pitch/skid steer. */
+	float ComputeFrontWheelLift(const FQuat& VisualQuat) const;
 	void UpdateRiderAnim(float Dt);
 	void UpdateCamera(float Dt);
 	void UpdateSkidMarks(float Dt);
@@ -575,11 +749,26 @@ private:
 	void PushHudPopup(const FString& Text, const FLinearColor& Color, float Scale = 1.f);
 	void SetupGameplayActors();
 	void UpdateGameplayPickups(float Dt);
+	/** Advances one loose can (flight, wall/ground bounce, roll, rest). */
+	void StepLooseCan(AActor* Can, FSignatureCanRuntime& R, float Dt);
+	void UpdateHalos(float Dt);
 	FVector GetContactPoint(float LocalX, FVector* OutNormal = nullptr) const;
 	FVector GetRearContactPoint(FVector* OutNormal = nullptr) const;
 	void LayMarkSegment(UInstancedStaticMeshComponent* Comp, int32& Count, int32& Write, int32 MaxSeg, bool& bHasPrev, FVector& PrevPos, const FVector& Cur, const FVector& Normal, float Width, float Intensity);
 	void UpdateSpeedLines(float Dt);
 	void PlayOneShot(USoundWave* Sound, float Volume, float Pitch);
+
+	// ---- kinematic collision motor
+	/** Capsule sweep against the world (Pawn channel, ignoring self). */
+	bool SweepBikeCapsule(const FVector& Start, const FVector& End, FHitResult& OutHit, const TCHAR* QueryTag) const;
+	/** Lift -> move forward -> settle onto a step no taller than MaxStepHeight. Returns true when the step was taken. */
+	bool TryStepUp(const FVector& MoveDelta, float GroundZBefore);
+	/** Substepped capsule move with wall sliding and step-up; mutates State.Velocity/heading and actor location. */
+	void MoveWithCollision(float Dt, float VerticalDelta);
+	/** Short capsule sweep that keeps the bike on ramps/sidewalk slopes without teleporting up walls. */
+	void UpdateGroundFollow(float Dt);
+	/** Graded collision feedback + speed loss/heading alignment for one wall contact. */
+	void ResolveWallContact(const FVector& Normal, float Into, float SpeedBefore, const FVector& ImpactPoint, bool bNewSurface);
 
 	// ---- internal state
 	bool bFirstPerson = false;
@@ -612,6 +801,10 @@ private:
 	float VisualYawOffsetSmoothed = 0.f;
 	float PitchSmoothed = 0.f;
 	float WobbleTime = 0.f;
+	/** Front fork/cockpit/wheel vertical correction along the ground normal (cm), applied in bike space. */
+	float FrontSteerLift = 0.f;
+	/** Resting clearance between the front axle and ground (cm); the lift only removes deficits below this. */
+	float RestFrontClearance = 0.02f;
 
 	// hop
 	bool bInAir = false;
@@ -628,13 +821,32 @@ private:
 	float SpawnYaw = 0.f;
 	float TrafficHitCooldown = 0.f;
 
+	// wall contact feedback state (kept separate from traffic hits)
+	float WallContactAge = 1.f;       // seconds since the last side-wall contact
+	float WallFxCooldown = 0.f;       // debounce for the entry/impact feedback
+	float WallRubCooldown = 0.f;      // cadence for sustained scraping dust/sfx
+	float WallContactFrictionApplied = 0.f;
+
 	// gameplay actors placed in the map (found by tag)
 	UPROPERTY()
 	TArray<TObjectPtr<AActor>> CanPickups;
 	TArray<float> CanRespawnTimers;
+	TArray<FSignatureCanRuntime> CanRuntime;
 	UPROPERTY()
 	TArray<TObjectPtr<AActor>> Potholes;
 	TArray<float> PotholeCooldowns;
+
+	// golden drift halos (map actors tagged "Halo")
+	UPROPERTY()
+	TArray<TObjectPtr<AActor>> Halos;
+	TArray<float> HaloRespawnTimers;
+	FVector HaloPrevLoc = FVector::ZeroVector;
+	bool bHaloPrevValid = false;
+
+	// rear-contact sweep used by can strikes (captures the true closest pass, frame-rate independent)
+	FVector PrevRearContact = FVector::ZeroVector;
+	bool bHasPrevRearContact = false;
+	float HaloHintCooldown = 0.f;
 
 	// intro camera state
 	bool bIntroActive = false;
@@ -643,7 +855,10 @@ private:
 	float IntroBlend = 1.f;
 
 	// camera
-	float CamYawLag = 0.f;
+	float CamYawWorld = 0.f;   // world yaw the chase camera currently trails at
+	float CamBoomDist = -1.f;  // current smoothed spring-arm distance
+	float CamGroundZ = 0.f;    // smoothed ground-based actor Z (excludes hop height)
+	bool bCamStateInit = false;
 	float CamRollRight = 0.f;
 	float CamFov = 90.f;
 	float FovPop = 0.f;
@@ -688,7 +903,20 @@ private:
 	float SelfTestMaxSlip = 0.f;
 	float SelfTestMaxLean = 0.f;
 	float SelfTestMaxHop = 0.f;
+	float SelfTestMaxFrontLift = 0.f;
 	void RunSelfTestInput(float Dt, float& Throttle, float& SteerInput, bool& bBrake, bool& bSkidKey, bool& bPivotKey);
+	bool bCurbTest = false;
+	int32 CurbTestStage = 0;
+	bool bCurbTestStarted = false;
+	float CurbTestStageTime = 0.f;
+	float CurbTestStartX = 0.f;
+	void RunCurbTestInput(float Dt, float& Throttle, float& SteerInput, bool& bBrake, bool& bSkidKey, bool& bPivotKey);
+	bool bRampTest = false;
+	bool bRampTestStarted = false;
+	float RampTestTime = 0.f;
+	float RampTestStartZ = 0.f;
+	float RampTestMaxZ = 0.f;
+	void RunRampTestInput(float Dt, float& Throttle, float& SteerInput, bool& bBrake, bool& bSkidKey, bool& bPivotKey);
 	float ScriptedThrottle = 0.f;
 	float ScriptedSteer = 0.f;
 	bool bScriptedBrake = false;

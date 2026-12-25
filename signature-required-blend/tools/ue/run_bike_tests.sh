@@ -48,4 +48,39 @@ grep -a "SignatureBikePawn\] FX\|BikeSelfTest\] \(END\|DONE\)" "$GAMELOG" | sed 
 if ! grep -aq "\[BikeSelfTest\] DONE" "$GAMELOG"; then
   echo "FAIL: pawn smoke test did not finish"; echo "log: $GAMELOG"; exit 1
 fi
+
+echo "== curb/corner traversal: -game -BikeCurbTest on Lvl_City =="
+CURBLOG="$TMP/curbtest.log"
+"$E/Engine/Binaries/Mac/UnrealEditor-Cmd" "$UPROJECT" /Game/SignatureRequired/Maps/Lvl_City \
+  -game -nullrhi -nosplash -unattended -nopause -stdout -FullStdOutLogOutput -BikeCurbTest > "$CURBLOG" 2>&1 &
+PID=$!
+for _ in $(seq 1 80); do
+  if grep -aq "\[BikeCurbTest\] DONE" "$CURBLOG" 2>/dev/null; then break; fi
+  if ! kill -0 "$PID" 2>/dev/null; then break; fi
+  sleep 0.5
+done
+kill "$PID" 2>/dev/null
+grep -a "\[BikeCurbTest\] \(STRAIGHT\|CORNER\)" "$CURBLOG" | sed 's/.*LogTemp: Display: //' | cut -c1-220
+if ! grep -aq "\[BikeCurbTest\] STRAIGHT .*steps=[1-9][0-9]* .*speed=" "$CURBLOG"; then
+  echo "FAIL: straight curb step-up did not happen"; echo "log: $CURBLOG"; exit 1
+fi
+if ! grep -aq "\[BikeCurbTest\] CORNER .*steps=[1-9][0-9]* " "$CURBLOG"; then
+  echo "FAIL: corner ramp step-up did not happen"; echo "log: $CURBLOG"; exit 1
+fi
+echo "== construction ramp ride: -game -BikeRampTest on Lvl_City =="
+RAMPLOG="$TMP/ramptest.log"
+"$E/Engine/Binaries/Mac/UnrealEditor-Cmd" "$UPROJECT" /Game/SignatureRequired/Maps/Lvl_City \
+  -game -nullrhi -nosplash -unattended -nopause -stdout -FullStdOutLogOutput -BikeRampTest > "$RAMPLOG" 2>&1 &
+PID=$!
+for _ in $(seq 1 120); do
+  if grep -aq "\[BikeRampTest\] DONE" "$RAMPLOG" 2>/dev/null; then break; fi
+  if ! kill -0 "$PID" 2>/dev/null; then break; fi
+  sleep 0.5
+done
+kill "$PID" 2>/dev/null
+grep -a "BikeRampTest\] RAMP" "$RAMPLOG" | sed 's/.*LogTemp: Display: //' | cut -c1-220
+RAMP_DZ=$(grep -a "BikeRampTest\] RAMP" "$RAMPLOG" | sed -n 's/.* dz=\([0-9][0-9]*\).*/\1/p' | tail -1)
+if ! grep -aq "\[BikeRampTest\] DONE" "$RAMPLOG" || [ -z "$RAMP_DZ" ] || [ "$RAMP_DZ" -lt 80 ]; then
+  echo "FAIL: construction ramp climb (dz=$RAMP_DZ)"; echo "log: $RAMPLOG"; exit 1
+fi
 echo "OK"
