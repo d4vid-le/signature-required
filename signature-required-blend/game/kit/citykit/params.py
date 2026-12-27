@@ -63,6 +63,7 @@ KICKER = {"w": 2.4, "outer_w": 2.5, "length": 2.0, "rise": 0.50, "deck_t": 0.035
           "lip": 0.28, "nose": 0.12}
 BARRICADE = {"w": 1.8, "h_top": 1.00, "h_bot": 0.44, "board_t": 0.03, "leg": 0.06, "foot": 0.05}
 BARREL = {"r_base": 0.32, "r_bot": 0.275, "r_top": 0.245, "h": 1.02, "base_h": 0.10, "n": 12}
+CONE = {"base": 0.34, "base_h": 0.032, "r_base": 0.13, "r_top": 0.028, "h": 0.62, "n": 12}
 
 # ---------------------------------------------------------------------------
 # Building infill (solid closed blocks: front facade at y = 0 facing -Y, body extends to +y)
@@ -90,6 +91,7 @@ ASSETS = {
     "SM_Kit_Ramp_Kicker_2m4": "ramp",
     "SM_Kit_Barricade_A": "prop",
     "SM_Kit_Barrel_Construction": "prop",
+    "SM_Kit_Cone_Construction": "prop",
     **{k: "building" for k in BLDG},
     "SM_Bldg_PartyWall_8m": "partywall",
 }

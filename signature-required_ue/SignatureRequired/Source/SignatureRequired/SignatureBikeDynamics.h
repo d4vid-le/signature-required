@@ -22,6 +22,10 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
 	float ReverseSpeed = 520.f;
 
+	/** Highest backward (negative) speed a vehicle knockback may impart. Normal reverse stays capped at ReverseSpeed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float KnockbackMaxReverseSpeed = 1800.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
 	float Accel = 900.f;
 
@@ -70,7 +74,32 @@ struct SIGNATUREREQUIRED_API FSignatureBikeTuning
 
 	/** Seconds the +10% cap is held (let loose) before overspeed bleeds back to the normal pedal ceiling. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
-	float HaloBoostOverspeedTime = 3.0f;
+	float HaloBoostOverspeedTime = 3.5f;
+
+	// ---- "thread the gap" weave boost (splitting two passing vehicles)
+	/** Forward push (cm/s) granted for weaving between two passing vehicles, ramped in over HaloBoostDuration. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float TrafficWeaveBoost = 480.f;
+
+	/** Seconds the weave surge holds its higher overspeed ceiling (also held as a HaloBoost window). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float TrafficWeaveDuration = 2.6f;
+
+	/** Speed cap multiplier while a weave surge is live (1.16 = +16% over the current ceiling; beats the 1.10 halo). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float TrafficWeaveOverspeedFactor = 1.16f;
+
+	/** Extra top-speed ceiling multiplier while Priority Delivery is active (1.08 = +8%). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float PrioritySpeedFactor = 1.08f;
+
+	/** Top-speed ceiling multiplier while an Adrenaline Rush is active (1.10 = +10%). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float AdrenalineRushSpeedFactor = 1.10f;
+
+	/** Score multiplier applied to every action while an Adrenaline Rush is active. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
+	float AdrenalineRushScoreMult = 2.0f;
 
 	// ---------------- steering / sharp turns (normal rolling)
 	/** How fast the steer input builds toward the pressed direction (digital keys). */
@@ -330,6 +359,22 @@ struct SIGNATUREREQUIRED_API FSignatureBikeState
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	float HaloBoostTime = 0.f;
 
+	/** Seconds left on the stronger "thread the gap" weave overspeed ceiling. */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float TrafficWeaveTime = 0.f;
+
+	/** Set by the pawn each tick while Priority Delivery (3-loop streak) is active: raises the speed ceiling. */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	bool bPriorityActive = false;
+
+	/** Speed-ceiling multiplier while the Wheelie Rush (3-loop streak reward) is live (1 = off, 1.30 = +30%). */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float WheelieFactor = 1.f;
+
+	/** Speed-ceiling multiplier while an Adrenaline Rush is live (1 = normal, 1.10 = +10%). */
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	float AdrenalineRushFactor = 1.f;
+
 	/** Signed angle between heading and velocity (deg). Negative in a right-hand slide. */
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	float SlipAngleDeg = 0.f;
@@ -426,6 +471,10 @@ namespace SignatureBike
 	/** Hard reset of skid/pivot on a crash, traffic clip or pothole: no exit reward, chain broken, held key latched off. */
 	void CancelManeuvers(FSignatureBikeState& S, const FSignatureBikeTuning& T);
 
-	/** True when the rider segment Prev->Cur crosses the halo ring plane inside its trigger radius. */
-	bool TryCrossHalo(const FVector& Prev, const FVector& Cur, const FVector& Center, const FVector& PlaneNormal, float TriggerRadius);
+	/**
+	 * True when the rider segment Prev->Cur crosses the halo ring plane inside its trigger radius.
+	 * VerticalHalfHeight > 0 also requires the crossing height to be within that distance of Center.Z,
+	 * so rings on elevated ramps / kicker air paths only trigger at their own height.
+	 */
+	bool TryCrossHalo(const FVector& Prev, const FVector& Cur, const FVector& Center, const FVector& PlaneNormal, float TriggerRadius, float VerticalHalfHeight = 0.f);
 }

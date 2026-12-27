@@ -232,6 +232,48 @@ def build_barrel():
     return mb, [hull], [ORANGE, WHITEP, DARK]
 
 
+def build_cone():
+    """Low-poly road cone: 34 cm square rubber base, 62 cm tall, two reflective white bands, 12 sides (~90 tris)."""
+    c = params.CONE
+    n = c["n"]
+    h, bh = c["h"], c["base_h"]
+    B = c["base"]
+    mb = MeshBuilder("cone")
+    # dark rubber foot (full 4 cm) with an orange collar on top so it reads from chase height
+    mb.add_box(-B / 2, B / 2, -B / 2, B / 2, 0.0, bh, DARK)
+
+    def ring(r0, z0, r1, z1, mat):
+        for i in range(n):
+            a0 = 2 * math.pi * i / n; a1 = 2 * math.pi * (i + 1) / n
+            p00 = (r0 * math.cos(a0), r0 * math.sin(a0), z0); p01 = (r0 * math.cos(a1), r0 * math.sin(a1), z0)
+            p11 = (r1 * math.cos(a1), r1 * math.sin(a1), z1); p10 = (r1 * math.cos(a0), r1 * math.sin(a0), z1)
+            mid = ((math.cos(a0) + math.cos(a1)) * 0.5, (math.sin(a0) + math.sin(a1)) * 0.5, 0.1)
+            mb.add_poly([p00, p01, p11, p10], mat, hint=mid)
+
+    r0 = c["r_base"]
+    r1 = c["r_top"]
+    def r_at(z):
+        t = (z - bh) / max(h - bh, 1e-6)
+        return r0 + (r1 - r0) * t
+
+    # slightly proud bands (2 mm) avoid z-fighting and catch light down the length of the cone
+    z_b1, z_b2 = 0.105, 0.235
+    z_w1, z_w2 = 0.305, 0.425
+    ring(r0, bh, r_at(bh) + 0.004, bh + 0.012, ORANGE)   # collar
+    ring(r_at(bh + 0.012), bh + 0.012, r_at(z_b1), z_b1, ORANGE)
+    ring(r_at(z_b1) + 0.002, z_b1, r_at(z_b2) + 0.002, z_b2, WHITEP)
+    ring(r_at(z_b2), z_b2, r_at(z_w1), z_w1, ORANGE)
+    ring(r_at(z_w1) + 0.002, z_w1, r_at(z_w2) + 0.002, z_w2, WHITEP)
+    ring(r_at(z_w2), z_w2, r1, h, ORANGE)
+    # top cap
+    for i in range(n):
+        a0 = 2 * math.pi * i / n; a1 = 2 * math.pi * (i + 1) / n
+        mb.add_tri((0.0, 0.0, h), (r1 * math.cos(a0), r1 * math.sin(a0), h), (r1 * math.cos(a1), r1 * math.sin(a1), h),
+                   ORANGE, hint=(0, 0, 1))
+    hull = CollisionSet("h"); hull.add_box(-B / 2, B / 2, -B / 2, B / 2, 0.0, h)
+    return mb, [hull], [ORANGE, WHITEP, DARK]
+
+
 # ---------------------------------------------------------------------------
 # Buildings
 # ---------------------------------------------------------------------------
@@ -292,6 +334,7 @@ BUILDERS = {
     "SM_Kit_Ramp_Kicker_2m4": build_kicker,
     "SM_Kit_Barricade_A": build_barricade,
     "SM_Kit_Barrel_Construction": build_barrel,
+    "SM_Kit_Cone_Construction": build_cone,
     "SM_Bldg_PartyWall_8m": build_partywall,
     **{k: (lambda n=k: build_building(n)) for k in params.BLDG},
 }

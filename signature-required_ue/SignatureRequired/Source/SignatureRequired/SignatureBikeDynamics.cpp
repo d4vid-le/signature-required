@@ -51,6 +51,7 @@ void SignatureBike::StepState(FSignatureBikeState& S, const FSignatureBikeTuning
 	S.bPerfectExitFired = false;
 	S.bPivotEntryFired = false;
 	S.HaloBoostTime = FMath::Max(0.f, S.HaloBoostTime - Dt);
+	S.TrafficWeaveTime = FMath::Max(0.f, S.TrafficWeaveTime - Dt);
 
 	// ---------------- steering input smoothing (keyboard: quick attack, softer release)
 	const bool bPressingDeeper = FMath::Abs(SteerIn) > FMath::Abs(S.SteerSmoothed) && (SteerIn * S.SteerSmoothed >= 0.f);
@@ -256,14 +257,21 @@ void SignatureBike::StepState(FSignatureBikeState& S, const FSignatureBikeTuning
 			S.PedalMomentum = FMath::Max(0.f, S.PedalMomentum - FMath::Max(0.f, Decay) * Dt);
 		}
 		// airborne: momentum is carried through the hop untouched, like the velocity itself
-		S.EffectiveMaxSpeed = T.MaxSpeed * FMath::Lerp(1.f, FMath::Max(1.f, T.PedalTopSpeedFactor), S.PedalMomentum);
+		const float PriorityMult = S.bPriorityActive ? FMath::Max(1.f, T.PrioritySpeedFactor) : 1.f;
+		const float RushMult = FMath::Clamp(S.AdrenalineRushFactor, 1.f, 2.f);
+		const float WheelieMult = FMath::Clamp(S.WheelieFactor, 1.f, 2.f);
+		S.EffectiveMaxSpeed = T.MaxSpeed * FMath::Lerp(1.f, FMath::Max(1.f, T.PedalTopSpeedFactor), S.PedalMomentum) * PriorityMult * RushMult * WheelieMult;
 	}
 
 	// ---------------- longitudinal: ramped exit/halo pushes / pedal / brake / coast / reverse / skid scrub
 	const float BaseOverspeedFactor = FMath::Max(1.f, T.MaxOverspeedFactor);
-	const float OverspeedFactor = (S.HaloBoostTime > 0.f)
+	float OverspeedFactor = (S.HaloBoostTime > 0.f)
 		? FMath::Max(BaseOverspeedFactor, FMath::Max(1.f, T.HaloBoostOverspeedFactor))
 		: BaseOverspeedFactor;
+	if (S.TrafficWeaveTime > 0.f)
+	{
+		OverspeedFactor = FMath::Max(OverspeedFactor, FMath::Max(1.f, T.TrafficWeaveOverspeedFactor));
+	}
 
 	if (S.ExitBoostPending > 0.f && !S.bSkidding)
 	{
@@ -362,18 +370,26 @@ void SignatureBike::StepState(FSignatureBikeState& S, const FSignatureBikeTuning
 
 	// overspeed above the current pedal ceiling bleeds back down after the halo window ends
 	// (airborne momentum and the short halo-boost window are untouched)
-	const bool bHoldingHaloBoost = S.HaloBoostTime > 0.f;
+	const bool bHoldingHaloBoost = S.HaloBoostTime > 0.f || S.TrafficWeaveTime > 0.f;
 	if (!S.bAirborne && !bHoldingHaloBoost && Vf > S.EffectiveMaxSpeed)
 	{
 		Vf = FMath::Max(S.EffectiveMaxSpeed, Vf - T.OverspeedDecay * Dt);
 	}
 	if (S.bAirborne)
 	{
-		Vf = FMath::Max(Vf, -T.ReverseSpeed); // carry airborne speed untouched; landing re-applies the ceiling
+		// carry airborne speed untouched (a vehicle knockback can launch the bike backward too)
+		Vf = FMath::Max(Vf, -FMath::Max(T.ReverseSpeed, T.KnockbackMaxReverseSpeed));
 	}
 	else
 	{
-		Vf = FMath::Clamp(Vf, -T.ReverseSpeed, S.EffectiveMaxSpeed * OverspeedFactor);
+		Vf = FMath::Min(Vf, S.EffectiveMaxSpeed * OverspeedFactor);
+		if (Vf < -T.ReverseSpeed)
+		{
+			// Normal reverse (holding brake) stays capped at ReverseSpeed; a vehicle knockback may
+			// push the bike backward faster and is then allowed to coast back inside the cap.
+			const float BackCap = bBrake ? T.ReverseSpeed : FMath::Max(T.ReverseSpeed, T.KnockbackMaxReverseSpeed);
+			Vf = FMath::Max(Vf, -BackCap);
+		}
 	}
 
 	S.Velocity = Fwd * Vf + Right * Vl;
@@ -426,9 +442,11 @@ void SignatureBike::CancelManeuvers(FSignatureBikeState& S, const FSignatureBike
 	S.HaloBoostPending = 0.f;
 	S.HaloBoostRate = 0.f;
 	S.HaloBoostTime = 0.f;
+	S.TrafficWeaveTime = 0.f;
+	S.WheelieFactor = 1.f;
 }
 
-bool SignatureBike::TryCrossHalo(const FVector& Prev, const FVector& Cur, const FVector& Center, const FVector& PlaneNormal, float TriggerRadius)
+bool SignatureBike::TryCrossHalo(const FVector& Prev, const FVector& Cur, const FVector& Center, const FVector& PlaneNormal, float TriggerRadius, float VerticalHalfHeight)
 {
 	const FVector N(PlaneNormal.X, PlaneNormal.Y, 0.f);
 	if (N.IsNearlyZero() || TriggerRadius <= 0.f)
@@ -451,7 +469,15 @@ bool SignatureBike::TryCrossHalo(const FVector& Prev, const FVector& Cur, const 
 	const FVector Hit = FMath::Lerp(Prev, Cur, Alpha);
 	const FVector Across(-NUnit.Y, NUnit.X, 0.f);
 	const float Lateral = FMath::Abs(FVector::DotProduct(Hit - Center, Across));
-	return Lateral <= TriggerRadius;
+	if (Lateral > TriggerRadius)
+	{
+		return false;
+	}
+	if (VerticalHalfHeight > 0.f && FMath::Abs(Hit.Z - Center.Z) > VerticalHalfHeight)
+	{
+		return false;
+	}
+	return true;
 }
 
 void SignatureBike::SyncAfterCollision(FSignatureBikeState& S, float NewHeadingYaw, const FVector& NewVelocity)
@@ -697,7 +723,7 @@ bool FSignatureBikeHandlingTest::RunTest(const FString& Parameters)
 		Sim.Run(1.5f, 1.f, 0.f, false, false);
 		AddInfo(FString::Printf(TEXT("halo boost hold: speed=%.0f cap=%.0f time=%.2f"), Sim.S.Speed, HaloCap, Sim.S.HaloBoostTime));
 		TestTrue(TEXT("halo speed is held for a few seconds"), Sim.S.HaloBoostTime > 0.5f && Sim.S.Speed >= HaloCap - 3.f);
-		Sim.Run(2.2f, 1.f, 0.f, false, false); // window expires and overspeed bleeds back
+		Sim.Run(2.9f, 1.f, 0.f, false, false); // 3.5 s window expires and overspeed bleeds back
 		AddInfo(FString::Printf(TEXT("halo boost fade: speed=%.0f ceiling=%.0f time=%.2f"), Sim.S.Speed, Sim.S.EffectiveMaxSpeed, Sim.S.HaloBoostTime));
 		TestTrue(TEXT("halo boost fades back to the normal pedal ceiling"), Sim.S.Speed <= Sim.S.EffectiveMaxSpeed + 1.f);
 	}
@@ -926,6 +952,54 @@ bool FSignatureBikeHandlingTest::RunTest(const FString& Parameters)
 		const FVector RotNormal(1.f, 0.f, 0.f);
 		TestTrue(TEXT("halo: rotated ring normal (x-facing) crossing counts"), SignatureBike::TryCrossHalo(FVector(-100.f, 40.f, 50.f), FVector(100.f, 40.f, 50.f), Center, RotNormal, 158.f));
 		TestFalse(TEXT("halo: rotated ring normal (x-facing) lateral miss"), SignatureBike::TryCrossHalo(FVector(-100.f, 200.f, 50.f), FVector(100.f, 200.f, 50.f), Center, RotNormal, 158.f));
+		TestTrue(TEXT("halo: vertical tolerance accepts rider at ring height"), SignatureBike::TryCrossHalo(FVector(0.f, -100.f, 190.f), FVector(0.f, 100.f, 190.f), Center, Normal, 158.f, 158.f));
+		TestFalse(TEXT("halo: vertical tolerance rejects passing underneath a ramp/air ring"), SignatureBike::TryCrossHalo(FVector(0.f, -100.f, 20.f), FVector(0.f, 100.f, 20.f), Center, Normal, 158.f, 158.f));
+	}
+
+	// --- 19. Priority Delivery raises the speed ceiling without changing handling
+	{
+		FBikeSim Sim;
+		Sim.S.bPriorityActive = true;
+		Sim.Step(1.f / 120.f, 1.f, 0.f, false, false);
+		AddInfo(FString::Printf(TEXT("priority ceiling: effective=%.0f base=%.0f"), Sim.S.EffectiveMaxSpeed, Sim.T.MaxSpeed));
+		TestTrue(TEXT("priority raises the effective speed ceiling"), Sim.S.EffectiveMaxSpeed > Sim.T.MaxSpeed * 1.07f);
+		TestTrue(TEXT("normal acceleration stays intact under priority"), Sim.S.Speed > 0.f);
+	}
+
+	// --- 19b. Wheelie Rush (3-loop streak): +30% ceiling on top of Priority, snap kick reaches the halo cap
+	{
+		FBikeSim Sim;
+		Sim.Run(8.f, 1.f, 0.f, false, false); // full pedalling momentum -> 1675 ceiling
+		const float BaseCeil = Sim.S.EffectiveMaxSpeed;
+		Sim.S.bPriorityActive = true;
+		Sim.S.WheelieFactor = 1.30f;
+		Sim.Step(1.f / 120.f, 1.f, 0.f, false, false);
+		const float WheelieCeil = Sim.S.EffectiveMaxSpeed;
+		const float ExpectCeil = BaseCeil * Sim.T.PrioritySpeedFactor * 1.30f;
+		AddInfo(FString::Printf(TEXT("wheelie rush: base=%.0f wheelie=%.0f expect=%.0f"), BaseCeil, WheelieCeil, ExpectCeil));
+		TestTrue(TEXT("wheelie rush stacks +30% on top of priority"), FMath::Abs(WheelieCeil - ExpectCeil) < 2.f);
+		// The milestone ring's boost plus the wheelie kick must reach the (halo) overspeed cap.
+		const float Kick = Sim.T.HaloBoostSpeed + 420.f;
+		Sim.S.HaloBoostPending = Kick;
+		Sim.S.HaloBoostRate = Kick / FMath::Max(Sim.T.HaloBoostDuration, 0.02f);
+		Sim.S.HaloBoostTime = Sim.T.HaloBoostOverspeedTime;
+		Sim.Run(0.22f, 1.f, 0.f, false, false);
+		const float Cap = WheelieCeil * Sim.T.HaloBoostOverspeedFactor;
+		AddInfo(FString::Printf(TEXT("wheelie halo cap: speed=%.0f cap=%.0f"), Sim.S.Speed, Cap));
+		TestTrue(TEXT("wheelie rush reaches its boosted halo cap"), Sim.S.Speed >= Cap - 2.f);
+		TestTrue(TEXT("wheelie rush top speed clears the cruiser's 2300 cap"), Sim.S.Speed > 2300.f);
+	}
+
+	// --- 20. Vehicle knockback can throw the bike backward faster than normal reverse, then coast back
+	{
+		FBikeSim Sim;
+		Sim.S.HeadingYaw = 0.f;
+		Sim.S.Velocity = FVector(-1200.f, 0.f, 0.f);
+		Sim.Step(1.f / 120.f, 0.f, 0.f, false, false);
+		AddInfo(FString::Printf(TEXT("knockback reverse: speed=%.0f reverseCap=%.0f"), Sim.S.Speed, Sim.T.ReverseSpeed));
+		TestTrue(TEXT("vehicle knockback can push the bike backward past reverse speed"), Sim.S.Speed < -Sim.T.ReverseSpeed - 100.f);
+		Sim.Run(6.f, 0.f, 0.f, false, false);
+		TestTrue(TEXT("knockback slide decays back inside the normal reverse cap"), Sim.S.Speed >= -Sim.T.ReverseSpeed - 1.f);
 	}
 
 	return true;

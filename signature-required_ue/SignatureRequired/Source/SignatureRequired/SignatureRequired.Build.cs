@@ -19,7 +19,9 @@ public class SignatureRequired : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"EnhancedInput",
-			"AssetRegistry"
+			"AssetRegistry",
+			"Slate",
+			"SlateCore"
 		});
 	}
 }

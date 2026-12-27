@@ -1,4 +1,67 @@
-# Signature Required — bike handling & feel (2026-12-24)
+# Signature Required — bike handling & feel (2026-12-27)
+
+## Latest pass (2026-12-27) — ring language, Link Complete & Overdrive
+
+- **Thin 3D hoops replace the fuzzy quad.** Every tagged `Halo` actor keeps its original transform and scale (trigger math, placements and the 107-ring count are untouched), but its root quad is switched off for rendering and two child components take over: a torus (`SM_HaloHoop`, 46 cm radius + 2.4 cm tube at the map's 3.6× scale = 166 cm tube-centre radius, 17 cm thick vs the old ~50 cm band) with `M_HaloCore`, and a 1.25× additive halo card with `M_Halo`. The hoop's Z scale is compensated by `Sxy / |actor Z|` so the tube stays round in world space. The procedural core shades a dark underside to a bright crown (fake polished-gold tube, unlit) and the halo card draws the glow, orbit tracers and the primed arcs.
+- **Rings are staged, not static.** `UpdateRingVisuals` only animates nearby/would-complete rings; distant rings keep their static silhouette. Nearby rings in the lane corridor wake (`HaloWakeDistance` 34 m), pulse faster, brighten and tighten slightly in the last `HaloCommitSeconds` (0.42 s). One idle breath + two opposing tracers run on the material.
+- **Third-ring telegraph.** After 2 links, every ring ahead within `HaloPrimedDistance` (110 m) that would complete the chain shows a three-arc motif *outside* the hoop (`M_Halo` radius 0.875 of the 1.25× card vs 0.736 hoop): two solid arcs and a third, shorter, dimmer arc with a gap. As the rider closes (`Wake` 0→1, `Commit` 0→1) the third arc closes and brightens, the pulse rate rises, the ring tightens 3.2% and the arcs rotate faster. The HUD `LINK` glyph mirrors the same three arcs (third pulsing at 2/3), replacing the old `STREAK` pips.
+- **Hit handoff.** Gameplay still hides the ring immediately and triggers at the same instant. A pooled ring breakup (`M_HaloBurst`, 8 absolute quads owned by the pawn) spawns at the ring: three thin expanding wavefronts + angular spokes + a short core flash, coloured white-hot → gold, carried forward at 25% of bike velocity. Normal hits use ~0.36 s expanding 0.40→0.82× actor scale; a milestone hit is larger (0.52 s, 0.46→0.98×) and brighter. Existing chime/whoosh pitch, FOV pop, dust and speed lines are unchanged; the feed line now itemises the score.
+- **Scoring — Link Complete.** Base + style values stay: street 250 / ramp 400 / air 500; drift `x1.5`, PERFECT drift `x2.0` (so an air PERFECT ring pays 1000 before combo). Hitting the 3rd link banks the normal ring payout **plus a flat `LinkCompleteBonus` 300** (`LinkChainsCompleted++`, not multiplied), then starts/extends Overdrive. Banked score is never removed when a chain drops. Feed lines read e.g. `PERFECT RING +1250 x2.0`, then `LINK COMPLETE +300 · OVERDRIVE!`; when one more ring completes the chain, `1 MORE RING · OVERDRIVE` (or `1 MORE · EXTEND OVERDRIVE`).
+- **Overdrive = one state, one timer.** The old Priority Delivery score window and Wheelie Rush speed/pose now share `PriorityTimeLeft`: a 3-link milestone sets the speed window (`WheelieRushTimeLeft`) equal to it, so the +30% ceiling, long wheelie and x2 score run and expire together; every ring extends both by `PriorityLoopExtend` (milestones by `PriorityMilestoneExtend`), capped at `PriorityMaxDuration` 20 s. HUD row replaces the two-line `PRIORITY … WHEELIE …` readout with one `OVERDRIVE x2.0 SCORE +30% SPEED N.Ns` line, and the tutorial hint now reads `LINK 3 RINGS IN A ROW = OVERDRIVE!`. `WheelieRushDuration` is kept only for tuning compatibility.
+- **QA hooks.** `-BikeRingShowcase=idle|primed|commit|hit|overdrive` (+ `-BikeRingShowcaseOrdinal=N`) positions at a street ring and freezes the actor once staged for screenshots. `run_bike_tests.sh` now asserts `STREET n=3 … links=1` and `WHEELIE … factor=1.30 … unified=1 bonus=300`. Regenerate FX assets with `python3 tools/ue/make_bike_textures.py` (writes `SM_HaloHoop.glb`) then run `make_bike_fx_assets.py` in the editor; the mesh imports to `/Game/SignatureRequired/Bike/FX/SM_HaloHoop/StaticMeshes/SM_HaloHoop`.
+
+## Previous pass (2026-12-27) — 13-car split traffic + "thread the gap" speed surge
+
+- **Traffic split into two two-way loops (`SignatureTraffic.cpp`, `Paths[4]`)**: the old 11-car single grand tour is replaced by dedicated **inner quincunx** paths (1.405 km each way) and **outer ring** paths (1.421/1.448 km), still using the same right-hand lane offsets (CCW 1.4 m / CW 2.0 m) and 4.5 m corner fillets.
+- **Count: 13 street cars (`11 → 13`, +18%, nearest whole-car to +20%) + the police cruiser**:
+  - **Inner quincunx:** 4 CCW (`taxi, bus, car_van, car_green`) + 3 CW (`car_green, taxi, car_green`) — 7 cars, more centre traffic than the old ~6.2 average, in both directions.
+  - **Outer ring:** 3 CCW (`car_green, car_van, taxi`) + 3 CW (`taxi, car_green, car_green`) — 6 dedicated ring-only cars always present on the outer edge (instead of ~4.8 average grand-tour cars that could all be in the centre).
+  - The only moving bus is the inner-CCW one; **no box trucks move in traffic** (they stay as parked scenery). All cars in a path group share one speed (inner 830/850, outer 860/840 cm/s), so gaps stay fixed: measured minimum same-direction gaps **351 m inner / 473 m outer**; nearest inner spawn car starts 63 m away.
+- **Centre corridor for the rider:** keeping lanes at 3.4 m separation, the fleets are mixed so the widest opposing pair still leaves a collision corridor of **≥ 76 cm** (98–120 cm for sedan/taxi/van passes; visual mesh gap ~1.15–1.43 m) — enough for the 52 cm bike capsule to thread between two vehicles. CW paths carry no vans/buses, and the only bus never meets a van/bus head-on.
+- **"Thread the gap" reward (`ASignatureTraffic::UpdateWeaveRewards` / `TryWeaveCorridor` → `ASignatureBikePawn::OnTrafficWeave`)**: when the rider is on the ground, moving ≥ 600 cm/s, and crosses the centre corridor while flanked by one CCW + one CW car on the same loop (inside both bumpers ±55 cm), it pays **+350 base score** through `AwardPoints` (+2 combo steps), increments `TrafficWeaves`, plays a two-note chime + whoosh + FOV pop + gold dust, and shows `THREAD THE GAP! +n`. Each pair/car has a 3.5 s / 1.4 s cooldown so one pass cannot double-pay. Standing in the gap or riding in a lane does not count.
+- **Speed surge:** the reward adds 480 cm/s ramped push and a **+16% overspeed ceiling for 2.6 s** (`Tuning.TrafficWeaveBoost` / `TrafficWeaveDuration` / `TrafficWeaveOverspeedFactor`; `State.TrafficWeaveTime`), stronger than the +10% halo hold. Verified: surge speed **1943 cm/s vs the 1842 halo cap / 1943 weave cap**; cancelled by collisions via `CancelManeuvers`.
+- **Tests / QA:** `-TrafficTest` checks layout (13 cars: 4/3/3/3, one bus, zero trucks, outer cars stay on the ring, min gaps, ≥70 cm corridors) and the weave reward (lane offset rejected, parked rejected, centre pass rewarded, cooldown blocks a double, real StepState surge exceeds the halo cap). Added to `run_bike_tests.sh`; `-PreviewScreen=outer` teleports the QA rider to the outer ring for traffic screenshots.
+
+## Previous pass (2026-12-27) — landscape phone controls + optional tilt steering
+
+- **Touch input (`SignatureMobile.*`, `SignaturePlayerController`, `SignatureBikePawn`)** — the game polls
+  `GetInputTouchState` for up to 10 fingers via `ASignaturePlayerController::RefreshTouchUi` (runs while
+  paused too). A shared `SignatureTouchUI` layout (CSS pixels × DPR, safe-area aware) powers both drawing
+  and hit testing: left-thumb steering rocker or RECENTER, right-thumb SKID / HOP / BRAKE / LOOK, top-centre
+  PAUSE. Multi-touch steer + skid works; the rocker is slide-friendly; fingers on Pause/Resume/Restart are
+  swallowed across screen changes. `FSignatureVirtualInput` merges into the pawn's existing input branch:
+  **auto-pedal** (throttle 1 unless BRAKE; keyboard/scripted paths unchanged), touch HOP serial → `DoHop()`,
+  touch brake/skid/look. Unstick = pause-menu `UnstickRide()` (`ResetRide()`, keeps score/rings/health).
+- **Optional tilt steering (steering only, never throttle)** — JS (`intro.js`) requests motion permission
+  synchronously inside the gate tap/toggle (required on iOS), forwards raw `deviceorientation` beta/gamma +
+  `screen.orientation.angle`, and heartbeats at 10 Hz. `FSignatureTiltFilter::ComputeRollDeg` derives
+  screen-relative gravity roll without yaw or gyro integration; filter calibrates neutral on run start,
+  resume and RECENTER, 3° deadzone, 20° full lock, 10 Hz smoothing. Denied/no sensor → touch rocker;
+  RECENTER replaces the rocker while tilt is live. A 2.5 s sensor stall drops back to the rocker.
+- **Gate / shell (`Build/Wasm/Template/shell/intro.js`, rewritten)** — desktop title card kept; touch gets a
+  compact top field card, title, `TILT STEERING OFF/ON` pill, big `TAP TO START`; tap anywhere starts, audio
+  unlocks and Android fullscreen/landscape lock happen in the tap; no pointer lock on touch. Own
+  `#sr-rotate` overlay (z above gate + game) shows in coarse-pointer portrait and blocks start; rotating
+  during a run sends `_SignatureMobile_RequestPause`, Resume stays blocked in portrait until landscape.
+  Tab hidden / pagehide / touch-device blur also request pause; Screen Wake Lock is acquired while riding
+  (released on pause/hidden via `window.__srMobileSetPaused`). Safe-area probe + CSS size are pushed with
+  touch/portrait/hidden/tilt status via `_SignatureMobile_SetState`.
+- **Touch HUD / overlays (`SignatureHUD.cpp`, `SignatureHUDOverlays.cpp`)** — riding HUD in touch mode uses
+  CSS-scaled type (S = DPR × clamp(CSSH/1040)), a translucent backing plate behind the right column, a
+  compact 57S horizontal health/drift/speed strip instead of the 400S vertical panel, top-left tutorial
+  line (11 s) + left-aligned 2-row feed; desktop HUD untouched. Touch overlay cards are a dedicated compact
+  layout (CSS-scaled, safe-area aware): pause = PAUSED + tappable Courier Pod (NEXT/MODE) + RESUME / RESTART
+  RUN / UNSTICK; win = signature + SIGNED stamp + manifest + RIDE AGAIN / PAUSE MENU; loss = ring gauge +
+  RINGS SHORT + manifest + RIDE AGAIN / PAUSE MENU. Desktop dispatch slip + key hints unchanged.
+- **Mobile web packaging** — BC + ASTC dual-texture Shipping stage via
+  `tools/ue/build_web_mobile.sh` (`-WasmAddTextureSet`); page template sets `ue-mobile=allow`,
+  `ue-min-memory-gb=4`, landscape manifest, and seeds handhelds to the deferred mobile tier (forward tier
+  renders this city washed out; engine page falls back to forward if the GPU lacks deferred limits).
+- **Tests** — `SignatureRequired.Mobile.Input` automation (gravity-roll math in both landscape angles,
+  deadzone/ramp/recenter/stall/180° flip, ride + overlay rect layout/overlaps/inside-canvas/≥44 CSS px targets
+  at 844×390 and 667×375). Added to `run_bike_tests.sh`. Engine QA in phone-emulated Chrome (844×390@3x):
+  gate/tilt toggle, tap-start, ride HUD, pause, Pod MODE, Resume, steer+skid multi-touch, hop, tilt
+  steer/recenter, portrait rotate overlay → auto-pause → landscape keeps pause card.
 
 All gameplay code lives in the C++ runtime module `SignatureRequired`:
 
@@ -6,14 +69,339 @@ All gameplay code lives in the C++ runtime module `SignatureRequired`:
 | --- | --- |
 | `Source/SignatureRequired/SignatureBikeDynamics.h/.cpp` | pure handling model (`SignatureBike::StepState`) + `FSignatureBikeTuning` (all knobs, EditAnywhere/BlueprintReadWrite on the pawn as `Tuning`) + headless automation test `SignatureRequired.Bike.Handling` |
 | `Source/SignatureRequired/SignatureBikePawn.h/.cpp` | actor glue: input, collision, visual pose, camera, skid marks, dust, audio, telemetry, `-BikeSelfTest` smoke test |
-| `tools/ue/make_bike_audio.py` | generates the audio sources in `audio_src/`: `SW_TireScrub`, `SW_Wind`, `SW_ChainWhir` (loops) + `SW_SkidChirp`, `SW_ExitWhoosh` (one-shots), pure stdlib |
+| `tools/ue/make_bike_audio.py` | generates the 10 bike/police SFX sources in `audio_src/` (4 loops + 6 one-shots), pure stdlib |
 | `tools/ue/make_bike_textures.py` | generates `fx_src/speed_lines.png` (512x512 radial speed-line mask) |
-| `tools/ue/make_bike_fx_assets.py` | editor Python: imports `T_SpeedLines` + 5 SoundWaves and rebuilds `M_SkidMark`, `M_Dust`, `M_SpeedLines` |
-| `tools/ue/run_bike_tests.sh` | build editor module + automation test + `-game -BikeSelfTest` smoke test |
+| `tools/ue/make_bike_fx_assets.py` | editor Python: imports `T_SpeedLines` + 10 SoundWaves and rebuilds `M_SkidMark`, `M_Dust`, `M_SpeedLines` |
+| `tools/ue/import_audio_assets.py` | headless-safe Python commandlet import of the 10 SFX + 5 music tracks (`Audio/Music/SW_Music_*`) |
+| `game/docs/AUDIO.md` + `CREDITS.md` | music system, SFX palette, mix levels, CC BY 4.0 credits |
+| `tools/ue/run_bike_tests.sh` | build editor module + automation test + `-game` city tests incl. `-PoliceTest` and `-PolicePursuitTest` |
+
+## Latest refinement pass (2026-12-27) — hard sunlight dimmed 10%
+
+- The `Sun` DirectionalLight in `Lvl_City` went from intensity **7.5 → 6.75** (`-10%`); sky light, fog and sun angle are unchanged. Both the saved map and `make_city_map.py` (`build_shell`) now carry `6.75`.
+
+## Latest refinement pass (2026-12-27) — more traffic on the outer ring road
+
+- **Outer ring fleet:** +8 ring-only vehicles, doubling the outer loop from 6 to **14** (7 CCW at 860 cm/s + 7 CW at 840 cm/s), evenly staggered around the 360 m perimeter loop (`SignatureTraffic.cpp` spawn table). Mix: one white box truck (`truck`, outer CCW), two city buses (one per direction), white vans (`car_van`) and sedans (`car_green`) plus the existing outer taxi on CCW. Inner quincunx fleet stays at 7 (4 CCW + 3 CW). Total street traffic: **21 vehicles** (7 inner / 14 outer).
+- **Weave corridor kept clean:** the box truck runs CCW only and outer CW carries only car/van/bus widths, so the worst opposing pair still gives a **88 cm** centre corridor (inner 76 cm); min spacing on the outer loop is ~20.2 m at constant per-lane speed.
+- **Test:** `-TrafficTest` now expects `vehicles=21 paths=4/3/7/7 trucks=1 buses=3 busMask=13 ... corridors=76/88cm ... ok=1` and still passes the weave reward check.
+
+## Previous refinement pass (2026-12-27) — ring on the custom sidewalk sky-ramp
+
+- **Found the ramp:** three `SM_Sidewalk_DeadEnd_Apron_24x1_5` slabs on the south sidewalk of the C08/C09 avenue (`y ≈ 2683 cm`): an up-ramp (`DeadEndApron_03_S3`, 10° slope, east foot at `x ≈ -9363`, top at `x ≈ -11763`), a flat top (`DeadEndApron_03_S2`, top surface `z ≈ 425.4 cm`, `x -14111..-11711`), and a down-ramp (`DeadEndApron_03_S5`, top at `x ≈ -14037`, west foot at `x ≈ -16437`).
+- **Ring placed:** `Halo_CustomRamp` sits on the flat top centre `(x=-12911.39, y=2683.25, z=575.41 cm)` — 1.50 m above the deck top, same `HALO_RAMP_Z` offset as the construction-deck rings — with pitch 90°, yaw 0° (normal along the ramp travel X axis), scale 3.6, `M_Halo`, tags `Halo` + `HaloRamp` (counts as a ramp loop: 400 base score, trick ramp total). Added to the saved `Lvl_City.umap` and codified in `make_city_map.py` (`build_custom_sidewalk_ramp()`, including the three ramp slabs so a rebuild preserves the ramp).
+- **Loops:** 80 street + 14 ramp (13 construction + 1 custom) + 13 air = **107**; the win contract is still **80 rings** (`RingsRequired` clamped to rings present). `run_bike_tests.sh` halo/score/win assertions updated to `halos=107`, `trick=27`, `total=107`.
+
+## Previous refinement pass (2026-12-27) — police rams damage health (chase consequence fix)
+
+- **Bug:** a chasing cruiser's front-grill ram went through `ApplyVehicleImpact(..., bPoliceClip=true)`, whose health block was gated on `!bPoliceClip` — cop clips added BUSTED meter + shove only and `Health` stayed at 100 (with the BUSTED meter no longer drawn after HUD 3.0, a ram looked like it did nothing).
+- **Fix:** cop front-grill rams now deal health damage on top of the 0.4 BUSTED fill: `CopRamMinDamage` 10 / `CopRamMaxDamage` 30 (new `Bike|Police` tunables), graded by closing speed with the same `VehicleDamageMinSpeed`/`VehicleDamageMaxSpeed` curve (closing 180→2200 cm/s), one hit per `VehicleHitInvulnSeconds` 0.55 s (grill cooldown 0.85 s > invuln, so every distinct ram hurts). Three clean rams from full health cost 30–~45 HP — enough to hurt, while the BUSTED meter (3 clips) still ends the run first; if health is already low or a hard ram empties the bar, the result is still `BUSTED` (not `Wrecked`).
+- **Feedback:** one combined right-feed popup `COP RAM!  -N HP   BUSTED nn%` (falls back to `COP BUMP  BUSTED nn%` when a ram lands inside the shove cooldown/without HP), the existing HP bar / `HP n` numeric drop, health-damage red flash + low-health vignette, impact thud/shake/FOV/dust unchanged. Side/rear scrapes (non-grill) keep their traffic-damage behaviour.
+- **Test:** `-PoliceTest` CLIP logs now include `hp=`; `run_bike_tests.sh` asserts HP after clip 1 is below 100 and HP after clip 2 is lower still (full run still ends `GAME OVER busted=100% copGrillHits=3`).
+
+## Same pass — strict head-on collisions are instant game over
+
+- **Rule:** riding head-on into **any** vehicle (traffic or the police cruiser) ends the run immediately with `ESignatureGameOverReason::HeadOn` (its own dispatch-slip overlay: `HEAD-ON COLLISION // INSTANT GAME OVER`), regardless of remaining health or hit invulnerability. Full health is zeroed and the normal impact juice (knockback, shake, FOV kick, red flash) still plays so the hit reads.
+- **Narrow scope (no glitches):** `ASignatureBikePawn::IsHeadOnCollision` requires all of: the bike is actually travelling **into** the vehicle's nose (`-dot(bikeVel, carForward) >= HeadOnMinBikeSpeed` 250 cm/s), frontal closing speed (`carSpeed + opposing bike speed`) `>= HeadOnMinClosingSpeed` 900 cm/s, the bike centre is ahead of the vehicle centre (`along > 0`), inside the **front-face width** (`|lateral| <= HalfWidth`), and in front-bumper contact (`along < HalfLength + 26`). Same-direction rear-ends, opposing side swipes, T-bones, low-speed nose bumps and bumper-corner grazes therefore stay ordinary vehicle hits (damage + knockback), never a false game over.
+- **Tests:** `-BikeHealthTest` now covers a real head-on car (`HEADON kind=car gameover=1 reason=3`), a head-on into the cop nose (`HEADON kind=cop gameover=1 reason=3 hits=0`, not counted as a grill clip), and five negative probes (`rearEnd`, `sideswipeOpposing`, `tbone`, `lowSpeed`, `cornerGraze`, each `gameover=0 reason=0`). `-PolicePursuitTest`'s scripted U-turn return leg runs one lane over so the ghost does not deliberately ride head-on into the cruiser.
+
+## Same pass — 80-ring contract, Enter pause, dispatch-slip screens
+
+- **Win condition (80 of 107).** `ASignatureBikePawn::RingsRequired = 80` (capped to `HalosTotal`, 0 on ring-less test maps) is the contract target. All 107 ring actors stay in `Lvl_City` — 80 lane, 14 ramp-deck (13 construction + the custom sidewalk sky-ramp), 13 kicker-air (`TrickRingsTotal = 27`) — and **any** 80 count: a rider can clear the 80 lane rings without tricks, or use ramp/air rings to skip lane rings. Collecting the 80th calls `TriggerWin()` (`bWon`), locks riding, makes traffic/police/hazards inert, plays a five-note chime sign-off and logs `RUN COMPLETE rings=80/80`. `R`/`RestartRun` restores all 107 rings and clears score/time. `-BikeWinTest` covers 79 rings (still losable / resettable), the 80th winning, post-win hazards ignored and a fresh reset.
+- **Live ring manifest (top right).** The score is now the Black display face with thousands grouping; under it sits `RINGS LEFT n / 80` + a **20 × 4 pip grid** (one square per required ring). Collected pips fill gold (newest flashes), remaining pips are dim outlines, and at 5-or-fewer the count + remaining pips pulse gold. `STREAK` pips moved into the combo row; feed popups say `RING +n`; threshold callouts fire at 10/5/3 remaining and `FINAL RING` at 1. The whole ride HUD scales on `H/900` (min 0.72) so it stays legible at 720p.
+- **Enter = pause.** `ASignaturePlayerController` (set in `SignatureGameMode`) keeps ticking while paused: **Enter** opens/closes the pause card (reliable under Web pointer lock where Esc is unreliable); **R** restarts a fresh run from the pause menu. Pausing uses real `SetGamePaused`, so the bike, traffic, police, timers and `RunTime` freeze; music is a UI sound and is held at 35% while paused. Overlay animation uses `UWorld::GetRealTimeSeconds()`. The Web title gate swallows Enter before `SIGNED` and lists `ENTER — Pause`; the ride HUD hint lists `ENTER pause`. `-BikePauseTest` asserts paused state, frozen position/time, resume and unpause.
+- **Dispatch-slip screens (`SignatureHUDOverlays.cpp`).** Pause, Win and Game Over share one code-drawn card language drawn from the title card: near-black sRGB-linearised palette, faint grid, gold/red accent rail, registration ticks, perforated manifest stub with barcode, and `F_UIDisplay` (Roboto Black, Roboto BoldCondensed, Droid Sans Mono imported into `Content/SignatureRequired/UI/Fonts`).
+  - **Win:** `RUN COMPLETE // COURIER DISPATCH 05` · `SIGNATURE SECURED` · `ALL 80 RINGS CLEARED` · animated looping signature + underline · `SIGNED` stamp · manifest (score, time, rings, trick rings, best combo) · `R RIDE AGAIN` / `ENTER PAUSE MENU`.
+  - **Game Over:** `GAME OVER` · `RUN VOID` · cause (`BUSTED BY THE NYPD` / `WRECKED IN TRAFFIC` / `HEAD-ON COLLISION` + detail) · partial gold ring gauge showing rings left · `BUSTED` / `WRECKED` / `HEAD-ON` stamp · manifest with `RINGS SHORT`.
+  - **Pause:** `DISPATCH HOLD // RIDE PAUSED` · `PAUSED.` · frozen ring gauge · manifest · `ENTER RESUME` / `R RESTART RUN`, over the dimmed frozen ride HUD.
+  - Inputs are live immediately; the signature and stamp animations still finish under them. Visual QA hooks: `-PreviewScreen=win|busted|wrecked|headon|pause` + `-PreviewRings=N` (command line, no gameplay effect when absent).
+- **Verified:** editor module + Wasm Shipping compile; `-BikeWinTest`, `-BikePauseTest`, `-BikeHaloTest`, `-BikeScoreTest`, `-BikeHealthTest` green; Shipping Wasm stage screenshots checked in headless Chrome at 1280×720, 1920×1080 and 1024×600 (title gate, riding manifest 63/80, Enter pause/resume, R restart from pause, win, Busted, Head-ON).
+
+## Superseded pass (2026-12-26) — HUD 3.0: everything on the right, centre stays clear
+
+- **Centre HUD removed while riding.** The persistent top-centre block (score, loops/streak, combo, POLICE CHASE line) and its bottom row of **EVADE / BUSTED / ADRENALINE meters** are gone, and the 2.6 s centre `WHEELIE RUSH!` banner was dropped too (the right feed still prints `WHEELIE RUSH! x2 SCORE`, the golden screen-edge glow still pulses while Priority/Wheelie Rush runs, and the game-over modal stays centred).
+- **Right column (right-aligned to the margin, above the side panel):** big SCORE (rolls + pulses, gold in Priority), `LOOPS n/106` + STREAK pips, `COMBO xN` + decay/Priority bar, a fixed slot for `PRIORITY x2.0 9.9s   WHEELIE +30% 4.9s` (blank when inactive so the panel never jumps), and a fixed slot for the pursuit status: `POLICE CHASE  12m` (red pulsing), `SPOTTED!  20m  GO!` (amber) or `POLICE CHASE  12m   EVADING` (green) while hidden. EVADE progress is now only read from that EVADING state text; BUSTED shows through `COP BUMP BUSTED nn%` popups and the game over screen; Adrenaline shows through the `ADRENALINE RUSH!` popup/FOV/speed effects.
+- **Side panel audit (top-right plate under the column):** removed `PEDAL +xx%` (redundant with the speed bar + cruise tick), idle `SLIP 0` and `x1` chain text (the drift pips/xN/SLIP-PERFECT-CHAIN block now appears only while drifting or inside the chain window), and zero `DRIFT +0` (pending drift bank shows only when points are banked). Kept: `km/h` numeric, three vertical bars (health with HP numeric, drift with perfect band, speed with cruise tick), and HP at the bottom-left.
+- **Feed** unchanged in content but now tucked directly under the panel at its new dynamic top (score/priority/pursuit slots reserve their height so the panel does not jitter when lines appear).
+- Verified in headless Chrome on the rebuilt Wasm stage: chase screenshots show the centre clear with only the right column/panel, and the `-BikeScoreTest` run shows `COMBO x2.5`, `PRIORITY x2.0 9.4s   WHEELIE +30% 4.4s` in the right column with no centre banner.
+
+## Superseded pass (2026-12-26) — loop boost + Wheelie Rush (escape tools)
+
+Supersedes the loop-streak window and halo boost numbers in the scoring 2.0 section below; scoring, Priority x2, finite loops and the pursuit rules are unchanged.
+
+- **Every ring = +10% speed.** `Tuning.HaloBoostOverspeedFactor` 1.10 now holds for `HaloBoostOverspeedTime` **3.5 s** (was 3.0), on top of the existing 520 cm/s ramped push (deck loops ×1.25, kicker air ×1.45, Priority ×1.35 push, 1.25× window). The held cap is `EffectiveMaxSpeed × 1.10`, so a full-pedal street ring lifts the bike 1675 → 1842 cm/s for 3.5 s; a new ring refreshes the window. Against the pursuit: at pressure 1 the gap opens to ~10 m and holds; at pressure 2–3 the base cruiser is as fast or faster, so single rings are a breather, not an escape.
+- **3 rings in a row → Wheelie Rush.** `LoopStreakWindow` 10 s → **6 s** between consecutive rings. Ring spacing in `Lvl_City` is ~72 m along a lane (measured from the 106 halo actors: 80 street halos sit one per outgoing arm; consecutive same-lane rings are ~72 m apart ≈ 3.9 s at boosted speed), so a literal 2–3 s window would almost never trigger; 6 s keeps a three-link chain achievable at pace and drops if you crash, stop or miss the lane. Hitting `LoopStreakGoal` (3) inside that window fires the existing Priority Delivery scoring mode (score x2 for 10 s, combo floor x2.0, golden trail, chimes) **and** the new Wheelie Rush:
+  - `WheelieRushDuration` **5 s**, `WheelieRushSpeedFactor` **1.30** fed into `FSignatureBikeState.WheelieFactor` (multiplied into `EffectiveMaxSpeed` alongside Priority ×1.08 and Adrenaline Rush ×1.10), `WheelieRushKick` **+420 cm/s** added to the milestone ring's push so the bike snaps to the new cap, and the halo window is extended to cover the whole rush.
+  - Full-pedal stacked cap: 1675 × 1.08 (Priority) × 1.30 (Wheelie) × 1.10 (halo) = **2587 cm/s** for 5 s, above the cruiser's 2300 `MaxChaseSpeed` ceiling. On a straight that opens the follow gap from 6 m to roughly 25 m at pressure 3 / 30 m at pressure 1, enough to break line of sight at a corner or a shortcut and fill EVADE.
+  - **Procedural wheelie:** `UpdateVisuals` blends a 16° nose-up (`WheeliePitchDeg`, ±1.2° wobble at 5.2 rad/s) and pivots the whole bike + rider about the rear tyre contact patch (distance taken from `RestWheelR` in `SetupAssets`, fallback 50 cm) instead of spinning around the middle, so the rear wheel stays planted and the front lifts. Blend 9/s in, 4.5/s out; suppressed while airborne, below 250 cm/s, pivoting or on the game-over screen. `BreakStreak` (crash, traffic hit, pothole, R reset) ends the rush.
+  - **Feedback:** popup `WHEELIE RUSH!  x2 SCORE` (extend at 6/9… loops: `WHEELIE EXTENDED!`), HUD banner title `WHEELIE RUSH!` / `3 LOOPS IN A ROW   SCORE x2   +30% SPEED   LONG WHEELIE`, HUD row 2 appends `WHEELIE +30% N.Ns` while the rush runs, and the one-time hint now reads `LINK 3 LOOPS IN A ROW = WHEELIE RUSH`.
+- **Tests:** automation adds a wheelie case (`EffectiveMaxSpeed` = base × Priority × 1.30 = 2352, kick + halo reaches the 2587 cap, clears the 2300 cruiser cap). `-BikeScoreTest` now logs `WHEELIE active=1 time=5.0 factor=1.30` and, after a 1.5 s hold, `WHEELIE_POSE noseUp=16.4 locZ=-36.1` (rear pivot at −50 → −36.1 cm while the nose lifts 16.4°); `run_bike_tests.sh` asserts both. Rendered check in Chrome (`-BikeScoreTest` in the Wasm stage): banner `WHEELIE RUSH! / 3 LOOPS IN A ROW SCORE x2 +30% SPEED LONG WHEELIE`, HUD `PRIORITY x2.0 9.9s WHEELIE +30% 4.9s`, LOOPS 3/106, 74 km/h, front-view (hold Q) shows the bike pitched up (measured noseUp 17.6° in the rendered run with accel pitch on top).
+
+## Superseded pass (2026-12-26) — pursuit 2.0: trail-following chase, aggressive tailing, siren + light bar
+
+Supersedes the single-cruiser pursuit numbers in the section below (the BUSTED meter, EVADE payout, RUSH, traffic and collision rules are unchanged).
+
+### Why the old chase failed
+- **The cruiser was slower than the bike.** Chase top speeds 1450/1500/1560 (rubber band +60 only beyond 55 m) vs. the bike's 1675 cm/s pedal top. It started 28 m back and fell to 45 m+ on a straight, so EVADE filled while the cop was still in view behind the rider.
+- **Escaping was automatic.** `bFar = dist > 4500` filled EVADE even when the cruiser was visible on the same road, so every straight sprint ended the chase in ~10 s, followed by a 4 s cooldown and a teleport re-dispatch behind the rider.
+- **Navigation broke at turns.** The chaser aimed at a lane look-ahead point (not the rider), U-turns were rejected by `PlanPoliceRoute`, replanning only worked from `FindCurrentStraight` (failed mid-arc), a target that fell behind the car sent it around the whole block, and a car stopped at a finished route was not considered stuck. Corner speed 760–880 bled another 10 m per junction.
+
+### What it does now
+- **Primary mode: follows the rider's breadcrumb trail.** While SPOTTED/CHASE, the rider's drivable ground line is sampled every 160 cm (`kPoliceTrailSampleDist`, kept 16 s). A crumb is only recorded when the 5.4×2.0 m cruiser footprint fits (`ValidateCarPose`, ignoring the rider capsule) and the point is on asphalt — within 2.9 m of the lane network or 2 m inside a 24 m intersection tile — so park paths, ramps/decks, and curb-side cuts break the trail instead of dragging the car into geometry. A monotonic `TrailCursor` prevents a U-turn (where the return leg overlaps the outbound leg) from flipping the target back up the old leg. `DriveTrailPursuit` is a pure-pursuit kinematic car: look-ahead `clamp(280 + speed×0.34, 420, 900)` cm, car-like yaw-rate limit `min(2.2 rad/s, speed / (200 + max(0, speed−400)×0.8))` (tight enough for a 12 m-wide road U-turn, calmer at speed), and a corner-approach speed profile (`v² = v_corner² + 2·900·d`) that starts braking as soon as the trail bends. Sharp heading errors brake hard (1700/1200 cm/s²) and slow to a pivot speed so a reversed rider is met with a U-turn, not an overshoot. If the footprint check rejects a step, the car bleeds speed; blocked for 0.35 s → reverse straight out at 360 cm/s for 0.7 s, then hold a graph route for 1.5 s.
+- **Aggressive tailing + lunge.** At speed the chaser holds `FollowGap` 620 cm with a braking-distance closing envelope (`rider speed + sqrt(2·520·(gap − rest gap))`, capped by top speed). Every `SurgeCooldown` 2.8 s, when aligned behind the rider between 5.2 and 24 m, it lunges for `SurgeDuration` 1.1 s toward `SurgeGap` 340 cm (temporary +260 cm/s cap) then eases back out to 620 cm. 340 cm centre distance is ~44 cm bumper gap — inside the CLOSE CALL band (≤ 365 cm along) but still outside the 296 cm grill-contact box, so clips only happen when the rider brakes or turns into the car. After a counted clip `RecoverTimer` 0.62 s hard-brakes as before. **Bust press:** a rider who sits nearly still (< 160 cm/s) within 12 m of the chasing cruiser for `kPoliceBustPressStillTime` 4 s is pressed — the car closes to contact and bumps (grill clip / BUSTED meter) instead of waiting behind them.
+- **Speed that can actually keep up.** Pressure top speeds `ChaseTopSpeed1/2/3 = 1800/1880/1960` (at 0/10/20 s), corner limits 1000/1100/1200, catch-up bonus up to `RubberBandExtraSpeed` 400 ramping from `RubberBandGap` 900 to 1900 cm (hard cap `MaxChaseSpeed` 2300, above the 1842 cm/s Adrenaline Rush bike), chase accel 1200 cm/s². The 0.6 s SPOTTED beat closes at full chase pace instead of 82% top speed, and the intro hero camera only holds the cruiser while the rider is still stationary — the first pedal stroke releases the chase immediately instead of freezing the cop through the 0.75 s camera blend. Browser check: HUD gap 24 m at +2 s → 7 m at +4 s → 6 m at the look-back (was 39 m → 27 m → 13 m before the launch fix). On a straight the gap settles at the follow gap; corners, shortcuts and jinks are the rider's tools.
+- **Lane-graph fallback** (rider off drivable road / trail broken): routes to the newest trail segment entry using the rider's travel direction (so it picks the right-hand lane the chaser can approach, not the opposite lane), or to the off-road lane look-ahead point via `ComputeBikeLaneTarget`; `BuildPoliceRoute` now merges back onto the lane line first when starting off-lane, falls back to "roll to the end of the current edge" when a mid-turn plan is rejected, and the replan loop never leaves the car parked at a route end. When the rider returns to drivable road, the trail is picked up again automatically. `FindNewestTrailEntry` and the target hysteresis (0.22 s) remain.
+- **Escape needs real separation.** EVADE fills only when hidden (no LOS) beyond `EvadeHiddenDist` 20 m — or beyond `EvadeFarDist` 85 m (×1.4 fill) — for 2.4 s (`EvadeFillTime`, ×1.35 off-road), with the 1.5 s launch grace; drains in 1.25 s when seen. A visible cop behind you on the same road no longer cancels the chase. `LOST THEM!` payout, 4 s cooldown and single-cruiser re-dispatch are unchanged; dispatch now re-enters at the rider's rolling speed (`DispatchUnit`) so the next chase starts at pace.
+- **Siren + roof light bar.** New generated loop `SW_Siren.wav` (1.2 s two-tone wail 760↔980 Hz, mean 870 Hz = exact 1044 cycles, phase-continuous loop; `make_bike_audio.py` → `import_audio_assets.py`, `Bike/FX/Audio/SW_Siren`). `ASignatureBikePawn::UpdateAudio` now uses that sample as a one-shot **chase-start cue only**: on the rising edge of `bCopChaseActive` it plays the wail at peak `SirenVolume` 0.306 (a further 15% below the 0.36 pass and ~27% under the first pass's 0.42), holds 1.4 s (`SirenHoldSeconds`), then smooth-fades to silence over 2.2 s (`SirenFadeSeconds`) and stops (~3.6 s total). No SPOTTED wail, no distance-swelled loop, no background siren through the chase; it restarts only when a new chase is initiated, and R/restart or a finished run cancels any remaining fade. `ASignatureTraffic::AddPolice` adds two roof point lights (red −36 cm / blue +36 cm, 158 cm up, 9 m radius, candelas 380–1445 sinusoidal pulse) and `UpdatePoliceLightBar` alternates them at 2.5 Hz (only one visible at a time) during Ready/Chase; PreGame/intro/game-over stay dark. The first pass at 1500–4100 cd / 10.5 m washed the whole road and rider out; 450–1700 cd was still a touch bright at follow distance, so the final values sit 15% under that (same 15% cut as the siren).
+- **Tests:** `-PoliceTest` now settles at `CLEAN clips=0 along=620 lateral=-0 gap=620` and still passes EVADE, RUSH, redispatch, draining BUSTED and graph validation. New `-PolicePursuitTest` (`run_bike_tests.sh`): a ghost rider runs a scripted 9-leg street route at 1150–1675 cm/s — straight, two 90° corners, an instant U-turn reversal, a corner, a curb/sidewalk cut (trail break → graph fallback), rejoin, chase — then hides inside a block for EVADE + redispatch. Asserts: chase live on every leg, no stall ≥ 0.3 s, gapMax ≤ 42 m on straights/corners/rejoin, sidewalk_in end gap ≤ 42 m, U-turn recovery gapEnd ≤ 34 m, sidewalk leg `mode=0` → rejoin `mode=1`, escape + redispatch within 16 s. Measured (final tuning): straight gap 29.5→23.4 m (max 32.3 m), corners 27.4 m max, U-turn recovered to 28.5 m, post-U-turn corner closes to 26.3 m, sidewalk cut 16.2 m, rejoin 5.6 m, chase_again 3.7–5.6 m; final `DONE escaped=1 redispatch=1 chase=1 gameover=0`. Browser smoke (Wasm, Chrome): gate ready 4.2 s, `SPOTTED dist=2820`, `chase STARTED dist=2837`, HUD `POLICE CHASE` 24 m → 7 m → 6 m while holding W, `CLOSE CALL gap=66` as the lunge lands, red/blue roof lights alternate, siren loop loaded (`sirenAudio=1 siren=1`).
+
+## Superseded pass (2026-12-26) — single-cruiser pursuit: clean follow, EVADE, RUSH, draining BUSTED
+
+- **One cruiser only.** `SignatureTraffic` now holds a single `FPoliceUnit` (`Unit`); the second patrol unit, its district beat, interceptor and relay-handoff paths are gone. After an escape the same cruiser is re-dispatched.
+- **The ram loop is gone.** The old follow governor settled 185 cm behind the rider — inside the 160–296 cm front-grill clip band (half car 270 + bike radius 26) — so every chase was guaranteed to bump three times. The chaser now follows at `FollowGap` 380 cm with a braking-distance closing limit (`FollowBrakeDecel 520`: cap = rider speed + sqrt(2·a·gap)), full-brake margin inside 440 cm, and `DriveUnit`'s 900 cm/s² brake. `RecoverTimer` (0.62 s hard brake) remains only after an actual counted clip.
+- **Single collision authority.** Runtime vehicle/police mesh components are `NoCollision`; only the existing oriented-box checks (`OnTrafficHit` / `OnCopGrillClip`) shove the bike. The bike capsule no longer sweeps against moving traffic meshes, so mesh blocking cannot fight the box knockback/teleport. (Parked map cars remain solid static geometry.)
+- **Stable chase target.** Replaces the reverse-only anti-flip latch with general edge hysteresis (`kPoliceTargetSwitchHold` 0.22 s): a new lane target edge must persist before committing. Look-ahead is time-based (`clamp(speed × 0.8, 350, 1100)` cm). Off-road (`> 450 cm` from the lane) no longer parks at the curb: the cop aims at the road point ~20 m ahead along the rider's heading (next junction), while still tracking for escape.
+- **Spotted from any angle.** A patrolling cruiser adds to `SightTime` whenever the rider is within `SpotRange` 35 m with line of sight (any heading, any lane/intersection), holding 0.15 s then `SPOTTED!` + 0.6 s warning beat (`Ready` closes on the same planner/governor) → `POLICE CHASE!`. Pressure ramps with chase time (1/2/3 at 0/10/20 s): top speed 1450/1500/1560, corner speed 760/820/880, +60 rubber-band top speed beyond 55 m (`RubberBandGap`) — still under the bike's 1675 sprint. All key values are `EditAnywhere` `Police|Tuning` properties on the actor.
+- **Visible escape (EVADE 0..1).** Fills in 2.0 s when hidden (no LOS) beyond 18 m or beyond 45 m even in view (×1.35 while off-road), with a 1.5 s launch grace; drains in 1.25 s when the cruiser sees you close. Full bar → `LOST THEM!`, payout `500 × pressure` banked through `AwardPoints` (combo/Priority/RUSH apply), then a 4 s cooldown. Re-dispatch places the cruiser ~33 m behind on the rider's lane graph (across the junction if needed) and radio-locks `SPOTTED!` → next chase. R reset rewinds the cruiser to its 28 m spawn mark.
+- **Draining BUSTED meter 0..1 (replaces `MaxCopGrillHits` / hard 3 clips).** Each front-grill clip adds 0.4; overlapping the chasing cruiser box adds 0.45/s; after 1.0 s clear it drains at 0.2/s. Filling to 1.0 = `GAME OVER` (`Busted`, overlay subtitle `BUSTED METER FILLED`). Three quick clips still end a run from empty; a single scrape while baiting recovers. HUD row shows `POLICE CHASE  Nm` (or `SPOTTED!  Nm  GO!`) + EVADE / BUSTED / ADRENALINE bars (`RUSH 4.2s` countdown while rushing).
+- **Adrenaline / RUSH.** Fills while chased from proximity (2/s at 30 m → 10/s inside 5 m), +3/s while off the road, +15 for `CLOSE CALL` (chaser nose outside the contact box, ≤ 365 cm along / < 130 cm lateral, 3 s cooldown) and +20 on escape; decays 4/s with no chase. At full: 6 s `ADRENALINE RUSH` — speed ceiling ×1.10 (`SignatureBikeState.AdrenalineRushFactor` feeds `EffectiveMaxSpeed`), all score ×2, reset to 0 on expiry.
+- **Deferred to a later pass:** generated siren loop/yelp, roof light bar, music switch/camera kick (core mechanics + HUD only this pass).
+- **Tests:** `-PoliceTest` rewritten for the single cruiser and verified: `SPOTTED unit=1` → chase → `CLEAN clips=0 along=323 lateral=-200 gap=380` (parked-bike follow outside the clip band) → `RUSH active=1 factor=1.10 mult=2.00` → `ESCAPED` payout 1000 → `REDISPATCH after=4.6s` → `CLIP hits=1 busted=49%` → `DRAIN 49%→13%` → `CLIP hits=2 62%` → `GAME OVER busted=100% copGrillHits=3` → `NAV blockedEdges=0 blockedTurns=0`. Full `run_bike_tests.sh` green.
+
+## Wrap-up (2026-12-26) — Arizona cans removed, final map state
+
+- **Arizona cans removed from `Lvl_City`:** all 35 `Pickup_ArizonaCan_*` actors (tag `ArizonaCan`) were deleted from
+  the map and saved; `make_city_map.py` no longer spawns can pickups (36 potholes, 104 cones, 106 loops remain;
+  props/asset files stay on disk). HUD top-centre row is now `LOOPS x/106` + streak pips, and the game-over card
+  shows `LOOPS x/106  BEST COMBO xN`. Can scoring code stays dormant in the pawn; `-BikePropTest` now validates the
+  cone loose-prop strike only and exits cleanly when no cans are present.
+
+## Latest refinement pass (2026-12-26) — health, vehicle consequences & knockback
+
+- **Health (`ASignatureBikePawn`, `Bike|Health`):** `Health` / `MaxHealth` start at 100 per run (restored only by a
+  fresh run after Game Over; R-unstick keeps the damaged health so it cannot be used to heal). Hitting **0 health**
+  triggers the new **GAME OVER — WRECKED IN TRAFFIC / HEALTH DEPLETED** overlay (`bGameOver`, `GameOverReason =
+  Wrecked`); the police 3-front-grill rule is unchanged (`GameOverReason = Busted`, cop grill clips do not drain
+  health). `ResetRunState()` restores health/loops/score/meta; `ResetRide()` (R) during a run keeps health and
+  collected loops, ends combo/streak/Priority, and cancels the stun.
+- **Vehicle collision damage:** `OnTrafficHit` now takes the vehicle box (`CarPos2D`, half width/length) and a
+  `MassScale` (car 1.0, taxi 1.05, van 1.2, truck 1.45, bus 1.65, police side scrape 1.15). `ApplyVehicleImpact`
+  finds the nearest contact face of the oriented vehicle box, computes the closing speed along that normal, and
+  deals `lerp(VehicleMinDamage 6, VehicleMaxDamage 45, clamp((closing - 180)/(2200-180))) x mass`. Head-on wrong-lane
+  hits are naturally high closing speed (bike + car): e.g. bike 43 km/h vs car 32 km/h ≈ 43 HP, truck ≈ 62, bus ≈ 71;
+  slow side scrapes do minimum 6 x mass. `VehicleHitInvulnSeconds` 0.55 avoids frame-by-frame drain alongside the
+  0.9 s shove cooldown. Crossing below `LowHealthFraction` 0.30 fires one `LOW HEALTH!` popup.
+- **Knockback instead of getting swallowed:** impact teleports the bike just outside the vehicle footprint
+  (penetration + 8 cm along the contact normal), reflects its velocity relative to the moving vehicle
+  (`VehicleKnockbackRestitution` 0.5 + tangent scrub 0.42 + lateral scatter + minimum separating shove
+  `230 + 420*ImpactT (+180 head-on)` cm/s, capped at `VehicleKnockbackMaxSpeed` 1550), adds an upward pop
+  (`VehicleKnockbackUpMin/Max` 180/360, x1.15 head-on), stuns input for `VehicleStunSeconds` 0.34 s, and breaks
+  drift/combo/loop streak/Priority. `FSignatureBikeState` recoil bypasses the normal reverse-speed clamp via
+  `KnockbackMaxReverseSpeed` 1800 (only while sliding/airborne; holding brake still caps normal reverse at 520) so a
+  head-on really throws the bike backward, then it coasts back into the normal reverse cap. Also plays graded
+  thud/skid chirp/whoosh, shake, FOV punch, speed-line flash, dust burst and music duck, and logs
+  `[BikeTraffic] HEADON/HIT/COP damage=... health=... closing=... knock=...`.
+- **HUD:** top-right panel widened 156 → 184 px and now has **three vertical bars**: health (green → gold → pulsing
+  red under 30%, quarter tick marks, white-red flash on damage), drift (yellow) and speed (white). `HP n` numeric
+  sits above `DRIFT`; damage also pulses a red screen-edge vignette (strong on hit, soft pulsing while low), and
+  popups read `HEAD-ON!  -43 HP` / `HIT!  -6 HP`. Game-over overlay text comes from `GameOverReason`.
+- **Traffic glue:** `FTrafficCar::MassScale` set per vehicle in `SignatureTraffic::AddVehicle`; all contact calls
+  pass the car/police centre + box dims (police uses `kPoliceHalfWidth/kPoliceHalfLength`). Headless bike feature
+  tests (`BikeHaloTest`, `BikeScoreTest`, `BikeHealthTest`, `BikePropTest`, `BikeCurbTest`, `BikeRampTest`,
+  `BikeAirTest`, `BikeLookBackTest`) skip the 11 roaming cars and the two police units so random traffic cannot
+  derail scripted checks; `PoliceTest` keeps full traffic + police.
+- **Tests:** automation adds a vehicle-recoil case (bike can be pushed backward past `ReverseSpeed`, then coasts
+  back inside it). `run_bike_tests.sh` adds `-BikeHealthTest` on `Lvl_City`: simulated head-on car hit (damage 43,
+  health 57, `knockedAlong=1543`, `pushOut=44`, `airborne=1 stun=1`, duplicate call blocked by invuln), then a bus
+  head-on wipes the bar → `WRECKED health=0 gameover=1 reason=2`. All tests green (2026-12-26).
+
+## Latest refinement pass (2026-12-26) — scoring 2.0, finite loops, ramp loops, Priority Delivery
+
+Read this first; it supersedes the older scoring/halo numbers further down.
+
+### What changed and why
+
+- **One transparent multiplier.** Every scoring action banks `base points x COMBO x (Priority x2 if live)`.
+  `COMBO` is a single shared meter (x1.0 start, +0.5 per step, cap x5.0, 6 s window). Scoring actions add steps:
+  loop +1 (+2 for ramp/air loops), clean drift exit +1 (+1 chain, +1 PERFECT), can strike +1,
+  air landing +1 (+1 ramp launch). A crash, pothole, traffic hit, cop clip or R reset drops combo + loop streak
+  and ends Priority; the combo timer freezes while Priority runs. HUD shows the live multiplier, its decay bar,
+  and pending drift points already multiplied (what you will actually bank).
+- **Base values:** street loop 250, ramp deck loop 400, kicker air loop 500 (`LoopStreetScore/RampScore/AirScore`);
+  drift through a loop x1.5 base (`LoopDriftBonus`), PERFECT drift through x2.0 (`LoopPerfectBonus`);
+  drift raw 7.5/s x slip x speed + `PerfectDriftBonus` 200; hop 50 + 80/s air time; **ramp/kicker launch air**
+  adds `RampAirBonus` 150 (launch slope speed >= `RampAirMinSlopeSpeed` 80 cm/s; the deck drop is normal HOP,
+  riding off a ramp lip / kicker with slope speed is RAMP AIR); can strike unchanged base 250 x centrality.
+  Air now scores on any scored landing, including dropping off the construction deck (previously only double-tap hops).
+- **Loops are finite per run.** The 12 s halo respawn is gone: a collected ring stays hidden until a NEW RUN
+  (R after Game Over). R during a run = teleport/unstick only; it keeps Score, collected loops and cans
+  (no farming) but breaks combo/streak/Priority. Game Over -> R restarts a clean run (score, loops, cans, hops,
+  best combo reset; every ring restored). HUD shows `LOOPS collected/total`.
+- **106 loops in `Lvl_City`:** 80 lane-exit street loops (unchanged lane placement) + **13 construction-deck ramp loops**
+  (`Halo_Ramp01..13`, tag `HaloRamp`; ring centre 1.50 m above the deck top at world z 2.55 m, normal along the
+  shelf travel direction) + **13 kicker air loops** (`Halo_Air01..13`, tag `HaloAir`; world z 1.70 m, 1.9 m past the
+  kicker lip on the opposite sidewalk). `TryCrossHalo` now takes a vertical half-height so elevated rings only
+  collect at their own height; air loops additionally require the bike to be airborne (`bInAir`).
+  `make_city_map.py` spawns them inside `build_construction_zones()`; the existing `Lvl_City` was patched in place
+  with the same formula (13 ramp + 13 air actors added, saved).
+- **Reward mechanism — Priority Delivery.** Collect **3 loops in a row** within `LoopStreakWindow` 10 s:
+  - `PriorityTimeLeft` = 10 s (`PriorityDuration`), **x2 score** on every action (`PriorityScoreMult`),
+    combo floor x2.0 (`PriorityComboFloor`), combo timer frozen; speed ceiling +8% (`PrioritySpeedFactor`
+    in `FSignatureBikeTuning`/`FSignatureBikeState.bPriorityActive`); loop boosts x1.35 (`PriorityBoostScale`);
+    ramp/air loop boost scales 1.25 / 1.45 in normal play (`LoopRampBoostScale` / `LoopAirBoostScale`).
+  - Every loop collected while Priority is live extends it by +2.5 s (`PriorityLoopExtend`, cap 20 s);
+    every 3-loop milestone during Priority adds +5 s (`PriorityMilestoneExtend`) and re-fires the banner.
+  - Feedback: 2.6 s centre banner `PRIORITY DELIVERY!` (`SCORE x2  +8% SPEED  LOOP BOOSTS`), pulsing gold
+    screen-edge glow + HUD countdown bar (`PRIORITY x2  8.4s`), FOV +1.8 + pop 3.8, subtle constant speed lines,
+    golden tyre-dust trail, 18-puff gold burst, A-flat major chime arpeggio (`QueueChime` scheduled one-shots),
+    music duck + +5% music drive, wider/louder loop chime pitch that rises with the streak.
+  - Streak pips (`STREAK ●●○`) sit beside `LOOPS x/106` and `CANS n`; drop on crash/pothole/traffic/cop/R.
+    One-time feed hint after the intro: `LINK 3 LOOPS = PRIORITY DELIVERY`. Game-over card adds
+    `LOOPS x/106  CANS n  BEST COMBO xN`.
+- **Tests:** `run_bike_tests.sh` adds `-BikeScoreTest` on `Lvl_City`: collects 3 street loops -> verifies
+  `PRIORITY active=1`, a ramp deck loop, an airborne kicker loop, and that re-crossing the first collected ring
+  stays hidden and does not re-score (`FINITE before=5 after=5 hidden=1`). Halo test updated to 106 loops and
+  base score 250. Automation test adds vertical ring-crossing and Priority speed-ceiling cases.
+  All tests green (2026-12-26): `halos=106`, `STREET n=3 priority=1`, `RAMP ... priority=1`, `AIR ... priority=1`.
 
 ## Latest refinement pass (2026-12-25)
 
 Read this first; it supersedes older tuning numbers further down.
+
+### Police pursuit v2: road-graph chase, one chaser + district patrol (2026-12-26)
+
+- **No more breadcrumb rail.** The old pursuit followed `TrailPoints`, so cutting a corner, hopping a curb or taking a ramp led the car into geometry; `PoliceFitSweep` then froze it and both units piled up. Replaced with a directed right-hand lane graph built from the same quincunx/ring/connector topology as `make_city_map.py`: 28 nodes, 80 directed lane edges, curved 90-degree turns (radius 600 cm, lane offset 200 cm) and no U-turns. `ValidatePoliceGraph` samples every straight lane and every lane-to-lane turn with the car's actual 2.0 x 5.4 m OBB against `ECC_WorldStatic` at BeginPlay (5240 overlap samples, `blockedEdges=0 blockedTurns=0` on `Lvl_City`).
+- **Chase AI (`BuildPoliceRoute` / `PlanPoliceRoute`)** uses Dijkstra over lane-edge states to a moving road target near the rider (projected to lane + 4.5 m look-ahead), replanning from any straight pose every 0.18 s. Cops slow to 760 cm/s for 90-degree intersections via lookahead curvature and never leave the lane: if the rider takes a ramp/sidewalk/park shortcut the chaser tracks the nearest lane point and holds at the curb, then breaks away via normal LOS/distance. Any footprint rejection stops, replans and (after 0.75 s) resolves as `LOST THEM!` rather than freezing in chase state.
+- **Tuning:** chase top speed 1450 (was 1550), accel 520, corner 760, patrol 520. The rider's 1250 cruise is slowly reeled in; a full 1675 sprint plus clean corners opens a gap. Far-away break-away is 60 m for 1.25 s (hidden escape stays 16 m + no LOS); there is a 2.4 s launch grace so a chase cannot end the instant it starts. Three front-grill clips still end the run; `RecoverTimer` still brakes the chaser 0.62 s after each counted clip.
+- **One chaser, two districts.** `ActivePoliceIndex` is the only chaser. Unit A starts on the southbound centre-loop lane 28 m behind the spawn, facing the same way; Unit B patrols the north-west loop 125 m away. The other unit keeps patrolling and never joins an active chase. A sighting (LOS within 30 m, rider ahead, not oncoming, on a straight lane) fires `SpotPoliceUnit`: popup + `SPOTTED!` HUD strip while Unit surges ahead for 0.55 s, then `StartChase` ("POLICE CHASE!"). No stopping, no in-place U-turn/spin. After `LOST THEM!` the 5 s cooldown runs and whichever patrol unit spots the rider next takes the next chase (e.g. Unit B when the rider enters its district); `-PoliceTest` exercises this relay.
+- **Rear-view readable:** the chaser stays in the lane directly behind the rider, so the existing Q look-back camera shows it closing; HUD shows `SPOTTED!  16m  GO!` then `POLICE CHASE  12m  GRILL 0/3`.
+- **Test update:** `-PoliceTest` now expects a natural sighting (`SPOTTED chaser=0`), a single-unit chase, a forced break-away, hand-off to the other unit, 3 clips/game over and zero blocked lane samples. `run_bike_tests.sh` checks those markers.
+
+### Ramp air physics, loose cones/cans, Q look back (2026-12-25)
+
+- **Real vertical physics (`SignatureBikePawn::MoveAirborne` / `MoveGrounded` / `UpdateGroundedSupport`)**:
+  replaced the relative hop-offset arc with world-space gravity and a 3D capsule sweep. Ground-follow only snaps
+  to continuous ramps/slopes within `GroundFollowDrop` (36 cm); a larger drop (deck edge, kicker lip) enters
+  true airborne state, applies `Tuning.HopGravity` (1650 cm/s²), and lands on the first walkable surface the
+  capsule hits. Hop adds world-up `HopSpeed` plus ramp slope momentum (`RampJumpMomentumScale` 0.75, capped by
+  `RampLaunchMaxUpSpeed` 560). Landing shake/dust, tyre thump, hop score and air steering are unchanged;
+  camera vertical follow now tracks the real actor Z. `-BikeAirTest` (`-game` on `Lvl_City`) rides off the Zone1
+  deck without hopping (`DROP air=1 landed=1 drop=105`) and hops on the ramp (`HOP rise=87 air=1 landed=1`).
+- **Loose-prop motor (`FSignatureLoosePropRuntime`)**: cans and a new low-poly citykit road cone
+  (`SM_Kit_Cone_Construction`, 34 cm base × 62 cm, 168 tris, existing kit paint materials) share one lightweight
+  simulation: swept wall bounce, gravity, floor contact with cube-projected support, 3D tumble quaternion,
+  bounce/friction, upright rest for cans, side-lying rest for cones, sleep, and home reset after
+  `CanRespawnSeconds` / `ConeRespawnSeconds` (10 s). `Lvl_City` now has 104 cones: 8-cone parking-lane clusters
+  at all 13 construction zones, tagged `TrafficCone` (collision disabled, custom hit handling).
+- **Skid strikes + chain reaction**: the rear-tyre segment sweep catches both types while `State.bSkidding`.
+  Power = centrality × slip × speed; launch + spin scale with power. Cans keep the existing score/popup and now
+  default to `CanMaxLaunchSpeed 1750` / `CanMaxLaunchUp 620`; cones use `ConeMaxLaunchSpeed 1950` /
+  `ConeMaxLaunchUp 700` and no score. Non-skid rolling contact only nudges. `ResolveLoosePropPairs` transfers
+  `PropChainTransfer` (0.58) of closing speed to resting neighbours so a cluster scatters. `-BikePropTest`
+  logs cone cluster strikes (6 launched/resting, max speed ~940 cm/s on a light hit) and a scored can launch
+  (`+165`, ~780 cm/s, settles at home height after respawn).
+- **Hold Q look back**: `bLookBackHeld` (raw `EKeys::Q`) drives `LookBackBlend` 0..1; the chase boom orbits
+  around the rider to a slightly raised, shoulder-offset front position and aims `LookBackAimDistance` (190 cm)
+  past the rider down the road behind, keeping spring-arm collision and FOV (+5°). Release returns to the
+  normal chase pose. Tunables live under `Bike|Camera|LookBack`. HUD hint now reads
+  `SHIFT / X / MMB skid   Q look back   R reset   M radio`. `-BikeLookBackTest` verifies camera forward dot
+  `-1.00` while held and `+1.00` after release. Tests run in `run_bike_tests.sh` after the ramp test.
+
+### Lane-aligned halo rings (2026-12-25)
+
+- **80 rings, one per open intersection arm exit**: replaced the 16 random corner-diagonal halos with a
+  deterministic lane-grid layout in `make_city_map.py`. Each of the 104 straight tiles checks whether its
+  local +Y or -Y end lands on an intersection centre (`ALL_INTERSECTIONS`); mid-block seams are skipped.
+  The 80 arm ends each get one ring **2.4 m inside the straight from the intersection edge** (14.4 m from
+  intersection centre), so it sits just past the crosswalk in the outgoing lane.
+- **Proper-side car lane, aligned with traffic**: outgoing local -Y traffic (`end +1`, right-hand side is
+  local -X) gets the ring centred in `car1` at local x **-1.4 m**; outgoing local +Y traffic (`end -1`)
+  gets `car2` at local x **+1.8 m**. Split is 40/40. Ring plane normal is the lane travel direction
+  (`rot2(0, -end_sign, yaw)`), so a rider turning right into the street and staying in that lane — or
+  continuing straight through in-lane — crosses the plane inside the 1.58 m trigger radius without leaving
+  the carriageway. Rings no longer sit diagonally in corners or out of lane.
+- **Still one shared boost**: `TryCrossHalo` and the +10% `HaloBoostTime 3.0 s` / `HaloBoostSpeed 520`
+  stay unchanged; drifting through a ring still adds the PERFECT/chain bonus, a plain in-lane pass gets
+  base `HaloScore 300` + the boost. 80 rings respawn after `HaloRespawnSeconds 12`.
+- **Test**: `-BikeHaloTest` on `Lvl_City` places the bike centred in the southbound lane 6 m before the
+  `L1W0` exit ring at `(3420,-5040)`, holds throttle, and asserts `halos=80`, `hit=1 boost=1`, and
+  score gain ≥ 300 (`run_bike_tests.sh`). Placement is generated from the road-kit lane table, so adding
+  outer-lane / bike-lane / mid-block rings later is just another pass in the same `build_gameplay()` block.
+
+### Police pursuit, 3 front-grill clips = game over (2026-12-25)
+
+- **Two trail-following pursuers (`SignatureTraffic::AddPolice` / `UpdatePolice`)**: instead of looping the
+  fixed grand tour, police cars follow the rider's actual breadcrumb trail (`TrailPoints` / `TrailDist`,
+  sampled every 25 cm, seeded with **140 m** of CCW lane behind the spawn). The lead unit starts **55 m**
+  behind (trail distance) and the backup **85 m** behind; the initial chase is dispatched **2.0 s** after the
+  intro/reset clears (`bInitialDispatchPending`), so the rider gets moving before the sirens. Units accelerate
+  620 cm/s² to `kPoliceChaseMaxSpeed 1550`, follow every corner the rider took, keep 4.8 m headway from each
+  other, and close to the front-bumper band (`kPoliceContactLead 268`) instead of the old 6.2 m camera hold.
+  After a counted hit the ramming unit brakes for 0.62 s (`RecoverTimer`).
+- **Tight areas block police cars**: every trail advance is preceded by `PoliceFitSweep` — a
+  **1.9 m wide / 1.9 m tall capsule** (r 95, z feet 35 cm off the tarmac) swept against world static geometry.
+  Construction ramps/decks, barriers, narrow sidewalk gaps and cut corners the bike can thread stop the cop at
+  that trail point; the unit holds at the entrance while the rider gains distance / breaks line of sight.
+  Regular lanes and intersection turns pass cleanly. If **both** pursuers are pinned by a ramp/tight gap and
+  the rider is 10 m clear, that also counts as a break-away. `-PoliceTest` asserts `FIT roadClear=1
+  rampClear=0` against a real Zone1 ramp hull.
+- **Break away**: `bChaseActive` ends after `kPoliceEscapeHold 1.25 s` of any: (a) no line of sight to any
+  unit while the nearest unit is > 16 m away, (b) the nearest unit is > 52 m away even in view, or (c) every
+  unit is car-fit-blocked in a ramp/tight gap and the rider is > 10 m ahead. Popup
+  `LOST THEM!`; units drop to patrol 560 cm/s, **freeze the breadcrumb ceiling at the escape point**
+  (`bPatrolFrozen` / `PatrolFreezeEnd`) so they stop chasing new turns, and re-acquire only with sight inside
+  30 m after a 5 s cooldown. The old slow-speed auto-BUSTED timer is gone.
+- **Front-grill strikes only**: the 3-strike counter increments when the bike overlaps the front 110 cm of a
+  cop car (`Along >= kPoliceHalfLength - kPoliceGrillDepth`), plus a bumper-range facing fallback for tight
+  breadcrumb bends. One continuous overlap counts once (`bGrillTouching` latch), with a 0.85 s per-unit
+  cooldown; side/rear scrapes still shove via `OnTrafficHit` but do not count. Each counted clip shoves the
+  bike, ducks music, and shows `COP GRILL 1/3`, `2/3`; the third calls `ASignatureBikePawn::OnCopGrillClip`
+  -> `bGameOver`, freezes throttle/steer/skid while braking to a stop, and the HUD draws the full-screen
+  GAME OVER / BUSTED BY THE NYPD / 3 FRONT-GRILL CLIPS / FINAL SCORE / PRESS R TO RIDE AGAIN overlay.
+- **HUD pursuit strip**: below the top-centre counters while chased or carrying hits: `POLICE CHASE   12m
+  GRILL 1/3` in pulsing red with 3 filled/empty strike pips; once clear it collapses to `GRILL 1/3`.
+- **R reset**: `ResetRide` clears `CopGrillHits`, `bGameOver`, `RideSerial++`; traffic notices the serial
+  change, rewinds the trail and units 55 m / 85 m behind the spawn, clears contact latches and re-arms the
+  initial 2.0 s dispatch delay. `-PoliceTest` (Lvl_City) verifies natural chase start (`units=2`), trail
+  break-away (`ESCAPE`), car-fit pass/block, then three scripted real front-bumper overlaps ->
+  `CLIP hits=3/3 gameover=1` -> `GAME OVER copGrillHits=3/3`. Camera spring-arm also ignores traffic actors
+  so a close tailgating cop cannot pull the chase boom into the rider.
+
+### Audio & music (2026-12-25)
+
+- **Five-track radio with four-minute rotation (`ASignatureGameMode`, C++)**: CC BY 4.0 tracks "The Chase"
+  (Hotham), Kygo-style tropical house "Tropical Dream" and "Sunny Holidays" (Surf House Productions),
+  "Happy Trails" (Purrple Cat) and "runner2088.mp3" (wekont). `Lvl_City` opens on runner2088 for 14 s at gate
+  release, then crossfades to The Chase; `Lvl_FeelTest`/park open on Happy Trails. Every current track gets a
+  slot of up to 240 s, then auto-crossfades (~1.8 s) to the next station drawn from a per-session shuffle
+  bag of The Chase / Tropical Dream / Sunny Holidays / Happy Trails (never the same song twice in a row; each
+  plays once before the bag refills in a new random order; runner2088 is launch/manual-only). Songs shorter
+  than the slot start their handover ~2 s before their natural ending, so they never restart and get cut
+  mid-loop. **M** cycles all five stations in fixed order, cancels the pending launch handoff and resets the
+  slot timer. `-MusicRotationSeconds=N` overrides the slot cap and `-MusicSeed=N` fixes the shuffle order
+  for smoke tests.
+  All five tracks preload at StartPlay with loudness trims
+  (0.86 / 0.57 / 0.56 / 0.93 / 1.00 under a 0.40 master), lift with speed/halo/priority, and duck briefly
+  under hard hits/halos via `DuckMusic()`. `-NoMusic` disables the director.
+- **Courier Pod (pause-menu iPod easter egg)**: pressing Enter/Return pauses and shows a mini player in the
+  dispatch slip with the current track title/artist, elapsed/remaining time, progress bar, playback-mode
+  chips (`SHUFFLE` default, `REPEAT ALL`, `REPEAT ONE`) and a click-wheel graphic. While paused, **N** /
+  **Right Arrow** = next song (shuffle-bag draw in Shuffle, sequential otherwise) and **S** cycles the mode;
+  Repeat All walks The Chase -> Tropical Dream -> Sunny Holidays -> Happy Trails, Repeat One loops the
+  current song until skipped. Pod actions cancel the launch hand-off, keep the current track on mode
+  changes and switch immediately at the 0.35 pause mix; normal rotation resumes on unpause.
+- **Web audio unlock**: the title-card `sign()` now resumes `Module.ueAudioContext` inside the click/key
+  gesture itself, since the gate stops keydown propagation.
+- **SFX pass**: regenerated the 5 existing samples and added `SW_CanClank`, `SW_TireThump`,
+  `SW_ImpactThud`, `SW_HaloChime` (9 assets total). Cans now play a power-scaled aluminium clank plus a
+  light air slice, curbs/potholes/landings a tyre thump, walls/traffic an impact thud with graded
+  volume + music duck, halos a rising A-flat major chime (key-matched to The Chase) over the boost whoosh,
+  and PERFECT/chained exits a quiet chime bloom. Tire scrub, wind and chain loops were rebuilt (resonant
+  rubber bite, multi-band wind, 49-tooth AM drivetrain whirr) and bed pitch/volume curves retuned so they
+  sit under the music (`SkidVolume 0.50`, `WindVolume 0.40`, `ChainVolume 0.19`, `SkidChirpVolume 0.35`,
+  `ExitWhooshVolume 0.34`, `CanClankVolume 0.46`, `TireThumpVolume 0.34`, `ImpactVolume 0.62`,
+  `HaloChimeVolume 0.42`).
+- Details, regeneration commands and the SFX mapping table: `game/docs/AUDIO.md`.
 
 ### City patch kit, vehicles v2, sidewalk ramps (2026-12-25 afternoon)
 

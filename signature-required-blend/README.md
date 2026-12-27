@@ -36,6 +36,7 @@ signature-required-blend/
 │  ├─ exports/props/             courier_bag.glb (standalone bag prop)
 │  └─ docs/                      asset-manifest.md (city + park merged), road-kit-spec.md, park-kit-spec.md
 ├─ refs/                         reference-only Sketchfab bike packs + triage (919 MB, NOT shipped)
+├─ tools/deploy/                 deploy stack: serve_stage.py, docker-compose.yml, Caddy drop-in, deploy.sh, README
 ├─ tools/unreal-mcp/             EngineWire / unreal-mcp plugin source (not game content)
 └─ _archive/                     chat export, old transfer leftovers, original manifest copies, .blend1 backups
 ```
@@ -101,8 +102,18 @@ signature-required-blend/
 - The old `mcp.servers.unreal` proxy (localhost:3000, Loki project) is still in the config but unused/not connected.
 - Backup of the pre-edit config: `~/.config/opencode/opencode.jsonc.bak-pre-unrealmcp-20261223-130209`.
 
+## Deploy — LIVE (2026-12-25)
+
+- **https://signature-required.100.86.50.107.nip.io/** — tailnet-only (nip.io → 100.86.50.107), host Caddy `tls internal`, new drop-in `/etc/caddy/sites/signature-required.100.86.50.107.nip.io.caddy` (`reverse_proxy 127.0.0.1:8787`, no `encode`). Existing Caddy sites untouched.
+- Server stack: `dblab-web` (`python:3.12-alpine` + `serve_stage.py`, `127.0.0.1:8787 → :8080`, `./current:/srv:ro`, read-only rootfs, `cap_drop: ALL`, `no-new-privileges`) in `/opt/dblab`; stage snapshots in `/opt/dblab/releases/<stamp>` with `/opt/dblab/current` symlink.
+- Current release: `WebBuildTest/Wasm` (Development build, `Lvl_City` + traffic + HUD). Stage snapshots are rsynced to `/opt/dblab/releases/<stamp>`; `serve_stage.py`, `docker-compose.yml` and the Caddy drop-in are copied to `/opt/dblab/`. The Mac copies under `tools/deploy/` + `WebBuildTest/Wasm` are the source of truth.
+- Redeploy after a new Wasm build: `signature-required-blend/tools/deploy/deploy.sh` (rsync → new release dir → symlink flip → `docker compose up -d --force-recreate` → Caddy validate+reload only if the drop-in changed → live ping). Rollback + verify commands: `tools/deploy/README.md`.
+- Live checks passed (2026-12-25): `webdoctor.py` **all passed** (all checks); `webrun.py run --url https://… --fixture boot --chrome-arg=--ignore-certificate-errors` **PASS** (ready 3.85 s, 0 WebGPU errors); curl matrix over HTTPS: COOP/COEP/CORP + `no-cache` + `nosniff` on every response, `.wasm`→`application/wasm`, `.js`→`text/javascript`, `.ucas/.utoc/.pak`→`application/octet-stream`, whole-file `Accept-Encoding: br` → `Content-Encoding: br` (43 MB wasm.br), Range → raw **206** with `Content-Range` and no `Content-Encoding` even when `br` is accepted, `/_headers` and `*.br` → 404.
+- Known: `check_stage.py` passes all structural checks but the release scan reports 6 findings for `dblab` in `shell/intro.js` + paks (intentional dblab branding, not a leaked hostname; tailnet-only accepted). Current stage is Development; Stage 6 swaps in Shipping.
+- CA root for verifying the `tls internal` cert from the Mac: `~/.config/opencode/dblab-caddy-root.crt` (from server `/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt`).
+
 ## Web build & deploy rules (short)
 
 - UE 5.9 web = experimental Web platform: **C++ project only**, mobile deferred/mobile forward render tiers, no Nanite/Lumen/VSM, **2 GB wasm memory cap**, single-player only.
 - Budgets: 1K textures default (2K only hero), opaque/alpha-clip only, low material counts, bake lighting.
-- Hosting: Docker container + **existing host Caddy** (no nginx) — drop-in site file in Caddy's `sites/` dir, `reverse_proxy 127.0.0.1:<port>`, COOP/COEP headers for SharedArrayBuffer, HTTPS, byte-range (Caddy handles). itch.io 500 MB limit does not apply on own server; keep download lean anyway.
+- Hosting: Docker container + **existing host Caddy** (no nginx) — drop-in site file in Caddy's `sites/` dir, `reverse_proxy 127.0.0.1:<port>`; isolation/cache/MIME headers, raw 206 ranges and static `.br` selection are handled by the container's `serve_stage.py` (see `tools/deploy/README.md`), and the host site block must NOT use `encode`. itch.io 500 MB limit does not apply on own server; keep download lean anyway.

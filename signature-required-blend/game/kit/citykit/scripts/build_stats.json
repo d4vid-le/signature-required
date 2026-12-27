@@ -144,6 +144,24 @@
   "zmax": 1.02,
   "bytes": 18372
  },
+ "SM_Kit_Cone_Construction": {
+  "category": "prop",
+  "tris": 168,
+  "mats": [
+   "MAT_Kit_OrangePaint",
+   "MAT_Kit_WhitePaint",
+   "MAT_Kit_DarkSteel"
+  ],
+  "hulls": 1,
+  "size": [
+   0.34,
+   0.34,
+   0.62
+  ],
+  "zmin": 0.0,
+  "zmax": 0.62,
+  "bytes": 16592
+ },
  "SM_Bldg_Infill_6x12_Brick": {
   "category": "building",
   "tris": 24,

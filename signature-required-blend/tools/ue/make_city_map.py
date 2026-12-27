@@ -16,8 +16,8 @@ Layout (metres, world origin at the centre of the map):
     sit beyond the ring, bigger fog
   - two-way streets (Straight_B, double-white centre line); the rider spawns in the middle of the centre loop's
     east side; C++ ASignatureTraffic runs two-way traffic + the police pursuit around the quincunx + outer ring tour
-  - 24 Arizona can pickups, 20 pothole decals, green trash cans, street/ traffic lights, hydrants, bins,
-    parked cars, roof water towers.
+  - pothole decals, green trash cans, street/ traffic lights, hydrants, bins,
+    parked cars, roof water towers. (Arizona can pickups were removed from the map.)
 """
 import math
 import os
@@ -184,11 +184,11 @@ EAS, WORLD, EAL = None, None, None
 SPAWN_COUNT = 0
 
 
-def spawn_part(label, mesh_path, loc_m, yaw, scale, tags=None, collision="mesh"):
+def spawn_part(label, mesh_path, loc_m, yaw, scale, tags=None, collision="mesh", pitch=0.0, roll=0.0):
     global SPAWN_COUNT
     mesh = get_mesh(mesh_path)
     loc = unreal.Vector(loc_m[0] * 100.0, loc_m[1] * 100.0, loc_m[2] * 100.0)
-    rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=float(yaw))
+    rot = unreal.Rotator(roll=float(roll), pitch=float(pitch), yaw=float(yaw))
     a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, loc, rot)
     a.set_actor_label(label)
     a.set_actor_scale3d(unreal.Vector(float(scale), float(scale), float(scale)))
@@ -324,8 +324,10 @@ def build_dead_end_covers():
     apron_i = 0
     for i, ((x, y), d) in enumerate(CLOSED_ARMS):
         dx, dy = DIR_VEC[d]
-        spawn_part("DeadEndCover_%02d_%s" % (i, d), TILE_MESH.format(DEAD_END_COVER_MESH), (x, y, 0.0),
-                   DEAD_END_YAW[d], 1.0, tags=["DeadEndCover"], collision="none")
+        # raised sidewalk plaza slab (12 x 6 m, top z 0.150) replacing the old asphalt DeadEndCover:
+        # fills the closed arm mouth with concrete from the intersection corner to the end-cap apron
+        spawn_part("DeadEndPlaza_%02d_%s" % (i, d), ck_mesh("Sidewalk", "SM_Sidewalk_DeadEnd_Plaza_12x6"), (x, y, 0.0),
+                   DEAD_END_YAW[d], 1.0, tags=["DeadEndPlaza"], collision="mesh")
         # sidewalk apron: origin at the tile edge (12 m out), local -Y in UE points outward along the arm
         spawn_part("DeadEndApron_%02d_%s" % (i, d), ck_mesh("Sidewalk", "SM_Sidewalk_DeadEnd_Apron_24x1_5"),
                    (x + dx * 12.0, y + dy * 12.0, 0.0), DEAD_END_YAW[d], 1.0,
@@ -333,7 +335,7 @@ def build_dead_end_covers():
         apron_i += 1
         # Collision-only backstop just in front of the end-cap facade (13.5 m from the intersection centre).
         spawn_blocking_mass("DeadEndBarrier_%02d_%s" % (i, d), (x + dx * 13.65, y + dy * 13.65, 4.5),
-                            DEAD_END_YAW[d], (13.0, 0.4, 9.0), _ensure_core_material(),
+                            DEAD_END_YAW[d], (24.4, 0.4, 9.0), _ensure_core_material(),
                             tags=["CollisionBarrier"], hidden=True)
     # two-arm corners: fill the 1.5 x 1.5 m notch between the two aprons
     corner_i = 0
@@ -618,6 +620,15 @@ def build_boundary_dressing():
             endcap_i += 1
         if len(outward) == 2:
             corner_i += 1  # corner tower removed: the two end-caps own the corner now
+            # Ring corners: the two 24 m masonry end-caps leave a ~1.5 m diagonal slot through to the
+            # empty lot behind the city. Seal it with a hidden collision-only wall between their corners.
+            if on_ring:
+                dx = 1.0 if x > 0 else -1.0
+                dy = 1.0 if y > 0 else -1.0
+                c_yaw = math.degrees(math.atan2(dx, -dy))
+                spawn_blocking_mass("RingCornerBlock_%02d" % corner_i,
+                                    (x + dx * 12.75, y + dy * 12.75, 4.5), c_yaw, (3.8, 0.5, 9.0),
+                                    _ensure_core_material(), tags=["CollisionBarrier", "RingCornerBlock"], hidden=True)
 
     # back-row skyline towers beyond the outer ring
     sky = []
@@ -644,23 +655,29 @@ def inside_any_cell(x, y):
 # ---------------------------------------------------------------------------------------------
 # Gameplay props
 # ---------------------------------------------------------------------------------------------
-CAN_MESH = PROPS + "/arizona_can_merged/StaticMeshes/ArizonaCan"
+CAN_MESH = PROPS + "/arizona_can_merged/StaticMeshes/ArizonaCan"  # kept for reference; no pickups are spawned now
 TRASH_MESH = PROPS + "/trash_can_merged/StaticMeshes/TrashCan"
 HALO_MESH = "/Engine/BasicShapes/Plane"
 HALO_MAT = ROOT + "/Bike/FX/M_Halo"
 HALO_SCALE = 3.6          # 100 cm plane -> 3.6 m ring (ring art fills ~90% of the quad)
 HALO_CENTER_Z = 1.50      # metres: lowered so the ring arcs almost into the road and you ride through it
-HALO_COUNT = 16
-HALO_CORNER_CUT = 4.6     # metres along the corner diagonal from the intersection centre
-HALO_SEED = 20261224      # deterministic "random" placement across rebuilds
+# Lane-aligned rings: one at every intersection arm exit, sitting in the right-hand car lane
+# just past the crosswalk. Lane centre offsets come from the road-kit cross-section
+# (car1 = -1.4 m, car2 = +1.8 m); inset is measured inward from the straight-tile edge.
+HALO_CAR1_X = -1.4        # proper-side car lane for traffic running local -Y (outgoing at end +1)
+HALO_CAR2_X = 1.8         # proper-side car lane for traffic running local +Y (outgoing at end -1)
+HALO_LANE_INSET = 2.4     # metres past the 12 m intersection edge (14.4 m from intersection centre)
+HALO_RAMP_Z = 1.50        # ring centre above the construction deck top (world 2.55 m)
+HALO_AIR_Z = 1.70         # world centre for kicker air rings (1.55 m above the 0.15 m sidewalk)
+HALO_AIR_LIP_PAST = 1.9   # metres past the kicker high edge
 
 
-def spawn_halo(label, x_m, y_m, nx, ny):
-    """Golden drift halo: a vertical two-sided ring quad set diagonally into a corner."""
+def spawn_halo(label, x_m, y_m, nx, ny, center_z=HALO_CENTER_Z, extra_tags=None):
+    """Golden loop ring: vertical two-sided ring quad spanning its path, normal along the travel direction."""
     global SPAWN_COUNT
-    loc = unreal.Vector(x_m * 100.0, y_m * 100.0, HALO_CENTER_Z * 100.0)
+    loc = unreal.Vector(x_m * 100.0, y_m * 100.0, center_z * 100.0)
     # Plane normal is local +Z. Pitch 90 stands it vertical; the actor yaw points the
-    # plane's normal along the diagonal the rider crosses when drifting the corner.
+    # plane's normal along the direction the rider crosses.
     yaw = math.degrees(math.atan2(ny, nx))
     rot = unreal.Rotator(roll=0.0, pitch=90.0, yaw=yaw)
     a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, loc, rot)
@@ -673,44 +690,31 @@ def spawn_halo(label, x_m, y_m, nx, ny):
         raise RuntimeError("missing halo material " + HALO_MAT)
     smc.set_material(0, mat)
     smc.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
-    a.set_editor_property("tags", [unreal.Name("Halo")])
+    tags = [unreal.Name("Halo")]
+    for t in (extra_tags or []):
+        tags.append(unreal.Name(t))
+    a.set_editor_property("tags", tags)
     SPAWN_COUNT += 1
     return a
 
 
 def build_gameplay():
-    cans = []
     pots = []
-    # pickups + potholes spread over all 5 loops (one per straight for the centre loop side etc.)
+    # potholes spread over all 5 loops (Arizona can pickups removed)
     for li, sname, k, sid, c, yaw in STRAIGHTS:
-        if li == 2:  # centre loop: one can + pothole on every straight
-            cans.append((sid, 0.1 if k == 0 else -0.15, -380.0))
+        if li == 2:  # centre loop: one pothole on every straight
             pots.append((sid, (-1.2, 0.8, -0.6, 1.1)[(k + STRAIGHT_INDEX[sid]) % 4], -520.0, (k + li) % 3))
         elif li >= 0:
-            if k == 0:
-                cans.append((sid, 0.15, 360.0))
             if k == 1:
                 pots.append((sid, (-1.2, 1.3, 0.0, -0.7)[li % 4], -420.0, li % 3))
-        elif li == -1:  # outer ring: 8 cans + 8 potholes
+        elif li == -1:  # outer ring: 8 potholes
             num = int(sid[1:])
-            if num % 6 == 2:
-                cans.append((sid, 0.1 if (num // 6) % 2 == 0 else -0.1, 320.0))
             if num % 6 == 4:
                 pots.append((sid, (-1.1, 1.2, 0.0, -0.8)[(num // 6) % 4], 300.0, num % 3))
-        else:  # connectors: 4 cans + 4 potholes
+        else:  # connectors: 4 potholes
             num = int(sid[1:])
-            if num % 4 == 1:
-                cans.append((sid, 0.12, 280.0))
             if num % 4 == 3:
                 pots.append((sid, (0.9, -1.0, 0.3, -0.4)[(num // 4) % 4], -300.0, num % 3))
-    can_geom = None
-    for i, (sid, lx, ly) in enumerate(cans):
-        c = STRAIGHT_CENTER[sid]
-        yaw = STRAIGHT_YAW[sid]
-        # keep the centre-loop spawn straight pickup away from the PlayerStart (local y -600)
-        x, y = local_to_world(c, yaw, lx, ly / 100.0)
-        spawn_part("Pickup_ArizonaCan_%d" % (i + 1), CAN_MESH, (x, y, 0.213), yaw + (i * 37.0) % 180.0, 2.3,
-                   tags=["ArizonaCan"], collision="none")
     for i, (sid, lx, ly, var) in enumerate(pots):
         c = STRAIGHT_CENTER[sid]
         yaw = STRAIGHT_YAW[sid]
@@ -719,26 +723,34 @@ def build_gameplay():
         spawn_part("Pothole_%d" % (i + 1), TILE_MESH.format("SM_Pothole_" + vnames[var % 3]), (x, y, 0.0),
                    yaw + 20.0 + i * 37.0, 0.82, tags=["Pothole"], collision="none")
 
-    # golden drift halos: punched into random intersection corners across the whole city.
-    # Each sits on the corner diagonal (offset HALO_CORNER_CUT toward one quadrant) and faces
-    # along that diagonal, so a straight lane pass misses it (lateral > trigger radius) and it
-    # takes a cornering / drifting line through the corner to collect.
-    rnd = random.Random(HALO_SEED)
-    corners = list(ALL_INTERSECTIONS)
-    rnd.shuffle(corners)
+    # Golden lane rings: one at every open intersection arm, placed at the outgoing end of the
+    # straight tile in that direction's right-hand car lane. A rider who turns right into the
+    # street (or rides straight through in-lane) passes through the ring just past the crosswalk
+    # and gets the speed boost without leaving the carriageway / proper side of the centre line.
+    intersection_keys = {(int(round(px)), int(round(py))) for (px, py) in ALL_INTERSECTIONS}
     halo_spots = []
-    for ix, iy in corners[:HALO_COUNT]:
-        sx = rnd.choice((-1.0, 1.0))
-        sy = rnd.choice((-1.0, 1.0))
-        d = HALO_CORNER_CUT / math.sqrt(2.0)
-        halo_spots.append((ix + sx * d, iy + sy * d, sx, sy))
     halo_i = 0
     halo_log = []
-    for hx, hy, sx, sy in halo_spots:
-        halo_i += 1
-        spawn_halo("Halo_%02d" % halo_i, hx, hy, sx, sy)
-        halo_log.append("(%.1f,%.1f q%+d%+d)" % (hx, hy, int(sx), int(sy)))
-    L("halos=%d seed=%d %s" % (halo_i, HALO_SEED, " ".join(halo_log)))
+    for li, sname, k, sid, c, yaw in STRAIGHTS:
+        for end_sign in (-1, 1):
+            inter = local_to_world(c, yaw, 0.0, end_sign * 24.0)
+            if (int(round(inter[0])), int(round(inter[1]))) not in intersection_keys:
+                continue  # mid-block seam between two straights, not an intersection arm
+            # end_sign +1: traffic leaves the intersection toward local -Y on the local -X side (car1)
+            # end_sign -1: traffic leaves toward local +Y on the local +X side (car2)
+            lane_x = HALO_CAR1_X if end_sign > 0 else HALO_CAR2_X
+            lane_y = end_sign * (12.0 - HALO_LANE_INSET)
+            nx, ny = rot2(0.0, -float(end_sign), yaw)
+            hx, hy = local_to_world(c, yaw, lane_x, lane_y)
+            halo_i += 1
+            spawn_halo("Halo_%02d" % halo_i, hx, hy, nx, ny)
+            halo_spots.append((sid, end_sign, lane_x, hx, hy, nx, ny))
+            if len(halo_log) < 12:
+                halo_log.append("%s/%+d(%.1f,%.1f)" % (sid, end_sign, hx, hy))
+    car1_n = sum(1 for h in halo_spots if h[2] == HALO_CAR1_X)
+    car2_n = sum(1 for h in halo_spots if h[2] == HALO_CAR2_X)
+    L("halos=%d lane-arms=%d car1=%d car2=%d inset=%.1f sample=%s" %
+      (halo_i, len(halo_spots), car1_n, car2_n, HALO_LANE_INSET, " ".join(halo_log)))
 
     # green mesh trash cans (solid obstacles) + concrete street bins + hydrants + street lights + traffic lights
     trashcar_i = 0
@@ -788,7 +800,7 @@ def build_gameplay():
                 spawn_part("Hydrant_R%d" % i, p, (x, y, 0.15), yaw, 1.0)
         SIDEWALK_PROPS.append((x, y, 0.7))
 
-    # street lights: quincunx one per straight, ring every other straight, one per connector
+    # street lights: quincunx one per straight, ring every other straight, one per connector, at the curb
     idx = 0
     ring_i = 0
     conn_i = 0
@@ -803,7 +815,7 @@ def build_gameplay():
                 continue
         idx += 1
         east = (idx % 2 == 0)
-        lx = (7.6 if east else -7.6)
+        lx = (6.3 if east else -6.3)   # curb-side: 0.30 m from the 6.0 m road edge
         ly = (-5.5 if east else 5.5)
         x, y = local_to_world(c, yaw, lx, ly)
         ayaw = yaw + (90.0 if east else 270.0)
@@ -811,28 +823,7 @@ def build_gameplay():
             spawn_part("StreetLight_%s" % sid, p, (x, y, 0.15), ayaw, 1.0)
         SIDEWALK_PROPS.append((x, y, 0.7))
 
-    # traffic lights: one per intersection on a sidewalk corner, arm over the road
-    ti = 0
-    for ix, x in enumerate(GRID):
-        for iy, y in enumerate(GRID):
-            ti += 1
-            if ti % 2 == 0:
-                px, py, yaw_extra = x - 8.6, y - 8.6, 0.0
-            else:
-                px, py, yaw_extra = x + 8.6, y + 8.6, 180.0
-            for p in GROUPS["trafficlight"]:
-                spawn_part("TrafficLight_%d_%d" % (ix, iy), p, (px, py, 0.15), yaw_extra, 1.0)
-            SIDEWALK_PROPS.append((px, py, 1.0))
-
-    # traffic lights on the outer ring + connector junctions
-    for ri, (rx, ry) in enumerate(RING_CORNERS + RING_JUNCTIONS):
-        if ri % 2 == 0:
-            px, py, yaw_extra = rx - 8.6, ry - 8.6, 0.0
-        else:
-            px, py, yaw_extra = rx + 8.6, ry + 8.6, 180.0
-        for p in GROUPS["trafficlight"]:
-            spawn_part("TrafficLight_R%d" % ri, p, (px, py, 0.15), yaw_extra, 1.0)
-        SIDEWALK_PROPS.append((px, py, 1.0))
+    # traffic lights (corner signal poles): removed from the map at the user's request — no TrafficLight_* actors spawned
 
     # manholes + storm drains scattered on loop straights (+ a few on the ring)
     man_i = 0
@@ -864,7 +855,7 @@ def build_gameplay():
             x, y = local_to_world(c, yaw, 5.75 if ri % 20 == 5 else -5.75, 9.5 if ri % 20 == 5 else -9.5)
             drain_i += 1
             spawn_part("Drain_%s" % sid, TILE_MESH.format("SM_StormDrain_A"), (x, y, 0.0), yaw + (0.0 if ri % 20 == 5 else 180.0), 1.0, collision="none")
-    L("straights=%d cans=%d potholes=%d manholes=%d drains=%d" % (len(STRAIGHTS), len(cans), len(pots), man_i, drain_i))
+    L("straights=%d potholes=%d manholes=%d drains=%d" % (len(STRAIGHTS), len(pots), man_i, drain_i))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -944,7 +935,6 @@ def build_construction_zones():
     ramp = ck_mesh("Ramps", "SM_Kit_Ramp_Construction_3m6")
     deck = ck_mesh("Ramps", "SM_Kit_Deck_Construction_4x4")
     kicker = ck_mesh("Ramps", "SM_Kit_Ramp_Kicker_2m4")
-    barricade = ck_mesh("Ramps", "SM_Kit_Barricade_A")
     barrel = ck_mesh("Ramps", "SM_Kit_Barrel_Construction")
     zs = 0.15
 
@@ -996,30 +986,64 @@ def build_construction_zones():
             L("construction zone connector group %d: no clear straight" % gi)
 
     zone_i = 0
+    ramp_loops = 0
+    air_loops = 0
     for (sid, side, c, yaw) in picks:
         zone_i += 1
         bx = side * 8.0
+        nx, ny = rot2(0.0, 1.0, yaw)  # tile-local +Y travel direction (ramp up -> deck -> ramp down)
         # ramp up: mesh foot at its origin; Blender +Y is uphill -> yaw + 180 points uphill along tile +Y
         x, y = local_to_world(c, yaw, bx, -6.2)
         spawn_part("Zone%d_RampUp" % zone_i, ramp, (x, y, zs), yaw + 180.0, 1.0, tags=["ConstructionRamp"])
         # deck centre at tile y 0: ramp high edge lands at y = -2.0, down-ramp high edge at y = +2.0
         x, y = local_to_world(c, yaw, bx, 0.0)
         spawn_part("Zone%d_Deck" % zone_i, deck, (x, y, zs), yaw, 1.0, tags=["ConstructionRamp"])
+        # golden ramp loop: ride up the ramp and straight through the ring over the deck
+        spawn_halo("Halo_Ramp%02d" % zone_i, x, y, nx, ny, center_z=zs + 0.90 + HALO_RAMP_Z,
+                   extra_tags=["HaloRamp"])
+        ramp_loops += 1
         # ramp down: rotated 180, its foot at tile y +6.2
         x, y = local_to_world(c, yaw, bx, 6.2)
         spawn_part("Zone%d_RampDown" % zone_i, ramp, (x, y, zs), yaw, 1.0, tags=["ConstructionRamp"])
-        # parking-lane dressing beside the foot (road level)
-        x, y = local_to_world(c, yaw, side * 5.05, -7.4)
-        spawn_part("Zone%d_Barricade" % zone_i, barricade, (x, y, 0.0), yaw + 180.0, 1.0, tags=["ConstructionProp"])
+        # parking-lane dressing beside the foot (road level) — barricades removed at the user's request
         for bi, ly in enumerate((-8.5, 8.6)):
             x, y = local_to_world(c, yaw, side * 5.15, ly)
             spawn_part("Zone%d_Barrel_%d" % (zone_i, bi + 1), barrel, (x, y, 0.0), 0.0, 1.0, tags=["ConstructionProp"])
+        # loose traffic cones: removed from the map at the user's request — no Zone*_Cone_* actors spawned
         # kicker on the opposite sidewalk if clear (2.4 x 2.0 m, 0.50 m rise)
         if _sidewalk_clear(sid, -side, 6.6, 9.4, -9.9, -7.3):
             x, y = local_to_world(c, yaw, -side * 8.0, -8.6)
             spawn_part("Zone%d_Kicker" % zone_i, kicker, (x, y, zs), yaw + 180.0, 1.0, tags=["ConstructionRamp"])
+            # golden air loop past the kicker lip (only collects while airborne)
+            ax, ay = local_to_world(c, yaw, -side * 8.0, -8.6 + 2.0 + HALO_AIR_LIP_PAST)
+            spawn_halo("Halo_Air%02d" % zone_i, ax, ay, nx, ny, center_z=HALO_AIR_Z,
+                       extra_tags=["HaloAir"])
+            air_loops += 1
         L("construction zone %d: %s side=%+d" % (zone_i, sid, int(side)))
-    L("construction zones=%d" % zone_i)
+    L("construction zones=%d ramp_loops=%d air_loops=%d" % (zone_i, ramp_loops, air_loops))
+
+
+def build_custom_sidewalk_ramp():
+    """Player-built sky ramp on the south sidewalk of the C08/C09 avenue: three
+    SM_Sidewalk_DeadEnd_Apron_24x1_5 slabs form an up ramp (10 deg), a flat top at z ~= 4.25 m,
+    and a down ramp, spanning x = -9363..-16437 at y ~= 2683. The gold loop sits on the flat top."""
+    apron = ck_mesh("Sidewalk", "SM_Sidewalk_DeadEnd_Apron_24x1_5")
+    tags = ["DeadEndApron", "CustomRamp"]
+    # up ramp (east end on the sidewalk, rising west to the plateau)
+    spawn_part("DeadEndApron_03_S3", apron, (-105.62959564208984, 27.5574929, 2.0942391990625), 0.0, 1.0,
+               tags=tags, collision="mesh", pitch=-10.0)
+    # flat top
+    spawn_part("DeadEndApron_03_S2", apron, (-129.11390655517578, 27.557492904663086, 4.088649139404297), 0.0, 1.0,
+               tags=tags, collision="mesh")
+    # down ramp (descending west back to the sidewalk)
+    spawn_part("DeadEndApron_03_S5", apron, (-152.37092086766388, 27.5574929, 2.0362589293714905),
+               -0.3486433025780116, 1.0, tags=tags, collision="mesh",
+               pitch=9.862030191412146, roll=1.5905707157515248)
+    # ring centred on the flat top, normal along the ramp travel direction (X), 1.50 m above the deck top
+    spawn_halo("Halo_CustomRamp", -129.11390655517578, 26.832492904663086, 1.0, 0.0,
+               center_z=5.754149139404297, extra_tags=["HaloRamp"])
+    L("custom sidewalk ramp + ring: top=(%.2f, %.2f, %.2f) ring_z=%.2f" %
+      (-129.11390655517578, 26.832492904663086, 4.254149139404297, 5.754149139404297))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1089,7 +1113,7 @@ def build_shell():
         if cls == "DirectionalLight":
             a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-38.0, yaw=35.0), False)
             try:
-                a.light_component.set_intensity(7.5)
+                a.light_component.set_intensity(6.75)  # sun dimmed 10% (7.5 -> 6.75): hard light was a touch too bright
                 a.light_component.set_light_color(unreal.LinearColor(1.0, 0.95, 0.86, 1.0), True)
             except Exception as ex:
                 L("sun tweak err %r" % (ex,))
@@ -1144,6 +1168,7 @@ def main():
         build_gameplay()
         build_vehicles()
         build_construction_zones()
+        build_custom_sidewalk_ramp()
         build_roof_props()
         L("spawned actors: %d" % SPAWN_COUNT)
         pk = world.get_outermost()

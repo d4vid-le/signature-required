@@ -1,0 +1,21 @@
+# dblab static container — Unreal Engine 5.9 Wasm stage on 127.0.0.1:8787.
+# Fronted by the host Caddy drop-in (site block) — no host port exposed beyond loopback.
+services:
+  web:
+    image: python:3.12-alpine
+    container_name: dblab-web
+    command: ["python3", "-u", "/app/serve_stage.py", "--root", "/srv", "--port", "8080", "--bind", "0.0.0.0"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./current:/srv:ro
+      - ./serve_stage.py:/app/serve_stage.py:ro
+    ports:
+      - "127.0.0.1:8787:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

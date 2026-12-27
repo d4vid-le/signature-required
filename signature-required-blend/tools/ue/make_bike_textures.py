@@ -3,11 +3,12 @@
 
   fx_src/speed_lines.png  - 512x512 radial speed-line mask (white streaks on black, opaque alpha)
                             used by M_SpeedLines (RGB = streak mask, sampled as the opacity).
-  fx_src/halo_ring.png    - 512x512 marbled golden ring mask (white ring strokes on black, opaque alpha)
-                            used by M_Halo (RGB = ring mask, sampled as the opacity).
+  fx_src/halo_ring.png    - 512x512 legacy halo mask (kept for reference; the live M_Halo is procedural)
+  fx_src/SM_HaloHoop.glb  - thin torus hoop mesh (46 cm outer radius, 2.4 cm tube) imported as SM_HaloHoop
 
 Run: python3 make_bike_textures.py
 """
+import json
 import math
 import os
 import random
@@ -135,6 +136,84 @@ def make_halo_ring():
     write_png_rgba(os.path.join(OUT_DIR, "halo_ring.png"), N, N, rows)
 
 
+def make_halo_hoop_glb():
+    """Thin torus hoop (glTF, Y-up metres) -> UE imports as a Z-up XY-plane ring.
+
+    Outer radius 46 cm (the old quad mask reached 0.92 of its 50 cm half-size) and a 2.4 cm tube:
+    roughly a quarter of the old band's width. UV.x runs around the big circle, UV.y around the
+    tube, so the unlit core material can render a metallic gradient and orbit tracers without
+    any textures.
+    """
+    major, minor = 64, 8
+    radius, tube = 0.46, 0.024
+    positions, uvs, indices = [], [], []
+    # Duplicate the closing column (i == major, u == 1) so the UV does not interpolate backwards
+    # across the seam; without it the unlit material draws a bright stripe at the top of the hoop.
+    for i in range(major + 1):
+        theta = 2.0 * math.pi * (i % major) / major
+        ct, st = math.cos(theta), math.sin(theta)
+        for j in range(minor):
+            phi = 2.0 * math.pi * j / minor
+            cp, sp = math.cos(phi), math.sin(phi)
+            # glTF is Y-up: build the ring in XZ so Unreal's importer lands it in local XY.
+            positions.append(((radius + tube * cp) * ct, tube * sp, (radius + tube * cp) * st))
+            uvs.append((i / major, j / minor))
+    for i in range(major):
+        i1 = i + 1
+        for j in range(minor):
+            j1 = (j + 1) % minor
+            a = i * minor + j
+            b = i1 * minor + j
+            c = i1 * minor + j1
+            d = i * minor + j1
+            indices += [a, d, c, a, c, b]
+
+    pos_bytes = b"".join(struct.pack("<3f", *p) for p in positions)
+    uv_bytes = b"".join(struct.pack("<2f", *t) for t in uvs)
+    idx_bytes = struct.pack("<%dH" % len(indices), *indices)
+    blob = bytearray()
+    views = []
+    for data, target in ((pos_bytes, 34962), (uv_bytes, 34962), (idx_bytes, 34963)):
+        while len(blob) % 4:
+            blob.append(0)
+        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), "target": target})
+        blob += data
+    while len(blob) % 4:
+        blob.append(0)
+
+    xs, ys, zs = zip(*positions)
+    gltf = {
+        "asset": {"version": "2.0", "generator": "signature-required/make_bike_textures.py"},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"name": "HaloHoop", "mesh": 0}],
+        "meshes": [{"name": "HaloHoop", "primitives": [{
+            "attributes": {"POSITION": 0, "TEXCOORD_0": 1}, "indices": 2, "mode": 4}]}],
+        "buffers": [{"byteLength": len(blob)}],
+        "bufferViews": views,
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": len(positions), "type": "VEC3",
+             "min": [min(xs), min(ys), min(zs)], "max": [max(xs), max(ys), max(zs)]},
+            {"bufferView": 1, "componentType": 5126, "count": len(uvs), "type": "VEC2"},
+            {"bufferView": 2, "componentType": 5123, "count": len(indices), "type": "SCALAR"},
+        ],
+    }
+    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    while len(json_bytes) % 4:
+        json_bytes += b" "
+    total = 12 + 8 + len(json_bytes) + 8 + len(blob)
+    path = os.path.join(OUT_DIR, "SM_HaloHoop.glb")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, total))
+        f.write(struct.pack("<I4s", len(json_bytes), b"JSON"))
+        f.write(json_bytes)
+        f.write(struct.pack("<I4s", len(blob), b"BIN\x00"))
+        f.write(bytes(blob))
+    print("wrote", path)
+
+
 if __name__ == "__main__":
     make_speed_lines()
+    make_halo_hoop_glb()
     make_halo_ring()

@@ -1,0 +1,73 @@
+# Signature Required — public static WebAssembly build on bna-prod.
+# Isolated from Build & Assets: its own Compose project, no published host ports,
+# no Caddy/n8n/app/database changes. Only cloudflared can reach the web container,
+# and the web container has no route to the internet.
+name: signature-required
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    image: python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    container_name: signature-required-web
+    command: ["python3", "-B", "-u", "/app/serve_stage.py", "--root", "/srv", "--port", "8080", "--bind", "0.0.0.0"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    user: "65534:65534"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.25
+    volumes:
+      - ./current:/srv:ro
+      - ./serve_stage.py:/app/serve_stage.py:ro
+    networks:
+      - game
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3).read(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging: *default-logging
+
+  tunnel:
+    image: cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    container_name: signature-required-tunnel
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
+      TUNNEL_METRICS: 127.0.0.1:20241
+    depends_on:
+      web:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 128m
+    cpus: 0.50
+    networks:
+      - edge
+      - game
+    restart: unless-stopped
+    logging: *default-logging
+
+networks:
+  edge: {}
+  game:
+    internal: true

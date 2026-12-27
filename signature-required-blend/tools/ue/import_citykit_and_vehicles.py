@@ -27,7 +27,7 @@ ROAD_TEX = ROOT + "/Roads/Textures"
 CITYKIT_GLBS = {
     "Sidewalk": ["SM_Sidewalk_DeadEnd_Apron_24x1_5", "SM_Sidewalk_Patch_4x2", "SM_Sidewalk_CornerFill_2x2"],
     "Ramps": ["SM_Kit_Ramp_Construction_3m6", "SM_Kit_Deck_Construction_4x4", "SM_Kit_Ramp_Kicker_2m4",
-              "SM_Kit_Barricade_A", "SM_Kit_Barrel_Construction"],
+              "SM_Kit_Barricade_A", "SM_Kit_Barrel_Construction", "SM_Kit_Cone_Construction"],
     "Buildings": ["SM_Bldg_Infill_6x12_Brick", "SM_Bldg_Infill_11x12_Brick", "SM_Bldg_Infill_16x12_Masonry",
                   "SM_Bldg_EndCap_24x12_Masonry", "SM_Bldg_EndCap_28x12_Brick", "SM_Bldg_PartyWall_8m"],
 }

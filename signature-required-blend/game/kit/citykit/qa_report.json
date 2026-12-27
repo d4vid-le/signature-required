@@ -1,7 +1,7 @@
 {
  "kit": "citykit",
  "version": "1.0.0",
- "assets": 14,
+ "assets": 15,
  "fails": 0,
  "results": [
   {
@@ -531,6 +531,39 @@
    "min_z": -0.32,
    "max_z": 0.32,
    "kb": 17,
+   "extensions": [],
+   "alpha_modes": [
+    "OPAQUE"
+   ]
+  },
+  {
+   "name": "SM_Kit_Cone_Construction",
+   "category": "prop",
+   "ok": true,
+   "issues": [],
+   "tris": 168,
+   "hull_tris": 12,
+   "hulls": 1,
+   "materials": [
+    "MAT_Kit_OrangePaint",
+    "MAT_Kit_WhitePaint",
+    "MAT_Kit_DarkSteel"
+   ],
+   "used_materials": [
+    "MAT_Kit_DarkSteel",
+    "MAT_Kit_OrangePaint",
+    "MAT_Kit_WhitePaint"
+   ],
+   "images": [],
+   "max_tex": 0,
+   "size_xyz": [
+    0.34,
+    0.62,
+    0.34
+   ],
+   "min_z": -0.17,
+   "max_z": 0.17,
+   "kb": 16,
    "extensions": [],
    "alpha_modes": [
     "OPAQUE"

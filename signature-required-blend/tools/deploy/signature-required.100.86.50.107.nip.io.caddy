@@ -1,0 +1,11 @@
+# Signature Required — Unreal Engine 5.9 Wasm game behind the dblab static container.
+# Added 2026-12-25. Tailnet-only (nip.io -> 100.86.50.107). No `encode`: Range reads of the
+# .ucas/.utoc containers must stay raw 206; static .br siblings are handled by the container.
+signature-required.100.86.50.107.nip.io {
+	tls internal
+	reverse_proxy 127.0.0.1:8787
+
+	header {
+		-Server
+	}
+}
