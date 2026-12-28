@@ -3,6 +3,10 @@
 #include "SignatureBikePawn.h"
 #include "SignaturePlayerController.h"
 
+#if PLATFORM_WASM
+#include <emscripten/emscripten.h>
+#endif
+
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "Animation/AnimSequence.h"
@@ -76,6 +80,21 @@ namespace
 	constexpr int32 kSkidMarkSide = 100; // /Engine/BasicShapes/Plane is 100 x 100 cm
 	constexpr int32 kTelemetryKey = 0x5A1E;
 	constexpr int32 kTelemetryKey2 = 0x5A1F;
+
+	/** Wasm -> page analytics bridge (intro.js defines window.__srTrackRunEnd). Non-Wasm builds are a no-op. */
+	void TrackRunComplete(int32 OutcomeCode, float Seconds, float RunScore, int32 Rings, int32 RingsGoal, int32 TrickRings, float BestCombo)
+	{
+#if PLATFORM_WASM
+		MAIN_THREAD_EM_ASM({
+			if (typeof window !== 'undefined' && typeof window.__srTrackRunEnd === 'function')
+			{
+				window.__srTrackRunEnd($0, $1, $2, $3, $4, $5, $6);
+			}
+		}, OutcomeCode, Seconds, RunScore, Rings, RingsGoal, TrickRings, BestCombo);
+#else
+		(void)OutcomeCode; (void)Seconds; (void)RunScore; (void)Rings; (void)RingsGoal; (void)TrickRings; (void)BestCombo;
+#endif
+	}
 }
 
 ASignatureBikePawn::ASignatureBikePawn()
@@ -683,6 +702,12 @@ void ASignatureBikePawn::TriggerGameOver(ESignatureGameOverReason Reason)
 	{
 		UE_LOG(LogTemp, Display, TEXT("[SignatureBikePawn] GAME OVER head-on rings=%d/%d score=%.0f time=%.1f"), HalosCollected, GetRingsGoal(), Score, RunTime);
 	}
+	if (PreviewScreen.IsEmpty())
+	{
+		const int32 OutcomeCode = Reason == ESignatureGameOverReason::Busted ? 1
+			: (Reason == ESignatureGameOverReason::Wrecked ? 2 : 3);
+		TrackRunComplete(OutcomeCode, RunTime, Score, HalosCollected, GetRingsGoal(), GetTrickRingsCollected(), BestComboMult);
+	}
 }
 
 void ASignatureBikePawn::TriggerWin()
@@ -711,6 +736,10 @@ void ASignatureBikePawn::TriggerWin()
 	DuckMusic(0.35f, 0.9f);
 	UE_LOG(LogTemp, Display, TEXT("[SignatureBikePawn] RUN COMPLETE rings=%d/%d total=%d trick=%d score=%.0f time=%.1f"),
 		HalosCollected, GetRingsGoal(), HalosTotal, GetTrickRingsCollected(), Score, RunTime);
+	if (PreviewScreen.IsEmpty())
+	{
+		TrackRunComplete(0, RunTime, Score, HalosCollected, GetRingsGoal(), GetTrickRingsCollected(), BestComboMult);
+	}
 }
 
 bool ASignatureBikePawn::IsHeadOnCollision(const FVector& HitDir, float CarSpeed, const FVector& CarPos2D,

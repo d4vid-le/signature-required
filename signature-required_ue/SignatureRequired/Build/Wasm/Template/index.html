@@ -328,6 +328,16 @@ td:first-child{white-space:nowrap;color:var(--accent);width:1%}
 <meta name="twitter:title" content="Signature Required">
 <meta name="twitter:description" content="A browser-playable fixed-gear courier game. Outride the cruiser, thread the five loops and chain rings for a Wheelie Rush.">
 <meta name="twitter:image" content="https://play.db-ui.com/shell/og-image.png">
+<!-- Google Analytics (GA4) — main DBLAB property; play.db-ui.com reports into it -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7QESFXM7DF"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // Keep headless harness runs and local opt-out checks out of production analytics.
+  window.__srAnalyticsEnabled = !/[?&](harness=1|analytics=0)/.test(location.search);
+  gtag('js', new Date());
+  gtag('config', 'G-7QESFXM7DF', { send_page_view: window.__srAnalyticsEnabled });
+</script>
 <!--UE_HEAD_INJECT-->
 </head>
 <body><canvas id="canvas" tabindex="0" aria-label="%UE_TITLE%"></canvas><div id="status"></div>

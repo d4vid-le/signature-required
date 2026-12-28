@@ -13,6 +13,103 @@
   }
 
   // ---------------------------------------------------------------------------------------------
+  // GA4 analytics (main DBLAB property, G-7QESFXM7DF): page view + time-in-play + run outcomes
+  // ---------------------------------------------------------------------------------------------
+  var PLAY_HEARTBEAT_MS = 30000;
+  var playStartedAt = 0;
+  var playActiveMs = 0;
+  var playLastTick = 0;
+  var playVisible = !document.hidden;
+  var playEnded = false;
+  var playHeartbeatTimer = 0;
+  var readyTracked = false;
+
+  function trackEvent(name, params) {
+    try {
+      if (window.__srAnalyticsEnabled === false) return;
+      var payload = params || {};
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, payload);
+      } else if (window.dataLayer && typeof window.dataLayer.push === 'function') {
+        var q = { event: name };
+        for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) q[k] = payload[k];
+        window.dataLayer.push(q);
+      }
+    } catch (e) {}
+  }
+
+  function playElapsedSeconds() {
+    return playStartedAt ? Math.max(0, Math.round((Date.now() - playStartedAt) / 1000)) : 0;
+  }
+  function accumulatePlay() {
+    if (!playStartedAt || !playVisible) return;
+    var now = Date.now();
+    if (now > playLastTick) playActiveMs += now - playLastTick;
+    playLastTick = now;
+  }
+  function playMetrics() {
+    return {
+      play_seconds: Math.max(0, Math.round(playActiveMs / 1000)),
+      total_seconds: playElapsedSeconds()
+    };
+  }
+  function beginPlayClock(entry) {
+    if (playStartedAt) return;
+    playStartedAt = Date.now();
+    playLastTick = playStartedAt;
+    playActiveMs = 0;
+    playVisible = !document.hidden;
+    playEnded = false;
+    var params = playMetrics();
+    params.entry = entry || (IS_TOUCH ? 'touch' : 'keyboard');
+    trackEvent('game_start', params);
+    if (playHeartbeatTimer) clearInterval(playHeartbeatTimer);
+    playHeartbeatTimer = setInterval(function () {
+      if (!playStartedAt || playEnded) return;
+      accumulatePlay();
+      if (playVisible) trackEvent('play_progress', playMetrics());
+    }, PLAY_HEARTBEAT_MS);
+  }
+  function pausePlayClock(reason) {
+    if (!playStartedAt || playEnded) return;
+    accumulatePlay();
+    playVisible = false;
+    var params = playMetrics();
+    params.reason = reason || 'hidden';
+    trackEvent('play_pause', params);
+  }
+  function resumePlayClock() {
+    if (!playStartedAt || playEnded) return;
+    playVisible = true;
+    playLastTick = Date.now();
+    trackEvent('play_resume', playMetrics());
+  }
+  function endPlayClock(reason) {
+    if (!playStartedAt || playEnded) return;
+    accumulatePlay();
+    playEnded = true;
+    var params = playMetrics();
+    params.reason = reason || 'pagehide';
+    trackEvent('play_end', params);
+    if (playHeartbeatTimer) { clearInterval(playHeartbeatTimer); playHeartbeatTimer = 0; }
+  }
+
+  // Wasm -> JS bridge for gameplay results (numeric args only; named here for gtag)
+  window.__srTrack = trackEvent;
+  window.__srTrackRunEnd = function (outcomeCode, seconds, score, rings, goal, trickRings, bestCombo) {
+    var outcomes = ['win', 'busted', 'wrecked', 'headon'];
+    trackEvent('run_complete', {
+      outcome: outcomes[outcomeCode] || 'unknown',
+      run_seconds: Math.max(0, Math.round(Number(seconds) || 0)),
+      score: Math.max(0, Math.round(Number(score) || 0)),
+      rings: Math.max(0, Math.round(Number(rings) || 0)),
+      rings_goal: Math.max(0, Math.round(Number(goal) || 0)),
+      trick_rings: Math.max(0, Math.round(Number(trickRings) || 0)),
+      best_combo: Math.round((Number(bestCombo) || 0) * 100) / 100
+    });
+  };
+
+  // ---------------------------------------------------------------------------------------------
   // page -> Wasm bridge (Emscripten exports appear on window.Module after the module is linked)
   // ---------------------------------------------------------------------------------------------
   function callExport(name, args) {
@@ -629,6 +726,7 @@
       window.__srGateStart = true;
       hasSigned = true;
       signedAt = Date.now();
+      beginPlayClock(IS_TOUCH ? 'touch' : 'keyboard');
       unlockAudio();
       root.classList.remove('ss-ready');
       root.classList.add('ss-signed');
@@ -704,6 +802,12 @@
       if (gateState !== 'loading') return;
       gateState = 'ready';
       window.__srGateReady = true;
+      if (!readyTracked) {
+        readyTracked = true;
+        var loadSeconds = 0;
+        try { loadSeconds = Math.round((window.performance && performance.now ? performance.now() : 0) / 100) / 10; } catch (e) {}
+        trackEvent('game_ready', { load_seconds: loadSeconds });
+      }
       clearInterval(timer);
       if (fill) fill.style.width = '100%';
       if (pct) pct.textContent = '100%';
@@ -768,10 +872,12 @@
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
+      pausePlayClock('hidden');
       requestPause();
       // Wake lock is dropped by the browser when hidden; clear our stale sentinel.
       wakeSentinel = null;
     } else {
+      resumePlayClock();
       pushState();
       if (tiltListening && tiltStatus === TILT.ACTIVE) pushTilt();
       wakeSentinel = null;
@@ -779,7 +885,11 @@
     }
     updateTiltButton();
   });
-  window.addEventListener('pagehide', function () { if (document.hidden || IS_TOUCH) requestPause(); });
+  window.addEventListener('pagehide', function () {
+    endPlayClock('pagehide');
+    if (document.hidden || IS_TOUCH) requestPause();
+  });
+  window.addEventListener('beforeunload', function () { endPlayClock('unload'); });
   window.addEventListener('blur', function () {
     if (IS_TOUCH && hasSigned) requestPause();
   });

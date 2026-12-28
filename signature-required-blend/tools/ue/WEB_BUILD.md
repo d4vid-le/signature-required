@@ -168,6 +168,33 @@ UE_5.9/Engine/Binaries/ThirdParty/Python3/3.13/Mac/bin/python3 \
 # hop, portrait rotation and captures screenshots. Serve with the engine serve.py (COOP/COEP + range + .br).
 ```
 
+## GA4 analytics (play duration + run outcomes)
+
+`Build/Wasm/Template/index.html` loads the Google tag with the main DBLAB property **`G-7QESFXM7DF`**
+(page views enabled; headless `?harness=1` and `?analytics=0` are excluded). `shell/intro.js` tracks the
+play clock and exposes `window.__srTrackRunEnd(...)`; `SignatureBikePawn.cpp` calls it from `TriggerWin` /
+`TriggerGameOver` (Wasm only, skipped for `-PreviewScreen` QA shots).
+
+Events sent to GA4:
+
+| Event | When | Useful params |
+| --- | --- | --- |
+| `game_ready` | start gate becomes ready | `load_seconds` |
+| `game_start` | gate signed, ride starts | `entry` (`keyboard`/`touch`), `play_seconds`, `total_seconds` |
+| `play_progress` | every 30 s of visible play | `play_seconds`, `total_seconds` |
+| `play_pause` / `play_resume` | tab hidden / visible again | `play_seconds`, `total_seconds` |
+| `play_end` | `pagehide` / `beforeunload` | `play_seconds`, `total_seconds`, `reason` |
+| `run_complete` | win or game over | `outcome` (`win`/`busted`/`wrecked`/`headon`), `run_seconds`, `score`, `rings`, `rings_goal`, `trick_rings`, `best_combo` |
+
+In GA4: Admin → Data display → Custom definitions → create **event-scoped custom metrics**
+`play_seconds`, `total_seconds`, `run_seconds`, `load_seconds`, `score`, `rings`, `trick_rings`,
+`best_combo`, and **event-scoped custom dimensions** `outcome`, `entry`, `reason`. Then Reports →
+Engagement → Events (or Explore → free form) shows event counts/users and the average play/run seconds.
+Realtime shows `game_start`, `play_progress`, `run_complete` immediately. The property's stream URL may
+stay `https://db-ui.com/`; `play.db-ui.com` reports into the same web stream (update the stream URL/domain
+list in Admin → Data streams only if you want the stream labelled with the play subdomain). If EU/UK
+visitors need consent, add GA4 Consent Mode or a consent gate before enabling the tag in production.
+
 Engine caveats from `UE_5.9/Engine/Platforms/Wasm/Docs/SupportMatrix.md` still apply: iPhone Safari is the
 engine's least-proven WebGPU path (its docs currently track an open iOS "scene draws black" issue) and phones
 only expose WebGPU on recent OS/browser builds. Always smoke-test a real iPhone and a real Android phone on a
