@@ -557,21 +557,24 @@
  },
  "sedan": {
   "name": "sedan",
-  "dropped_meshes": 0,
+  "refined_by": "scripts/refine_sedan.py",
+  "dropped_meshes": 2,
   "tris_before": 39668,
-  "tris_after": 4800,
+  "tris_after": 12786,
   "materials": [
-   "Material.050",
-   "Material.051",
-   "Veh_Palette_Matte",
-   "Veh_Palette_Metal"
+   "Veh_Sedan_Chrome",
+   "Veh_Glass",
+   "Veh_Sedan_Details",
+   "Veh_Sedan_Paint",
+   "Veh_Sedan_Trim",
+   "Veh_Sedan_Rim"
   ],
   "size_m": [
-   1.967,
-   4.901,
-   1.356
+   1.977,
+   4.891,
+   1.361
   ],
-  "glb_mb": 0.342,
+  "glb_mb": 0.461,
   "textures": [
    [
     "Material.050_baseColor",
@@ -581,16 +584,53 @@
     ]
    ]
   ],
-  "images_kept": [
-   [
-    "Material.050_baseColor",
-    [
-     512,
-     512
-    ]
+  "parts": {
+   "Object_10": [
+    "chrome",
+    6094,
+    1049
+   ],
+   "Object_2": [
+    "glass",
+    576,
+    520
+   ],
+   "Object_3": [
+    "details",
+    2972,
+    1600
+   ],
+   "Object_4": [
+    "details",
+    402,
+    250
+   ],
+   "Object_5": [
+    "paint",
+    19776,
+    5199
+   ],
+   "Object_6": [
+    "trim",
+    952,
+    760
+   ],
+   "Object_7": [
+    "rim",
+    1940,
+    1300
+   ],
+   "Object_8": [
+    "trim",
+    5854,
+    1350
+   ],
+   "Object_9": [
+    "glass",
+    934,
+    760
    ]
-  ],
-  "seconds": 0.3
+  }
  },
  "van": {
   "name": "van",

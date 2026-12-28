@@ -18,6 +18,15 @@ KEEP_MR = {
     "Van_CGphong16SG1", "Van_CGphong2SG1", "Van_CGphong3SG1", "Van_CGphong15SG1",
     "BoxTruck_UCB_BOTTOM", "BoxTruck_RB1c_Tire_1k",
 }
+# Fixed materials that are built with their own scalar PBR values (not rebuilt here).
+SHARED_VEH_MATS = {
+    "M_Veh_Glass", "M_Veh_Palette_Matte", "M_Veh_Palette_Metal",
+    "M_Veh_Sedan_Paint", "M_Veh_Sedan_Rim", "M_Veh_Sedan_Chrome", "M_Veh_Sedan_Trim",
+}
+# BaseColor-only materials that should keep a specific roughness/metallic instead of the fallback.
+SCALARS = {
+    "Sedan_Veh_Sedan_Details": (0.36, 0.15),
+}
 MAT = unreal.MaterialProperty
 ST = unreal.MaterialSamplerType
 FX = unreal.MaterialEditingLibrary
@@ -30,7 +39,7 @@ try:
     for a in AR.get_assets_by_path(VEH_MAT, recursive=True):
         if str(a.asset_class_path.asset_name) == "Material":
             name = str(a.package_name).split("/")[-1]
-            if name.startswith("M_Veh_") and name not in ("M_Veh_Glass", "M_Veh_Palette_Matte", "M_Veh_Palette_Metal"):
+            if name.startswith("M_Veh_") and name not in SHARED_VEH_MATS:
                 mats.append((name, str(a.package_name)))
     L("vehicle mats: %d" % len(mats))
     USED = set()
@@ -69,7 +78,8 @@ try:
             FX.connect_material_property(orm, "G", MAT.MP_ROUGHNESS)
             FX.connect_material_property(orm, "B", MAT.MP_METALLIC)
         else:
-            for (pname, val, y) in (("Roughness", 0.55, 200), ("Metallic", 0.15, 320), ("Specular", 0.4, 440)):
+            fallback_rough, fallback_metal = SCALARS.get(key, (0.55, 0.15))
+            for (pname, val, y) in (("Roughness", fallback_rough, 200), ("Metallic", fallback_metal, 320), ("Specular", 0.4, 440)):
                 p = FX.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -400, y)
                 p.set_editor_property("parameter_name", pname)
                 p.set_editor_property("default_value", val)

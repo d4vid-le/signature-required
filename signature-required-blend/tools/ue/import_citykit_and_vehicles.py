@@ -62,6 +62,11 @@ SHARED_VEH = {
     "Veh_Glass": VEH_MAT + "/M_Veh_Glass",
     "Veh_Palette_Matte": VEH_MAT + "/M_Veh_Palette_Matte",
     "Veh_Palette_Metal": VEH_MAT + "/M_Veh_Palette_Metal",
+    # Refined red sedan (exports/vehicles_v2/sedan.glb, built by scripts/refine_sedan.py):
+    "Veh_Sedan_Paint": VEH_MAT + "/M_Veh_Sedan_Paint",
+    "Veh_Sedan_Rim": VEH_MAT + "/M_Veh_Sedan_Rim",
+    "Veh_Sedan_Chrome": VEH_MAT + "/M_Veh_Sedan_Chrome",
+    "Veh_Sedan_Trim": VEH_MAT + "/M_Veh_Sedan_Trim",
 }
 
 MAT = unreal.MaterialProperty
@@ -269,7 +274,12 @@ def main():
     K_["mat_flat"](VEH_MAT, "M_Veh_Glass", (0.045, 0.06, 0.075), 0.14, 0.25, spec=0.6)
     K_["mat_vcol"](VEH_MAT, "M_Veh_Palette_Matte", 0.72, 0.0)
     K_["mat_vcol"](VEH_MAT, "M_Veh_Palette_Metal", 0.26, 0.85)
-    L("materials built: citykit 12 + shared veh 3  (%.1fs)" % (time.time() - t0))
+    # Refined sedan fixed materials (linear colours matched to exports/vehicles_v2/sedan.glb)
+    K_["mat_flat"](VEH_MAT, "M_Veh_Sedan_Paint", (0.40, 0.014, 0.011), 0.24, 0.55, spec=0.5)
+    K_["mat_flat"](VEH_MAT, "M_Veh_Sedan_Rim", (0.55, 0.57, 0.60), 0.26, 0.80, spec=0.5)
+    K_["mat_flat"](VEH_MAT, "M_Veh_Sedan_Chrome", (0.72, 0.74, 0.78), 0.16, 0.92, spec=0.5)
+    K_["mat_flat"](VEH_MAT, "M_Veh_Sedan_Trim", (0.018, 0.020, 0.024), 0.78, 0.0, spec=0.4)
+    L("materials built: citykit 12 + shared veh 3 + sedan 4  (%.1fs)" % (time.time() - t0))
 
     # ---------------- 2. citykit GLBs
     ck_results = {}
@@ -360,10 +370,41 @@ def main():
             slot_map[slot] = VEH_MAT + "/" + mname
             L("   %s %-26s bc=%s mr=%s nr=%s -> %s" % (role, slot, bc.split("/")[-1], mr.split("/")[-1] if mr else None, nr.split("/")[-1] if nr else None, mname))
         unknown = K_["remap_mesh"](mesh_path, slot_map)
+        # Web/mobile cook strips Nanite and renders the auto-generated fallback, which crushes
+        # these low-poly cars (cars looked melted/broken on the WebGPU build). Keep the full
+        # authored mesh as LOD0 by disabling Nanite on every vehicle static mesh.
+        try:
+            sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+            ns = sms.get_nanite_settings(mesh)
+            if ns.enabled:
+                ns.enabled = False
+                sms.set_nanite_settings(mesh, ns)
+                K_["K"].EAL.save_loaded_asset(mesh)
+                L("   %s: Nanite disabled (full LOD0 kept for Web)" % role)
+        except Exception as ex:
+            L("   %s: Nanite disable warning %r" % (role, ex))
         # delete Interchange MaterialInstanceConstants only (keep Textures we reference)
         ndel = K_["delete_folder_assets"](root, classes=("Material", "MaterialInstanceConstant"))
         veh_results[role] = dict(mesh=mesh_path, slots=[s for s, _ in slots], maps=slot_map, unknown=unknown, deleted=ndel)
         L("VEH %-10s mesh=%s slots=%s unknown=%s deletedMIC=%d" % (role, mesh_path.split("/")[-1], [s for s, _ in slots], unknown, ndel))
+
+    # Re-importing can leave materials from an older slot layout behind (e.g. the old
+    # M_Veh_Sedan_Material_050/051 pair after the refined sedan moved to dedicated
+    # paint/rim/chrome/trim materials). Remove any M_Veh_<Role>_* not used by this import.
+    stale_removed = 0
+    for role in VEHICLES:
+        prefix = "M_Veh_%s_" % role.title().replace("_", "")
+        valid = set(p.rsplit("/", 1)[-1] for p in veh_results[role]["maps"].values() if p.startswith(VEH_MAT + "/"))
+        for p in list(K_["assets_under"](VEH_MAT, "Material")):
+            nm = p.rsplit("/", 1)[-1]
+            if nm.startswith(prefix) and nm not in valid:
+                try:
+                    if K_["K"].EAL.delete_asset(p):
+                        stale_removed += 1
+                        L("purged stale material %s" % nm)
+                except Exception as ex:
+                    L("purge warn %s %r" % (nm, ex))
+    L("stale vehicle materials removed: %d" % stale_removed)
 
     L("ALL DONE %.1fs  citykit=%d vehicles=%d" % (time.time() - t0, len(ck_results), len(veh_results)))
 
